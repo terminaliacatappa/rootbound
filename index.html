@@ -194,16 +194,24 @@ for(const u of UNITS){if(u.k==='lemon'){u.rng=110;u.role='Ranged poker';u.d='Fli
  if(u.base==='ketapang'&&u.maxPotential)Object.assign(u.maxPotential,{d:'Every 3rd swing throws 3 sea almonds up to 220 away, and it swings 25% faster.',rateMul:.8});
  if(['tembusu','camphor','tualang','angsana','angsanaB','angsanaF','shorea','shoreaB','shoreaF','mangrove'].includes(u.k)){u.spd=Math.round(u.spd*.8);u.hp=Math.round(u.hp*1.15);u.atk=Math.round(u.atk*1.1)}}
 UNITS.push(...[{"k":"tulsi","n":"Holy Basil","sci":"Ocimum tenuiflorum","tier":"rare","role":"Slowing blocker","cost":60,"hp":110,"atk":9,"rng":22,"spd":40,"rate":1,"cd":3,"fx":{"slowAura":{"pct":15,"r":45}},"d":"India's sacred tulsi. Cheap, quick, and its sharp clove scent makes nearby humans dawdle.","g2":1},{"k":"tea","n":"Tea Bush","sci":"Camellia sinensis","tier":"rare","role":"Healer","cost":120,"hp":300,"atk":10,"rng":26,"spd":30,"rate":1.4,"cd":6,"fx":{"healAura":{"amt":12,"every":3,"r":70}},"d":"A clipped bush from the misty hills of China. A calming brew heals the plants beside it.","g2":1},{"k":"mum","n":"Chrysanthemum","sci":"Chrysanthemum morifolium","tier":"rare","role":"Ranged petals","cost":130,"hp":150,"atk":22,"rng":120,"spd":34,"rate":1.5,"cd":5,"d":"The autumn flower of East Asia. Flings sharp golden petals over the front line.","g2":1},{"k":"ginseng","n":"Korean Ginseng","sci":"Panax ginseng","tier":"rare","role":"Comeback herb","cost":90,"hp":170,"atk":12,"rng":22,"spd":36,"rate":1.2,"cd":4,"fx":{"reviveOnce":{"hpPct":100}},"d":"A slow-growing root from Korean forests. When it falls, it gets back up once at full health.","g2":1},{"k":"lotus","n":"Sacred Lotus","sci":"Nelumbo nucifera","tier":"rare","role":"Guard tank","cost":200,"hp":700,"atk":10,"rng":26,"spd":24,"rate":1.6,"cd":8,"fx":{"guardAura":{"r":90,"dmgCutPct":20}},"d":"Rises clean from the mud. Its broad pads shield the plants just ahead of it.","g2":1},{"k":"peony","n":"Tree Peony","sci":"Paeonia suffruticosa","tier":"rare","role":"Area pusher","cost":240,"hp":380,"atk":32,"rng":36,"spd":28,"rate":1.8,"cd":8,"area":1,"fx":{"knockback":{"dist":20}},"d":"The king of flowers in China. Swings heavy blooms that shove a whole group back.","g2":1},{"k":"neem","n":"Neem","sci":"Azadirachta indica","tier":"epic","role":"Ranged weakener","cost":520,"hp":900,"atk":34,"rng":130,"spd":22,"rate":2.2,"cd":13,"fx":{"vulnerable":{"pct":25,"dur":4},"weaken":{"pct":25,"dur":4}},"d":"India's bitter village tree. Its bitter spray makes humans hit softer and take more damage.","g2":1},{"k":"deodar","n":"Deodar Cedar","sci":"Cedrus deodara","tier":"epic","role":"Long piercer","cost":700,"hp":1700,"atk":70,"rng":210,"spd":15,"rate":2.8,"cd":18,"big":1,"fx":{"pierce":1},"d":"A tall Himalayan conifer. Fires hard cones that punch through a whole line of humans.","g2":1},{"k":"ginkgo","n":"Ginkgo","sci":"Ginkgo biloba","tier":"epic","role":"Living fossil tank","cost":820,"hp":3600,"atk":60,"rng":44,"spd":12,"rate":2.6,"cd":22,"area":1,"big":1,"fx":{"noKnockback":1,"gagAura":{"r":90,"rateSlowPct":25}},"d":"Older than the dinosaurs. Cannot be pushed, and its smelly seeds slow nearby humans’ attacks.","g2":1},{"k":"fig","n":"Weeping Fig","sci":"Ficus benjamina","tier":"mythic","role":"Colossal area tank","cost":800,"hp":3400,"atk":120,"rng":60,"spd":12,"rate":2.8,"cd":22,"area":1,"big":1,"fx":{"noKnockback":1,"dmgCutPct":15},"form":"normal","base":"fig","d":"A weeping fig grown for centuries into a monster. Its trunk is impossibly thick, it cannot be pushed, and it shrugs off damage.","maxPotential":{"name":"Strangler embrace","cd":10,"r":280,"dmg":150,"hold":2.5,"d":"Every 10 s, roots burst up under every human within 280: 150 damage and held for 2.5 s (mini bosses are only hit)."},"g2":1},{"k":"figB","n":"Weeping Fig (aerial roots)","sci":"Ficus benjamina","tier":"mythic","role":"Area holder","cost":880,"hp":3600,"atk":105,"rng":60,"spd":12,"rate":2.8,"cd":24,"area":1,"big":1,"fx":{"noKnockback":1,"dmgCutPct":15,"rootGrab":{"every":5,"hold":2.5,"worksOnBig":1}},"form":"flowering","base":"fig","d":"Curtains of aerial roots drop from the branches and grab the front human, even big ones.","maxPotential":{"name":"Strangler embrace","cd":10,"r":280,"dmg":150,"hold":2.5,"d":"Every 10 s, roots burst up under every human within 280: 150 damage and held for 2.5 s (mini bosses are only hit)."},"g2":1},{"k":"figF","n":"Weeping Fig (fruiting)","sci":"Ficus benjamina","tier":"mythic","role":"Fruit bombard","cost":880,"hp":3200,"atk":110,"rng":60,"spd":12,"rate":2.8,"cd":24,"area":1,"big":1,"fx":{"noKnockback":1,"fruitDrop":{"every":5,"r":140,"dmg":110},"bats":{"every":6,"r":260,"dmg":70}},"form":"fruiting","base":"fig","d":"Covered in little red figs. Drops fruit on humans and calls fruit birds to dive at far ones.","maxPotential":{"name":"Strangler embrace","cd":10,"r":280,"dmg":150,"hold":2.5,"d":"Every 10 s, roots burst up under every human within 280: 150 damage and held for 2.5 s (mini bosses are only hit)."},"g2":1}]);
+UNITS.push(...[{"k":"shiso","n":"Shiso","sci":"Perilla frutescens","tier":"rare","role":"Weakening herb","cost":70,"hp":120,"atk":11,"rng":22,"spd":40,"rate":1,"cd":3,"fx":{"weaken":{"pct":15,"dur":3}},"d":"The fragrant leaf of Japanese kitchens. Its sharp scent makes humans hit softer.","g3":1},{"k":"wasabi","n":"Wasabi","sci":"Eutrema japonicum","tier":"rare","role":"Shover","cost":100,"hp":160,"atk":14,"rng":60,"spd":34,"rate":1.4,"cd":5,"fx":{"knockback":{"dist":30}},"d":"Grows in cold mountain streams. One whiff of its fiery root sends humans reeling back.","g3":1},{"k":"moss","sn":"Moss","n":"Haircap Moss","sci":"Polytrichum commune","tier":"rare","role":"Cheapest wall","cost":40,"hp":170,"atk":4,"rng":18,"spd":26,"rate":1.2,"cd":2,"d":"The soft carpet of Japanese moss gardens. Barely bites, but it is cheap and soaks up hits.","g3":1},{"k":"ajisai","n":"Hydrangea","sci":"Hydrangea macrophylla","tier":"rare","role":"Guard","cost":150,"hp":300,"atk":12,"rng":30,"spd":30,"rate":1.5,"cd":7,"fx":{"guardAura":{"r":90,"dmgCutPct":15}},"d":"Rainy-season blue and violet mopheads. Its big leaves shield the plants in front of it.","g3":1},{"k":"azalea","sn":"Azalea","n":"Satsuki Azalea","sci":"Rhododendron indicum","tier":"rare","role":"Area brawler","cost":180,"hp":340,"atk":26,"rng":34,"spd":30,"rate":1.6,"cd":7,"area":1,"d":"A clipped dome that bursts into pink-red flowers. Thrashes every human in reach.","g3":1},{"k":"momiji","sn":"Maple","n":"Japanese Maple","sci":"Acer palmatum","tier":"rare","role":"Leaf blades","cost":220,"hp":260,"atk":30,"rng":150,"spd":30,"rate":1.7,"cd":8,"fx":{"pierce":1},"d":"Autumn-red hand-shaped leaves that spin through a whole line of humans.","g3":1},{"k":"pine","sn":"Pine","n":"Black Pine","sci":"Pinus thunbergii","tier":"epic","role":"Windproof tank","cost":600,"hp":2600,"atk":50,"rng":40,"spd":14,"rate":2.4,"cd":16,"big":1,"fx":{"noKnockback":1,"dmgCutPct":20},"d":"The gnarled pine of Japanese coasts. Gusts and shoves cannot move it, and it shrugs off damage.","g3":1},{"k":"wisteria","n":"Wisteria","sci":"Wisteria floribunda","tier":"epic","role":"Area slower","cost":560,"hp":1100,"atk":36,"rng":100,"spd":20,"rate":2,"cd":14,"area":1,"fx":{"slow":{"pct":35,"dur":2.5}},"d":"Long violet flower chains lash a whole group of humans and tangle their feet.","g3":1},{"k":"tsubaki","sn":"Camellia","n":"Camellia","sci":"Camellia japonica","tier":"epic","role":"Healer support","cost":500,"hp":1200,"atk":30,"rng":40,"spd":22,"rate":1.8,"cd":13,"fx":{"healAura":{"amt":36,"every":4,"r":140},"atkAura":{"pct":15,"r":110}},"d":"Glossy leaves and red winter flowers. Heals the plants around it and cheers them on.","g3":1},{"k":"sakura","n":"Sakura","sci":"Prunus serrulata","tier":"mythic","role":"Petal area slower","cost":700,"hp":2200,"atk":95,"rng":120,"spd":15,"rate":2.4,"cd":18,"area":1,"big":1,"fx":{"slow":{"pct":25,"dur":2}},"form":"normal","base":"sakura","d":"Japan's beloved cherry. Its blossoms whirl over a whole crowd of humans and slow them down.","maxPotential":{"name":"Petal blizzard","cd":12,"r":320,"dmg":120,"slowPct":50,"dur":3,"pink":1,"d":"Every 12 s, a storm of petals hits every human within 320 for 120 damage and slows them by half for 3 s."},"g3":1},{"k":"sakuraB","sn":"Sakura","n":"Sakura (full bloom)","sci":"Prunus serrulata","tier":"mythic","role":"Long area slower","cost":800,"hp":2000,"atk":80,"rng":200,"spd":15,"rate":2.6,"cd":20,"area":1,"big":1,"fx":{"slow":{"pct":40,"dur":2.5}},"form":"flowering","base":"sakura","d":"In full bloom, petal storms reach far down the lane and slow every human they touch.","maxPotential":{"name":"Petal blizzard","cd":12,"r":320,"dmg":120,"slowPct":50,"dur":3,"pink":1,"d":"Every 12 s, a storm of petals hits every human within 320 for 120 damage and slows them by half for 3 s."},"g3":1},{"k":"sakuraF","sn":"Sakura","n":"Sakura (cherries)","sci":"Prunus serrulata","tier":"mythic","role":"Cherry bombard","cost":800,"hp":2300,"atk":100,"rng":60,"spd":15,"rate":2.6,"cd":20,"area":1,"big":1,"fx":{"fruitDrop":{"every":5,"r":160,"dmg":120},"bats":{"every":6,"r":280,"dmg":70}},"form":"fruiting","base":"sakura","d":"Heavy with dark red cherries. Drops them on humans and sends birds after far ones.","maxPotential":{"name":"Petal blizzard","cd":12,"r":320,"dmg":120,"slowPct":50,"dur":3,"pink":1,"d":"Every 12 s, a storm of petals hits every human within 320 for 120 damage and slows them by half for 3 s."},"g3":1}]);
 const AMETA={rajah:{hb:46,ps:2.1,lc:'#a8324e'},sundew:{hb:30,ps:2.6,lc:'#c43a3a',proj:'#fff6e6'},moringa:{hb:70,ps:1.45,lc:'#3a9c44',proj:'#9ad06a'},ixora:{hb:48,ps:2,lc:'#e8302a'},noni:{hb:64,ps:1.6,lc:'#2a8c3a'},shorea:{hb:165,ps:.66,lc:'#2a7032',pk:'wing'},shoreaB:{hb:165,ps:.66,lc:'#2a7032',pk:'wing'},shoreaF:{hb:165,ps:.66,lc:'#2a7032',pk:'wing'},rimba:{hb:215,ps:.32,lc:'#4f8a3a'},basil:{hb:54,lc:'#5cbf3e'},lemon:{hb:54,lc:'#9bcf48',proj:'#d8ec9a'},pandan:{hb:54,lc:'#2e9e48'},bougain:{hb:54,lc:'#ff3fa4',proj:'#ff3fa4'},
  ketapang:{hb:118,ps:1.05,lc:'#2e9a3a'},lovi:{hb:80,ps:1.35,lc:'#3f9440'},loviF:{hb:80,ps:1.35,lc:'#3f9440',proj:'#d42a2a'},loviB:{hb:80,ps:1.35,lc:'#c4413a'},
  angsana:{hb:125,ps:.95,lc:'#3f9a3f'},angsanaB:{hb:125,ps:.95,lc:'#f5c518',proj:'#f5c518',petals:1},angsanaF:{hb:125,ps:.95,lc:'#3f9a3f',proj:'#c2b071',disc:1},
  pulai:{hb:145,ps:.85,lc:'#3f9a3f'},pulaiB:{hb:145,ps:.85,lc:'#3f9a3f'},pulaiF:{hb:145,ps:.85,lc:'#3f9a3f'},ketapangB:{hb:150,ps:.8,lc:'#d9542b'},ketapangF:{hb:150,ps:.8,lc:'#3f8f3a'},pulaiSeed:{hb:32,ps:2.6,lc:'#4fae48'}};
-Object.assign(AMETA,{tulsi:{hb:50,ps:2.2,lc:'#4f8f3a'},tea:{hb:56,ps:1.9,lc:'#2f7a34'},mum:{hb:52,ps:2.1,lc:'#e8b020',proj:'#f2c437'},ginseng:{hb:46,ps:2.3,lc:'#3f8a3a'},lotus:{hb:56,ps:1.9,lc:'#e87aa0'},peony:{hb:58,ps:1.8,lc:'#d84a7a'},neem:{hb:96,ps:1.15,lc:'#3f8a2a',proj:'#c8d87a'},deodar:{hb:150,ps:.74,lc:'#2f5a3a',proj:'#8a5a2a'},ginkgo:{hb:130,ps:.85,lc:'#e0b020'},fig:{hb:135,ps:.56,lc:'#2f7a2e'},figB:{hb:135,ps:.56,lc:'#2f7a2e'},figF:{hb:135,ps:.56,lc:'#2f7a2e'}});
+Object.assign(AMETA,{shiso:{hb:44,ps:2.3,lc:'#7a3a6a'},wasabi:{hb:42,ps:2.3,lc:'#5a9a3a'},moss:{hb:30,ps:2.8,lc:'#4a9034'},ajisai:{hb:52,ps:2,lc:'#8a9ae8'},azalea:{hb:48,ps:2.1,lc:'#e83a62'},momiji:{hb:92,ps:1.2,lc:'#d82a1a',proj:'#e8502a'},pine:{hb:140,ps:.8,lc:'#2a5a3c'},wisteria:{hb:100,ps:1.1,lc:'#9a7ad8',proj:'#b89ae8'},tsubaki:{hb:80,ps:1.35,lc:'#d0202a'},sakura:{hb:140,ps:.62,lc:'#f8b8cc'},sakuraB:{hb:140,ps:.62,lc:'#f8b8cc'},sakuraF:{hb:140,ps:.62,lc:'#2e7a3a',proj:'#a8101e'},tulsi:{hb:50,ps:2.2,lc:'#4f8f3a'},tea:{hb:56,ps:1.9,lc:'#2f7a34'},mum:{hb:52,ps:2.1,lc:'#e8b020',proj:'#f2c437'},ginseng:{hb:46,ps:2.3,lc:'#3f8a3a'},lotus:{hb:56,ps:1.9,lc:'#e87aa0'},peony:{hb:58,ps:1.8,lc:'#d84a7a'},neem:{hb:96,ps:1.15,lc:'#3f8a2a',proj:'#c8d87a'},deodar:{hb:150,ps:.74,lc:'#2f5a3a',proj:'#8a5a2a'},ginkgo:{hb:130,ps:.85,lc:'#e0b020'},fig:{hb:135,ps:.56,lc:'#2f7a2e'},figB:{hb:135,ps:.56,lc:'#2f7a2e'},figF:{hb:135,ps:.56,lc:'#2f7a2e'}});
 {const SN={tulsi:'Tulsi',ginseng:'Ginseng',lotus:'Lotus',peony:'Peony',fig:'Fig',figB:'Fig',figF:'Fig'};for(const u of UNITS)if(SN[u.k])u.sn=SN[u.k]}
 const P={};for(const u of UNITS)P[u.k]=Object.assign({fx:{}},u,AMETA[u.k]||{});
 let ALL=[];
 const DEFTEAM=['basil','lemon','pandan','bougain','ketapang'];
 const H={
+ rusher:{n:'Rush-hour Commuter',hp:190,atk:20,rng:22,spd:46,rate:1,bounty:35,small:1},
+ tourist:{n:'Selfie Tourist',hp:230,atk:22,rng:44,spd:32,rate:1.3,bounty:40,small:1,junk:['cup','tin']},
+ rider:{n:'Delivery Rider',hp:240,atk:20,rng:22,spd:115,rate:.9,bounty:40,small:1},
+ trimmer:{n:'Hedge Trimmer',hp:900,atk:48,rng:34,spd:20,rate:1.8,area:1,bounty:110},
+ caddy:{n:'Golf Caddy',hp:320,atk:36,rng:170,spd:28,rate:2.4,bounty:85,small:1,ranged:1,proj:'#fff',junk:['ball']},
+ logger:{n:'Timber Boss',hp:5200,atk:130,rng:190,spd:11,rate:3.6,area:1,bounty:520,big:1,ranged:1,proj:'#fff',junk:['log'],scale:1.3,hb:90},
+ dev:{n:'Resort Developer',hp:2600,atk:100,rng:36,spd:22,rate:2.2,bounty:450,fx:{shove:80},scale:1.5,boss:1},
  taitai:{n:'Tai-tai',hp:150,atk:18,rng:24,spd:36,rate:1.1,bounty:30,small:1},
  heir:{n:'Litterbug Heir',hp:140,atk:15,rng:125,spd:34,rate:1.3,bounty:35,small:1,ranged:1,proj:'#fff',junk:['can','wrap']},
  uncle:{n:'Old-money Uncle',hp:520,atk:34,rng:34,spd:20,rate:1.7,bounty:80,fx:{shove:25}},
@@ -278,10 +286,35 @@ STAGES.push(...[
 {n:"Billionaire's Row",world:2,boss:'chair',mods:['rush','litter','fireworks','drought'],base:22000,m:4.4,seeds:600,w:[
  {e:'taitai',at:3,ev:4,max:6},{e:'valet',at:6,ev:8,max:3},{e:'heir',at:12,ev:9,max:3},{e:'uncle',at:18,ev:14,max:3},{e:'host',at:24,ev:14,max:3},{e:'tycoon',at:45,ev:60,max:1},
  {e:'tycoon',hp:75,at:2,n:1},{e:'tycoon',hp:50,at:2,n:1},{e:'uncle',hp:50,at:0,ev:4,n:4},{e:'tycoon',hp:25,at:0,n:1},{e:'host',hp:25,at:0,ev:3,n:4}]}]);
-const TYPEMAX={blower:3,host:4,heir:4};
-const MODS={litter:['Litter','Thrown junk stays on the lawn and slows plants'],rush:['Rush hour','Humans move 20% faster'],fireworks:['Fireworks','Fireworks burst over your plants every 18 s'],drought:['Water rationing','Water fills 25% slower'],budget:['Budget cap','Plants above a water cost can\'t be sent']};
+STAGES.push(...[
+{n:"Station Square",world:3,boss:'dev',mods:['rush'],base:18000,m:3.6,seeds:620,w:[
+ {e:'rusher',at:3,ev:4,max:6},{e:'tourist',at:12,ev:10,max:3},{e:'rider',at:22,ev:12,max:2},{e:'trimmer',at:34,ev:24,max:2},
+ {e:'rusher',hp:75,at:0,ev:1.5,n:6},{e:'trimmer',hp:50,at:4,ev:8,n:2},{e:'rider',hp:25,at:0,ev:2,n:4}]},
+{n:"Temple Steps",world:3,boss:'dev',mods:['litter'],base:19500,m:3.8,seeds:640,w:[
+ {e:'tourist',at:3,ev:4,max:6},{e:'rusher',at:8,ev:6,max:4},{e:'caddy',at:20,ev:16,max:2},{e:'trimmer',at:30,ev:20,max:2},
+ {e:'tourist',hp:75,at:0,ev:2,n:5},{e:'caddy',hp:50,at:2,ev:6,n:2},{e:'trimmer',hp:25,at:0,ev:6,n:3}]},
+{n:"Shopping Arcade",world:3,boss:'dev',mods:['rush','litter'],base:21000,m:4,seeds:660,w:[
+ {e:'rusher',at:3,ev:3.5,max:7},{e:'tourist',at:6,ev:6,max:4},{e:'rider',at:14,ev:10,max:3},{e:'caddy',at:26,ev:16,max:2},
+ {e:'rider',hp:75,at:0,ev:1.5,n:6},{e:'trimmer',hp:50,at:2,ev:6,n:3},{e:'caddy',hp:25,at:0,ev:4,n:3}]},
+{n:"Bamboo Path",world:3,boss:'dev',mods:['gust'],base:22500,m:4.2,seeds:680,w:[
+ {e:'rusher',at:3,ev:4,max:6},{e:'trimmer',at:14,ev:16,max:3},{e:'tourist',at:20,ev:10,max:3},{e:'logger',at:50,ev:80,max:1},
+ {e:'logger',hp:75,at:2,n:1},{e:'caddy',hp:50,at:0,ev:5,n:3},{e:'logger',hp:25,at:4,n:1}]},
+{n:"Hot Spring Inn",world:3,boss:'dev',mods:['drought','gust'],base:24000,m:4.5,seeds:700,w:[
+ {e:'tourist',at:3,ev:4,max:6},{e:'rider',at:10,ev:9,max:3},{e:'caddy',at:18,ev:14,max:3},{e:'trimmer',at:26,ev:18,max:3},
+ {e:'tourist',hp:75,at:0,ev:1.5,n:6},{e:'logger',hp:50,at:2,n:1},{e:'trimmer',hp:25,at:0,ev:5,n:3}]},
+{n:"Hanami Crowds",world:3,boss:'dev',mods:['litter','fireworks'],base:26000,m:4.8,seeds:720,w:[
+ {e:'tourist',at:2,ev:3,max:8},{e:'rusher',at:6,ev:5,max:5},{e:'caddy',at:14,ev:12,max:3},{e:'trimmer',at:22,ev:16,max:3},{e:'logger',at:60,ev:70,max:1},
+ {e:'tourist',hp:75,at:0,ev:1.2,n:8},{e:'logger',hp:50,at:2,n:1},{e:'caddy',hp:25,at:0,ev:3,n:4}]},
+{n:"Cedar Ridge",world:3,boss:'dev',mods:['gust','budget:700'],base:28000,m:5.1,seeds:750,w:[
+ {e:'rusher',at:3,ev:4,max:6},{e:'trimmer',at:10,ev:12,max:3},{e:'caddy',at:16,ev:12,max:3},{e:'logger',at:40,ev:55,max:2},
+ {e:'logger',hp:75,at:2,n:1},{e:'rider',hp:50,at:0,ev:1.5,n:6},{e:'logger',hp:25,at:2,n:2}]},
+{n:"Groundbreaking Day",world:3,boss:'dev',mods:['rush','gust','litter','drought'],base:31000,m:5.6,seeds:800,w:[
+ {e:'rusher',at:2,ev:3.5,max:7},{e:'tourist',at:5,ev:6,max:4},{e:'rider',at:10,ev:8,max:3},{e:'trimmer',at:16,ev:12,max:3},{e:'caddy',at:22,ev:12,max:3},{e:'logger',at:40,ev:50,max:2},
+ {e:'logger',hp:75,at:2,n:1},{e:'logger',hp:50,at:2,n:2},{e:'trimmer',hp:50,at:0,ev:4,n:4},{e:'logger',hp:25,at:0,n:2},{e:'caddy',hp:25,at:0,ev:3,n:4}]}]);
+const TYPEMAX={blower:3,host:4,heir:4,caddy:4,tourist:6};
+const MODS={litter:['Litter','Thrown junk stays on the lawn and slows plants'],rush:['Rush hour','Humans move 20% faster'],fireworks:['Fireworks','Fireworks burst over your plants every 18 s'],drought:['Water rationing','Water fills 25% slower'],budget:['Budget cap','Plants above a water cost can\'t be sent'],gust:['Spring gusts','A gust blows your small plants back every 16 s']};
 const modInfo=m=>{const [k,v]=m.split(':');const d=MODS[k];return{k,v:+v||0,n:d[0]+(v?' '+v:''),d:k==='budget'?`Only plants costing ${v} water or less can be sent`:d[1]}};
-const stLabel=i=>`${STAGES[i].world||1}-${i<8?i+1:i-7}`;
+const stLabel=i=>`${STAGES[i].world||1}-${i%8+1}`;
 let STAGE=STAGES[0];
 /* ---------- save ---------- */
 let S={snd:1,wins:0,losses:0,best:null,team:[],inv:{},seeds:500,sap:0,cleared:0,clr:{},lastGift:'',gacha:{sinceMythic:0,sinceEpic:0,spotlight:'angsana',guaranteed:false,history:[]}};
@@ -1569,9 +1602,217 @@ function fig(t,w,a,v=0){const P=[],s=sw(t,.9,.03);
  return P}
 return{PL,fig}})();
 
+/* =====================================================================
+   Rootbound art: art/world3.js (Programmer, 2026-12-18)
+   World 3 "Sakura Valley": a Japanese spring town that a resort
+   developer wants to turn into a golf resort. Original cartoon humans in
+   the same style as humans.js, thrown junk, a spring-dusk background with
+   a snowy peak, pagodas, wooden town houses, vending machines, power
+   lines and falling petals, and a resort sales office as the human base.
+   Paste after world2.js. Uses the game's legs, rr, ell, eyes, leafPath,
+   flat, paper, wave.
+   ===================================================================== */
+const W3ART=(()=>{const PI=Math.PI,TAU=PI*2,H=x=>{const v=Math.sin(x*12.9898+4.1)*43758.5453;return v-Math.floor(v)};
+const M=ART.HMAP,reg=(k,skin,head,eye,body,hb,under)=>{M.SKIN[k]=skin;M.HEAD[k]=head;M.EYE[k]=eye;M.BODY[k]=body;ART.HB[k]=hb;if(under)M.UNDER[k]=under};
+reg('rusher','#f0c8a0',[0,-43,9],[6,-43],[-8,-33,16,20,'#6a6e78'],[-10,-54,26,54]);
+reg('tourist','#e8b088',[0,-42,9],[6,-42],[-9,-32,18,19,'#2aa0a8'],[-11,-56,28,56]);
+reg('rider','#d9a27a',[2,-50,8.5],[8,-50],[-6,-40,14,16,'#e85a2a'],[-14,-62,40,62]);
+reg('trimmer','#d8a070',[0,-45,9.5],[6.2,-45],[-11,-35,22,23,'#2a3a6a'],[-13,-62,34,62]);
+reg('caddy','#e8b890',[0,-43,9],[6,-43],[-8,-33,16,20,'#f4f4f0'],[-12,-56,30,56]);
+reg('logger','#d8a078',[0,-50,11],[7.4,-50],[-14,-40,28,30,'#b83a2a'],[-18,-70,40,70]);
+reg('dev','#f0c8a0',[0,-45,9.4],[6.2,-45],[-9,-35,18,22,'#1e2a4a'],[-11,-60,28,60]);
+const gold='#e8c040',hat=(c,col,y=-50)=>{c.beginPath();c.ellipse(0,y,10,6.5,0,PI,TAU);c.fillStyle=col;c.fill();c.fillRect(-11,y-.5,22,2)};
+const HUM={
+/* Rush-hour Commuter: grey suit, white face mask, neat side part; swings a briefcase */
+rusher(c,t,w,a){legs(c,t*1.2,w,'#4a4e58',-4,4,11,'#1a1a1a');
+ rr(c,-8,-33,16,20,5,'#6a6e78');c.fillStyle='#fbfbfb';c.beginPath();c.moveTo(-3,-33);c.lineTo(3,-33);c.lineTo(0,-27);c.closePath();c.fill();c.fillStyle='#2a3a6a';c.fillRect(-.8,-31,1.6,8);
+ ell(c,0,-43,9,9,'#f0c8a0');c.beginPath();c.ellipse(-1,-48,9.6,5.6,-.15,PI,TAU);c.fillStyle='#1a1410';c.fill();ell(c,-8,-44,3,5,'#1a1410');
+ rr(c,1,-41,9,6,2.4,'#f8f8f6');c.strokeStyle='#d8d8d4';c.lineWidth=.8;c.beginPath();c.moveTo(1,-39);c.lineTo(-6,-43);c.stroke();
+ eyes(c,3,-45,1.8,5,'mad');
+ c.save();c.translate(5,-28);c.rotate(-.6+a*2.2);c.strokeStyle='#6a6e78';c.lineWidth=3;c.lineCap='round';c.beginPath();c.moveTo(0,0);c.lineTo(0,10);c.stroke();c.translate(0,12);rr(c,-6,0,12,9,1.6,'#2a1a12');c.fillStyle=gold;c.fillRect(-1.2,1,2.4,1.6);c.restore()},
+/* Selfie Tourist: sun hat, bright floral shirt, camera on a strap; bonks plants with a selfie stick */
+tourist(c,t,w,a){legs(c,t,w,'#e8dcc0',-4,4,10,'#f4f4f4');
+ rr(c,-9,-32,18,19,5,'#2aa0a8');for(let i=0;i<5;i++)ell(c,-5+H(i)*10,-29+H(i+4)*13,1.8,1.8,i%2?'#ffd447':'#ff7a9a');
+ c.strokeStyle='#2a2a2a';c.lineWidth=.8;c.beginPath();c.moveTo(-5,-32);c.lineTo(0,-22);c.lineTo(5,-32);c.stroke();rr(c,-3,-24,6,4.4,1,'#2a2a2a');ell(c,0,-22,1.4,1.4,'#8ac8f0');
+ ell(c,0,-42,9,9,'#e8b088');hat(c,'#f4e2b0',-47);c.fillStyle='#e85a5a';c.fillRect(-9,-49,18,1.6);
+ eyes(c,3,-42,2,5,'mad');
+ c.save();c.translate(6,-28);c.rotate(-1.1+a*2.4);c.strokeStyle='#e8b088';c.lineWidth=3;c.lineCap='round';c.beginPath();c.moveTo(0,0);c.lineTo(0,-8);c.stroke();
+ c.strokeStyle='#9aa0a8';c.lineWidth=1.4;c.beginPath();c.moveTo(0,-8);c.lineTo(0,-30);c.stroke();rr(c,-3,-36,6,6,1.2,'#1a1a1a');if(a>.25&&a<.45){ell(c,0,-33,6,6,'#fff8d0')}c.restore()},
+/* Delivery Rider: helmet, orange jacket, a big insulated box, riding a little scooter */
+rider(c,t,w,a){const sp=w?t*14:0;
+ for(const x of[-10,12]){ell(c,x,-5,5,5,'#1a1a1a');ell(c,x,-5,2,2,'#8a8a8a');c.save();c.translate(x,-5);c.rotate(sp);c.fillStyle='#4a4a4a';c.fillRect(-.6,-4,1.2,8);c.restore()}
+ rr(c,-12,-12,26,5,2,'#e8e4dc');c.strokeStyle='#5a5a5a';c.lineWidth=2;c.beginPath();c.moveTo(11,-11);c.lineTo(14,-30);c.stroke();c.fillRect(11,-31,7,2);
+ rr(c,-22,-38,16,18,2,'#2a8a4a');c.fillStyle='#fbfbfb';c.fillRect(-22,-31,16,2.4);
+ c.strokeStyle='#2a2a3a';c.lineWidth=3;c.lineCap='round';c.beginPath();c.moveTo(-2,-26);c.lineTo(-2,-13);c.stroke();
+ rr(c,-6,-40,14,16,5,'#e85a2a');c.strokeStyle='#e85a2a';c.lineWidth=3;c.beginPath();c.moveTo(5,-34);c.lineTo(13,-30-a*3);c.stroke();
+ ell(c,2,-50,8.5,8.5,'#d9a27a');c.beginPath();c.ellipse(2,-53,9.6,7.6,0,PI,TAU);c.fillStyle='#fbfbfb';c.fill();c.fillStyle='#e85a2a';c.fillRect(-7,-55,19,2);
+ eyes(c,5,-50,2,5,'mad')},
+/* Hedge Trimmer: wide straw hat, indigo work jacket, split-toe boots, giant snipping shears */
+trimmer(c,t,w,a){legs(c,t*.8,w,'#2a3a5a',-5,5,12,'#3a3a3a');
+ rr(c,-11,-35,22,23,6,'#2a3a6a');c.strokeStyle='#e8e4dc';c.lineWidth=1.2;c.beginPath();c.moveTo(-4,-35);c.lineTo(2,-14);c.stroke();c.fillStyle='#e8e4dc';c.fillRect(-11,-18,22,2);
+ ell(c,0,-45,9.5,9.5,'#d8a070');eyes(c,3,-45,2,5,'mad');
+ c.beginPath();c.moveTo(-17,-49);c.lineTo(0,-62);c.lineTo(17,-49);c.closePath();c.fillStyle='#d8b868';c.fill();c.strokeStyle='#b89848';c.lineWidth=.8;for(let i=-2;i<=2;i++){c.beginPath();c.moveTo(0,-62);c.lineTo(i*7,-49);c.stroke()}
+ const op=.12+Math.max(0,Math.sin(a*PI))*.5;c.save();c.translate(10,-26);c.rotate(-.15);
+ for(const s of[-1,1]){c.save();c.rotate(s*op);rr(c,-1.6,-2,3.2,10,1.4,'#c8402a');c.beginPath();c.moveTo(-1.6,-2);c.lineTo(0,-26);c.lineTo(1.6,-2);c.closePath();c.fillStyle='#c8ccd4';c.fill();c.restore()}
+ ell(c,0,-2,1.8,1.8,'#5a5a5a');c.restore()},
+/* Golf Caddy: white cap and vest, golf bag on the back; drives balls at plants */
+caddy(c,t,w,a){legs(c,t,w,'#3a3a3a',-4,4,11,'#fbfbfb');
+ c.save();c.translate(-9,-30);c.rotate(-.35);rr(c,-4,-6,8,26,3,'#2a6a3a');for(let i=0;i<3;i++){c.strokeStyle='#9aa0a8';c.lineWidth=1.2;c.beginPath();c.moveTo(-2+i*2,-6);c.lineTo(-3+i*3,-16);c.stroke();rr(c,-5+i*3,-18,4,3,1,'#2a2a2a')}c.restore();
+ rr(c,-8,-33,16,20,5,'#4a7ac8');rr(c,-8,-33,16,18,5,'#f4f4f0');
+ ell(c,0,-43,9,9,'#e8b890');c.beginPath();c.ellipse(0,-47,9.2,5.6,0,PI,TAU);c.fillStyle='#fbfbfb';c.fill();rr(c,4,-48.5,9,2.6,1.2,'#fbfbfb');
+ eyes(c,3,-43,2,5,'mad');
+ c.save();c.translate(3,-27);c.rotate(1.9-a*3.4);c.strokeStyle='#e8b890';c.lineWidth=3;c.lineCap='round';c.beginPath();c.moveTo(0,0);c.lineTo(0,9);c.stroke();
+ c.strokeStyle='#9aa0a8';c.lineWidth=1.3;c.beginPath();c.moveTo(0,9);c.lineTo(0,30);c.stroke();rr(c,-1,29,6,3,1,'#5a5a5a');c.restore()},
+/* Timber Boss: huge, hard hat, red check shirt, hauls a cedar log on his shoulder and hurls it */
+logger(c,t,w,a){const lift=Math.min(1,a*1.6);legs(c,t*.7,w,'#3a4a6a',-7,7,14,'#3a2414');
+ rr(c,-15,-41,30,31,10,'#b83a2a');c.strokeStyle='#7a1a14';c.lineWidth=1.2;for(let i=-2;i<=2;i++){c.beginPath();c.moveTo(i*6,-41);c.lineTo(i*6,-12);c.stroke()}for(let j=0;j<4;j++){c.beginPath();c.moveTo(-15,-36+j*7);c.lineTo(15,-36+j*7);c.stroke()}
+ c.strokeStyle='#b83a2a';c.lineWidth=5;c.lineCap='round';for(const s of[-1,1]){c.beginPath();c.moveTo(s*12,-36);c.quadraticCurveTo(s*20,-50,s*13,-62-lift*14);c.stroke();ell(c,s*13,-63-lift*14,3,3,'#d8a078')}
+ ell(c,0,-50,11,11,'#d8a078');ell(c,0,-43,8,4.5,'#5a3418');eyes(c,4,-51,2.2,5.5,'mad');
+ c.beginPath();c.ellipse(0,-56,12,8,0,PI,TAU);c.fillStyle='#f2c230';c.fill();c.fillRect(-14,-56.5,28,2.4);
+ if(lift<.9){c.save();c.translate(0,-64-lift*16);c.rotate(-.08);debris(c,'log',1);c.restore()}},
+/* Resort Developer (mini boss): navy suit, gold tie, white hard hat, points with a rolled-up resort plan */
+dev(c,t,w,a){legs(c,t*.8,w,'#1e2a4a',-4,4,12,'#0a0a0a');
+ rr(c,-9,-35,18,22,6,'#1e2a4a');c.fillStyle='#fbfbfb';c.beginPath();c.moveTo(-4,-35);c.lineTo(4,-35);c.lineTo(0,-26);c.closePath();c.fill();c.fillStyle=gold;c.beginPath();c.moveTo(-1.4,-33);c.lineTo(1.4,-33);c.lineTo(2,-22);c.lineTo(0,-19);c.lineTo(-2,-22);c.closePath();c.fill();
+ rr(c,-9,-22,5,4,1,'#fbfbfb');
+ ell(c,0,-45,9.4,9.4,'#f0c8a0');ell(c,6,-40,3.6,1.4,'#2a1a12');eyes(c,3,-46,2,5,'mad');
+ c.beginPath();c.ellipse(0,-51,10.4,7.6,0,PI,TAU);c.fillStyle='#fbfbfb';c.fill();c.fillRect(-12,-51.5,24,2.2);c.fillStyle='#2a6aa8';c.fillRect(-1,-58,2,6);
+ c.save();c.translate(6,-30);c.rotate(-1.3+a*1.8);c.strokeStyle='#1e2a4a';c.lineWidth=3.4;c.lineCap='round';c.beginPath();c.moveTo(0,0);c.lineTo(0,10);c.stroke();
+ c.translate(0,12);c.rotate(.2);rr(c,-2.6,-2,5.2,20,2.4,'#dfe8f4');c.strokeStyle='#4a7ac8';c.lineWidth=.8;for(let i=0;i<3;i++){c.beginPath();c.moveTo(-2.6,3+i*5);c.lineTo(2.6,3+i*5);c.stroke()}c.restore()},
+};
+/* thrown junk, drawn upright */
+const J={ball:1,cup:1,log:1,tin:1};
+function debris(c,k,s){c.save();c.scale(s,s);
+ if(k==='ball'){ell(c,0,0,2.6,2.6,'#fbfbfb');ell(c,-.8,-.8,.5,.5,'#d8d8d8');ell(c,.8,.4,.5,.5,'#d8d8d8')}
+ else if(k==='cup'){c.beginPath();c.moveTo(-3.4,-5);c.lineTo(3.4,-5);c.lineTo(2.4,5);c.lineTo(-2.4,5);c.closePath();c.fillStyle='#f4ece0';c.fill();c.fillStyle='#c87a4a';c.fillRect(-3,-1,6,2.4);rr(c,-3.8,-6.6,7.6,2,.8,'#fbfbfb');c.strokeStyle='#e85a5a';c.lineWidth=1;c.beginPath();c.moveTo(1,-6.6);c.lineTo(2.6,-10);c.stroke()}
+ else if(k==='tin'){rr(c,-2.6,-5,5.2,10,1.4,'#2a6ab8');c.fillStyle='#d8d8d8';c.fillRect(-2.6,-5,5.2,1.3);c.fillStyle='#fbfbfb';c.fillRect(-2.6,-1,5.2,1.6)}
+ else if(k==='log'){rr(c,-24,-6,48,12,6,'#8a5a32');c.strokeStyle='#6a4022';c.lineWidth=1;for(let i=-2;i<=2;i++){c.beginPath();c.moveTo(-18+i*2,-3+i*.8);c.lineTo(14+i*2,-3+i*.8);c.stroke()}ell(c,22,0,6,6,'#d8b07a');ell(c,22,0,3.4,3.4,'#c89a62');ell(c,22,0,1.2,1.2,'#a87a42')}
+ c.restore()}
+function junk(c,k,x,y,sc,t,spin){c.save();c.translate(x,y);c.rotate(spin?t*9:0);debris(c,k,sc*(k==='log'?1:1.3));c.restore()}
+function litter(c,x,y,sc,k,age){c.save();c.translate(x,y);c.globalAlpha=Math.min(1,age);c.rotate(.4);debris(c,k,sc*1.1);c.restore();c.globalAlpha=1}
+/* spring dusk: peach sky, a snowy peak, pagodas, sakura hills, wooden town houses, vending machines, power lines, falling petals */
+function bg(c,cam,sc,cw,ch,oy,t,k,GY,W,wave){flat(c);
+ const g=c.createLinearGradient(0,oy,0,oy+GY*sc);g.addColorStop(0,'#f6b8a0');g.addColorStop(.55,'#fcdcc4');g.addColorStop(1,'#fdf0de');c.fillStyle=g;c.fillRect(0,0,cw,ch);
+ ell(c,cw*.22-cam*sc*.04,oy+70*sc,26*sc,26*sc,'#ff9a6a');
+ paper(c,k*.6);
+ const mx=v=>(v-cam*.08)*sc,my=v=>oy+v*sc;
+ for(const [x0,h,col] of[[200,150,'#c8a8c0'],[900,190,'#b89ab8'],[1500,140,'#c8a8c0']]){c.beginPath();c.moveTo(mx(x0-260),my(GY-40));c.lineTo(mx(x0-34),my(GY-40-h+8));c.quadraticCurveTo(mx(x0),my(GY-40-h-4),mx(x0+34),my(GY-40-h+8));c.lineTo(mx(x0+260),my(GY-40));c.closePath();c.fillStyle=col;c.fill();
+  c.beginPath();c.moveTo(mx(x0-34),my(GY-40-h+8));c.quadraticCurveTo(mx(x0),my(GY-40-h-4),mx(x0+34),my(GY-40-h+8));c.lineTo(mx(x0+56),my(GY-40-h+40));c.lineTo(mx(x0+26),my(GY-40-h+30));c.lineTo(mx(x0+4),my(GY-40-h+44));c.lineTo(mx(x0-22),my(GY-40-h+30));c.lineTo(mx(x0-56),my(GY-40-h+40));c.closePath();c.fillStyle='#fbf6f2';c.fill()}
+ const pag=(x,y,n)=>{const X=v=>(v-cam*.2)*sc,Y=v=>oy+v*sc;for(let i=0;i<n;i++){const w=34-i*5,yy=y-i*20;c.fillStyle='#8a5a6a';c.fillRect(X(x-w*.36),Y(yy-14),(w*.72)*sc,14*sc);c.beginPath();c.moveTo(X(x-w),Y(yy-12));c.quadraticCurveTo(X(x),Y(yy-24),X(x+w),Y(yy-12));c.lineTo(X(x+w*.6),Y(yy-18));c.lineTo(X(x-w*.6),Y(yy-18));c.closePath();c.fillStyle='#5a3a4a';c.fill()}
+  c.strokeStyle='#5a3a4a';c.lineWidth=1.6*sc;c.beginPath();c.moveTo(X(x),Y(y-n*20-4));c.lineTo(X(x),Y(y-n*20-22));c.stroke()};
+ for(let i=0;i<4;i++)pag(160+i*480,GY-40,5);
+ wave(c,-200,W+600,GY-44,3,'#9ab88a',sc,cam,.38,oy,ch);
+ for(let i=0;i<18;i++){const x=(i*110+H(i)*60-cam*.38)*sc,y=oy+(GY-58-H(i+2)*14)*sc,r=(18+H(i+5)*10)*sc;ell(c,x,y,r,r*.8,i%3?'#f8b8cc':'#fcd0dc');ell(c,x+r*.5,y+r*.2,r*.7,r*.6,'#f4a8c0')}
+ const X=v=>(v-cam*.5)*sc,Y=v=>oy+v*sc;
+ const house=(x,y,i)=>{const w=80+(i%3)*14;c.fillStyle='#7a5038';c.fillRect(X(x),Y(y-44),w*sc,44*sc);c.fillStyle='#5a3424';for(let b=0;b<w/6;b++)c.fillRect(X(x+b*6),Y(y-40),1.4*sc,26*sc);
+  c.fillStyle='#fbe8c8';c.fillRect(X(x+6),Y(y-12),(w-12)*sc,10*sc);
+  c.beginPath();c.moveTo(X(x-10),Y(y-42));c.quadraticCurveTo(X(x+w/2),Y(y-48),X(x+w+10),Y(y-42));c.lineTo(X(x+w-4),Y(y-62));c.lineTo(X(x+4),Y(y-62));c.closePath();c.fillStyle='#3a3a4a';c.fill();
+  c.fillStyle='#e85a4a';c.fillRect(X(x+w*.3),Y(y-44),10*sc,4*sc);
+  if(i%2===0){const vx=x+w+16;rr(c,X(vx),Y(y-40),16*sc,40*sc,2*sc,i%4?'#e8402a':'#2a7ac8');c.save();flat(c);c.fillStyle='#fff8e0';c.fillRect(X(vx+2),Y(y-36),12*sc,14*sc);for(let r=0;r<3;r++)for(let q=0;q<3;q++){c.fillStyle=['#e85a5a','#5ac85a','#5a8ae8'][(r+q+i)%3];c.fillRect(X(vx+3+q*4),Y(y-35+r*4.6),2.4*sc,3.4*sc)}c.restore()}};
+ for(let i=0;i<10;i++)house(i*160-30,GY-14,i);
+ const torii=x=>{const X2=v=>(v-cam*.5)*sc;c.fillStyle='#d83a2a';c.fillRect(X2(x-20),Y(GY-66),4*sc,52*sc);c.fillRect(X2(x+16),Y(GY-66),4*sc,52*sc);c.fillRect(X2(x-24),Y(GY-58),48*sc,3.4*sc);c.beginPath();c.moveTo(X2(x-30),Y(GY-66));c.quadraticCurveTo(X2(x),Y(GY-70),X2(x+30),Y(GY-66));c.lineTo(X2(x+28),Y(GY-71));c.quadraticCurveTo(X2(x),Y(GY-75),X2(x-28),Y(GY-71));c.closePath();c.fillStyle='#2a2a2a';c.fill()};
+ torii(620);torii(1390);
+ flat(c);for(let i=0;i<9;i++){const x=(i*200+40-cam*.62)*sc,y=oy+(GY-92)*sc;c.fillStyle='#5a5048';c.fillRect(x-1.4*sc,y,2.8*sc,80*sc);c.fillRect(x-9*sc,y+6*sc,18*sc,2*sc);
+  const nx=((i+1)*200+40-cam*.62)*sc;c.strokeStyle='rgba(60,50,50,.55)';c.lineWidth=.8*sc;for(const d of[6,14]){c.beginPath();c.moveTo(x,y+d*sc);c.quadraticCurveTo((x+nx)/2,y+(d+14)*sc,nx,y+d*sc);c.stroke()}}
+ wave(c,-200,W+600,GY-14,2,'#7aa86a',sc,cam,.8,oy,ch);
+ for(let i=0;i<26;i++){const ph=(t*.05+H(i))%1,x=((H(i+9)*W*1.3-ph*260-cam*.7)%(W*1.3)+W*1.3)%(W*1.3)*sc,y=oy+(20+ph*(GY-10))*sc;c.save();c.translate(x,y);c.rotate(t*2+i);ell(c,0,0,2.4*sc,1.4*sc,i%2?'#f8b8cc':'#fce0e8');c.restore()}}
+/* human base: the resort sales office, a prefab with a banner and a golf flag */
+function base(c,hpf,t){
+ rr(c,-76,-112,140,112,3,'#e8ecef');c.fillStyle='#c8d0d8';for(let x=-70;x<64;x+=14)c.fillRect(x,-112,1.4,112);
+ rr(c,-82,-120,152,10,2,'#4a5a6a');
+ for(let q=0;q<3;q++)rr(c,-62+q*40,-96,28,26,2,hpf<.4&&q%2?'#3a3a3a':'#bfe0f4');
+ rr(c,-14,-54,24,54,2,'#4a5a6a');rr(c,-12,-52,10,50,1,'#9ac8e8');
+ rr(c,-90,-150,170,26,3,'#2a6a3a');c.fillStyle='#fbf6e8';c.font='bold 12px Fredoka,sans-serif';c.textAlign='center';c.save();c.scale(-1,1);c.fillText('GOLF RESORT · COMING SOON',5,-132);c.restore();
+ c.strokeStyle='#d8d8d8';c.lineWidth=2;c.beginPath();c.moveTo(80,0);c.lineTo(80,-90);c.stroke();c.beginPath();c.moveTo(80,-90);c.lineTo(80+(Math.sin(t*3)*3-24),-82);c.lineTo(80,-74);c.closePath();c.fillStyle='#e8402a';c.fill();
+ ell(c,80,0,8,2.6,'#5a8a4a');
+ if(hpf<.5){c.fillStyle='rgba(90,90,90,.5)';for(let i=0;i<3;i++){const p=(t*.7+i/3)%1;ell(c,-40+i*30,-120-p*40,6+p*8,5+p*6,`rgba(110,110,110,${.5*(1-p)})`)}}}
+function devExtras(c,t,a){}
+/* spring gust streaks */
+function gust(c,cw,ch,oy,sc,f){c.save();c.globalAlpha=Math.min(1,f)*.8;for(let i=0;i<30;i++){const y=oy+(40+H(i)*170)*sc,x=((1-f)*1.4*cw+H(i+3)*cw)%cw;c.strokeStyle='rgba(255,255,255,.7)';c.lineWidth=1.4;c.beginPath();c.moveTo(x,y);c.lineTo(x+40*sc,y);c.stroke();ell(c,x+44*sc,y,2.4*sc,1.4*sc,'#f8b8cc')}c.restore()}
+return{HUM,J,junk,litter,bg,base,debris,gust}})();
+
+/* =====================================================================
+   Rootbound art: art/garden3.js (Programmer, 2026-12-18)
+   Garden 3 banner: 10 plants of Japan. Faceless, paper cut-out, built
+   from the game's leaf/stem/blob/flower pieces.
+   Shiso, Wasabi, Haircap Moss, Hydrangea, Satsuki Azalea, Japanese Maple,
+   Black Pine, Wisteria, Camellia, and the Mythic Sakura cherry in 3
+   versions: v0 spring blossom, v1 full bloom, v2 cherries.
+   ===================================================================== */
+const G3ART=(()=>{const PI=Math.PI,H=x=>{const v=Math.sin(x*12.9898+4.1)*43758.5453;return v-Math.floor(v)};
+const L=(P,x,y,len,wid,ang,col,br)=>P.push({k:'leaf',x,y,len,wid,ang,col,br});
+const S=(P,pts,w,col,ex)=>P.push(Object.assign({k:'stem',pts,w,col},ex||{}));
+const Bb=(P,x,y,rx,ry,col,br)=>P.push({k:'blob',x,y,rx,ry,col,br});
+const F=(P,x,y,r,col,c2,br)=>P.push({k:'flower',x,y,r,col,c2,br});
+const roots=(P,t,w,sp,col,len=6)=>{const k=Math.sin(t*8)*(w?3:0);for(const [x0,x1] of[[-1,-sp+k],[0,k*.3],[1,sp-k]])S(P,[[x0,-len],[x1,0]],2.4,col,{keep:1})};
+const sw=(t,f=1.5,a=.05)=>Math.sin(t*f)*a;
+const G=['#2e8a3a','#3a9c44','#27783a'];
+const blossom=(P,x,y,r,br,c1='#f8b8cc',c2='#fce4ec')=>{for(let j=0;j<5;j++){const an=j/5*PI*2-PI/2;Bb(P,x+Math.cos(an)*r*.55,y+Math.sin(an)*r*.55,r*.5,r*.5,j%2?c1:c2,br)}Bb(P,x,y,r*.28,r*.28,'#e85a8a',br)};
+const PL={
+/* Shiso: square-stemmed herb with big serrated leaves, half green, half purple */
+shiso(t,w,a){const P=[],s=sw(t,2,.06);roots(P,t,w,5,'#5a4a3a',4);
+ for(const [x,h,col,br] of[[-5,26,'#3f9a44',1],[3,34,'#7a3a6a',2],[8,24,'#4aa84a',3]]){S(P,[[0,-4],[x+s*16,-h]],1.6,'#4a6a3a',{br});
+  for(let i=0;i<3;i++){const y=-h*(.4+i*.22),xx=x*(.4+i*.22)+s*16*(i/3);L(P,xx,y,10-i*2,6-i,-.3+s,col,br);L(P,xx,y,10-i*2,6-i,PI+.3+s,col,br)}}
+ return P},
+/* Wasabi: clump of heart-shaped leaves on long stalks over a knobbly green root */
+wasabi(t,w,a){const P=[],s=sw(t,1.6,.05);roots(P,t,w,4,'#7a9a5a',3);Bb(P,0,-4,5,4,'#9ac07a',null);Bb(P,0,-8,4,3,'#8ab06a',null);
+ for(let i=0;i<5;i++){const an=-PI/2+(i-2)*.38+s,ex=Math.cos(an)*30,ey=-8+Math.sin(an)*24;S(P,[[0,-8],[ex,ey]],1.3,'#7aa05a',{br:i%4});
+  for(const d of[-1,1])Bb(P,ex+d*3.4,ey-1,5,4.6,G[(i+d+3)%3],i%4);Bb(P,ex,ey+3,3,3,G[i%3],i%4)}
+ for(let j=0;j<4;j++)Bb(P,-2+j*1.6,-36-j*2,1.4,1.4,'#fffdf2',2);return P},
+/* Haircap Moss: a low velvety cushion of tiny star-tufts with a few spore capsules */
+moss(t,w,a){const P=[],s=sw(t,2.2,.04);
+ Bb(P,0,-6,20,7,'#3a7a2a',null);Bb(P,-6,-9,12,5,'#4a8a34',null);Bb(P,7,-9,11,5,'#4a8a34',null);
+ for(let i=0;i<22;i++){const x=-18+H(i)*36,y=-8-H(i*3)*6;for(let j=0;j<4;j++)L(P,x,y,4,1.4,-PI/2+(j-1.5)*.5+s,i%2?'#5aa040':'#4a9034',i%4)}
+ for(const [x,br] of[[-8,1],[2,2],[10,3]]){S(P,[[x,-10],[x+s*20,-26]],.8,'#a8602a',{br});Bb(P,x+s*20,-27,1.4,2.4,'#8a5a2a',br)}return P},
+/* Hydrangea: round shrub with big blue and violet mophead flower balls */
+ajisai(t,w,a){const P=[],s=sw(t,1.3,.04);roots(P,t,w,8,'#5a4a2a',4);
+ for(let i=0;i<18;i++){const an=H(i)*PI*2,r=4+H(i*3)*14;L(P,Math.cos(an)*r*1.2,-20+Math.sin(an)*r*.7,10,5,an+s,G[i%3],i%4)}
+ for(const [x,y,R,c,br] of[[-11,-30,8,'#7a9ae8',0],[9,-33,8.5,'#a88ae0',1],[0,-40,7.5,'#8ab0f0',2]]){Bb(P,x,y,R,R*.9,c,br);for(let j=0;j<10;j++){const an=j/10*PI*2;Bb(P,x+Math.cos(an)*R*.55,y+Math.sin(an)*R*.5,2.4,2.2,j%2?'#c8d8ff':'#b0a0f0',br)}}
+ return P},
+/* Satsuki Azalea: clipped, dome-shaped shrub covered in vivid pink-red flowers */
+azalea(t,w,a){const P=[],s=sw(t,1.2,.035);roots(P,t,w,9,'#6a4a2a',4);S(P,[[0,-4],[-6,-14]],3,'#6a4a2a',{keep:1});S(P,[[0,-4],[6,-14]],3,'#6a4a2a',{keep:1});
+ Bb(P,0,-24,22,14,'#2a6a2e',null);for(let i=0;i<22;i++){const an=H(i)*PI,r=8+H(i*3)*13;L(P,Math.cos(an)*r*1.1,-22-Math.sin(an)*r*.8,6,2.6,-an+s,G[i%3],i%4)}
+ for(let i=0;i<14;i++){const an=H(i+5)*PI,r=4+H(i*9)*16;F(P,Math.cos(an)*r*1.15,-24-Math.sin(an)*r*.75,3.2,i%3?'#f0507a':'#e83a62','#ffd0dc',i%4)}return P},
+/* Japanese Maple: slender tree with layered red hand-shaped leaves */
+momiji(t,w,a){const P=[],s=sw(t,1.3,.045);roots(P,t,w,10,'#5a3a2a',6);
+ S(P,[[0,-4],[3,-40],[-2,-70]],5,'#6a4434',{keep:1});for(const [x0,y0,x1,y1,br] of[[2,-38,-28,-58,1],[2,-46,26,-64,2],[-1,-60,-18,-82,3],[-1,-66,16,-88,0]])S(P,[[x0,y0],[x1,y1]],2.4,'#6a4434',{br});
+ const hand=(x,y,col,br)=>{for(let j=0;j<5;j++)L(P,x,y,7,2.2,-PI/2+(j-2)*.55+s*2,col,br)};
+ for(let i=0;i<40;i++){const an=H(i)*PI*2,r=H(i*7)*26,x=Math.cos(an)*r*1.2,y=-70+Math.sin(an)*r*.7;hand(x,y,['#d82a1a','#e8502a','#b81e1e','#f07a2a'][i%4],i%4)}return P},
+/* Black Pine: windswept, gnarled trunk with flat cloud-like needle pads */
+pine(t,w,a){const P=[],s=sw(t,.9,.025);roots(P,t,w,14,'#4a3a2a',8);
+ S(P,[[0,-4],[-10,-40],[6,-78],[-4,-120]],10,'#5a4a3a',{keep:1});
+ for(const [x0,y0,x1,y1,br] of[[-8,-36,-48,-50,1],[4,-68,46,-80,2],[2,-56,20,-60,1],[-2,-96,-36,-108,3],[-4,-118,14,-132,0]])S(P,[[x0,y0],[(x0+x1)/2,y0-6],[x1,y1]],4.4,'#5a4a3a',{br});
+ for(const [x,y,R,br] of[[-48,-54,24,1],[46,-84,26,2],[-36,-112,22,3],[12,-136,22,0],[-8,-96,18,2],[20,-60,16,1]]){Bb(P,x,y,R,R*.5,'#1e4a32',br);Bb(P,x,y-R*.15,R*.8,R*.35,'#2a5a3c',br);for(let j=0;j<16;j++){const xx=x-R+j*R/8;L(P,xx,y-R*.3,9,1.4,-PI/2+(H(j+x)-.5)*.9+s,j%2?'#2a5a3c':'#3a7a4e',br)}}
+ for(let j=0;j<3;j++)Bb(P,-30+j*30,-60-j*22,2.4,3.2,'#8a6a3a',j);return P},
+/* Wisteria: a twisting trunk holding a canopy dripping with long violet flower chains */
+wisteria(t,w,a){const P=[],s=sw(t,1.2,.04);roots(P,t,w,12,'#6a5a4a',6);
+ S(P,[[0,-4],[-8,-30],[6,-60],[0,-84]],6,'#7a6a58',{keep:1});S(P,[[2,-70],[-40,-82]],3,'#7a6a58',{br:1});S(P,[[2,-74],[42,-86]],3,'#7a6a58',{br:2});
+ for(let i=0;i<24;i++){const an=H(i)*PI,r=12+H(i*5)*30;L(P,Math.cos(an)*r*1.2,-84-Math.sin(an)*r*.3,8,3,-an*.6+s,G[i%3],i%4)}
+ for(let i=0;i<12;i++){const x=-44+i*8,y=-80-H(i)*8,len=18+H(i*3)*14,br=i%4,sx=Math.sin(t*1.6+i)*2;for(let j=0;j<8;j++){const f=j/8;Bb(P,x+sx*f,y+f*len,2.6*(1-f*.5),2.2,j%2?'#9a7ad8':'#b89ae8',br)}}return P},
+/* Camellia: glossy evergreen shrub-tree with big red flowers and gold centres */
+tsubaki(t,w,a){const P=[],s=sw(t,1.2,.035);roots(P,t,w,10,'#5a4a3a',5);S(P,[[0,-4],[0,-36]],5,'#6a5a4a',{keep:1});
+ for(let i=0;i<34;i++){const an=H(i)*PI*2,r=4+H(i*3)*20;L(P,Math.cos(an)*r*1.05,-50+Math.sin(an)*r*.95,9,4.4,an+s,['#1a5a2a','#236a32','#155024'][i%3],i%4)}
+ for(const [x,y,br] of[[-12,-58,0],[10,-62,1],[0,-42,2],[14,-44,3],[-8,-36,1],[4,-70,2]]){F(P,x,y,5,'#d0202a','#f2d24a',br)}return P},
+};
+/* Sakura cherry (Prunus serrulata): a broad, graceful tree. v0 spring
+   blossom with fresh leaves, v1 full bloom with no leaves showing and
+   drifting petals, v2 dark red cherries among summer leaves. */
+function sakura(t,w,a,v=0){const P=[],s=sw(t,.9,.03);roots(P,t,w,18,'#4a3438',10);
+ S(P,[[0,0],[-6,-40],[4,-72]],16,'#4a3a3e',{keep:1});
+ for(let i=0;i<5;i++)S(P,[[-5+i*2.6,-6],[-5+i*3,-60]],.9,'#5a4a4e',{keep:1});
+ for(const [x0,y0,x1,y1,br] of[[2,-60,-58,-96,1],[4,-66,62,-100,2],[2,-72,-26,-128,3],[4,-72,28,-132,0],[-20,-80,-70,-80,1],[24,-84,74,-82,2]])S(P,[[x0,y0],[(x0+x1)/2,(y0+y1)/2-10],[x1,y1]],6,'#4a3a3e',{br});
+ const cl=[[-58,-100,1],[62,-104,2],[-26,-130,3],[28,-134,0],[-70,-84,1],[74,-86,2],[0,-118,3],[-40,-116,0],[42,-118,1],[0,-100,2]];
+ for(const [x,y,br] of cl){const R=v===2?18:20;
+  if(v===2){Bb(P,x,y,R,R*.72,'#2e7a3a',br);for(let j=0;j<10;j++)L(P,x+(H(j+x)-.5)*R*1.6,y+(H(j*3+y)-.5)*R,9,3.6,H(j+y)*PI*2+s,G[j%3],br);for(let j=0;j<5;j++){const cx=x+(H(j*7+x)-.5)*R*1.3,cy=y+R*.3+H(j+x)*6;S(P,[[cx,cy-6],[cx,cy]],.6,'#4a6a2a',{br});Bb(P,cx,cy+1.6,2.2,2.2,j%2?'#a8101e':'#c8182a',br)}}
+  else{Bb(P,x,y,R,R*.72,v===1?'#f6b0c4':'#f8c8d4',br);if(v===0)for(let j=0;j<4;j++)L(P,x+(H(j+x)-.5)*R*1.4,y+R*.3,7,3,H(j)*PI*2+s,'#7ab05a',br);
+   for(let j=0;j<(v===1?11:7);j++)blossom(P,x+(H(j+x)-.5)*R*1.7,y+(H(j*3+y)-.5)*R*1.2,v===1?4.4:3.6,br)}}
+ if(v===1)for(let j=0;j<10;j++){const ph=(t*.25+H(j))%1;Bb(P,-70+H(j+2)*140-ph*30,-90+ph*90,1.6,1,j%2?'#f8b8cc':'#fce4ec',j%4)}
+ if(v===2)for(const [x,y,br] of[[-40,-132,3],[48,-128,0]]){Bb(P,x,y,4,2.6,'#5a4a3a',br);L(P,x,y,7,2.4,-2.7+Math.sin(t*14)*.5,'#4a3a2a',br);L(P,x,y,7,2.4,-.4-Math.sin(t*14)*.5,'#4a3a2a',br)}
+ return P}
+return{PL,sakura}})();
+
 /* wire art pack */
 
-addEventListener('load',()=>{const cv=document.getElementById('podArt');if(cv){const g=cv.getContext('2d');g.scale(2,2);ART.pod(g,55,84,.85,.35,'mythic',0)}});for(const k in ART.HUM){DRAW[k]=ART.HUM[k];if(H[k]&&ART.HPS&&ART.HPS[k])H[k].ps=ART.HPS[k]}pieces=ART.pieces;Object.assign(PL,ART.PL);for(const k in W2ART.HUM)DRAW[k]=W2ART.HUM[k];for(const k in G2ART.PL)DRAW[k]=(c,t,w,a,d,o)=>{c.rotate(a*.08);pieces(c,G2ART.PL[k](t,w,a,o||{}),d)};for(const [k,v] of[['fig',0],['figB',1],['figF',2]])DRAW[k]=(c,t,w,a,d)=>{c.rotate(a*.04);pieces(c,G2ART.fig(t,w,a,v),d)};for(const k of['rajah','sundew','moringa','ixora','noni'])DRAW[k]=(c,t,w,a,d,o)=>{c.rotate(a*.1);pieces(c,XART.PL[k](t,w,a,o||{}),d)};for(const [k,v] of[['shorea',0],['shoreaB',2],['shoreaF',1]])DRAW[k]=(c,t,w,a,d)=>{c.rotate(a*.05);pieces(c,XART.PL.shoreaV(t,w,a,v),d)};DRAW.rimba=(c,t,w,a,d)=>{c.scale(1.3,1.3);XART.necro(c,t,w,a,d)};for(const k in ART.DRAW30)DRAW[k]=ART.DRAW30[k];for(const k in ART.AMETA30)if(P[k]&&!AMETA[k])Object.assign(P[k],ART.AMETA30[k]);PL.pulaiSeed=ART.PL.seedling;PL.ketapangB=(t,w,a)=>ART.PL.ketapangV(t,w,a,2);PL.ketapangF=(t,w,a)=>ART.PL.ketapangV(t,w,a,1);
+addEventListener('load',()=>{const cv=document.getElementById('podArt');if(cv){const g=cv.getContext('2d');g.scale(2,2);ART.pod(g,55,84,.85,.35,'mythic',0)}});for(const k in ART.HUM){DRAW[k]=ART.HUM[k];if(H[k]&&ART.HPS&&ART.HPS[k])H[k].ps=ART.HPS[k]}pieces=ART.pieces;Object.assign(PL,ART.PL);for(const k in W2ART.HUM)DRAW[k]=W2ART.HUM[k];for(const k in W3ART.HUM)DRAW[k]=W3ART.HUM[k];for(const k in G3ART.PL)DRAW[k]=(c,t,w,a,d,o)=>{c.rotate(a*.08);pieces(c,G3ART.PL[k](t,w,a,o||{}),d)};for(const [k,v] of[['sakura',0],['sakuraB',1],['sakuraF',2]])DRAW[k]=(c,t,w,a,d)=>{c.rotate(a*.04);pieces(c,G3ART.sakura(t,w,a,v),d)};for(const k in G2ART.PL)DRAW[k]=(c,t,w,a,d,o)=>{c.rotate(a*.08);pieces(c,G2ART.PL[k](t,w,a,o||{}),d)};for(const [k,v] of[['fig',0],['figB',1],['figF',2]])DRAW[k]=(c,t,w,a,d)=>{c.rotate(a*.04);pieces(c,G2ART.fig(t,w,a,v),d)};for(const k of['rajah','sundew','moringa','ixora','noni'])DRAW[k]=(c,t,w,a,d,o)=>{c.rotate(a*.1);pieces(c,XART.PL[k](t,w,a,o||{}),d)};for(const [k,v] of[['shorea',0],['shoreaB',2],['shoreaF',1]])DRAW[k]=(c,t,w,a,d)=>{c.rotate(a*.05);pieces(c,XART.PL.shoreaV(t,w,a,v),d)};DRAW.rimba=(c,t,w,a,d)=>{c.scale(1.3,1.3);XART.necro(c,t,w,a,d)};for(const k in ART.DRAW30)DRAW[k]=ART.DRAW30[k];for(const k in ART.AMETA30)if(P[k]&&!AMETA[k])Object.assign(P[k],ART.AMETA30[k]);PL.pulaiSeed=ART.PL.seedling;PL.ketapangB=(t,w,a)=>ART.PL.ketapangV(t,w,a,2);PL.ketapangF=(t,w,a)=>ART.PL.ketapangV(t,w,a,1);
 function injuries(c,k,d,t){if(d<.25)return;
  if(k==='dozer'){if(d>.35){ell(c,-22,-42,6,4,'#b38a10');ell(c,4,-30,5,3,'#b38a10');ell(c,-30,-70,4,3,'#7a7a7a')}
   if(d>.6)for(let i=0;i<3;i++){const p=(t*.8+i/3)%1;ell(c,-36-p*10,-60-p*40,4+p*8,4+p*7,`rgba(110,110,110,${.6*(1-p)})`)}return}
@@ -1662,7 +1903,7 @@ function rec(){$('#record').textContent=`${S.seeds} Seeds · ${S.sap} Sap · `+(
 $('#goCode').onclick=()=>codeScreen();
 $('#goBattle').onclick=()=>{sfx(520,.1);stagePick()};
 function stagePick(){const b=$('#mbox');const row=i=>{const st=STAGES[i],open=i===0||S.clr[i-1];return `<button class="btn ${open?'':'ghost'} stBtn" data-i="${i}" ${open?'':'disabled'}><span>${stLabel(i)} ${st.n}</span><small>${S.clr[i]?'✓ Cleared · ':''}${open?`${st.seeds} Seeds${S.clr[i]?'':' (x2 first clear)'}${(S.recs||{})[i]?' · Auto ready':' · Auto unlocks after a win'}`:'Locked'}</small>${open&&st.mods?`<small>${st.mods.map(m=>`<span class="modc"><b>${modInfo(m).n}</b>: ${modInfo(m).d}</span>`).join('')}</small>`:''}</button>`};
- const w2open=!!S.clr[7];b.innerHTML=`<h2>Choose a stage</h2><h3 class="wh">World 1 · The City</h3><p class="sm">A Site Foreman mini boss arrives at 75%, 50% and 25% base HP.</p><div class="stList">${STAGES.map((st,i)=>(st.world||1)===1?row(i):'').join('')}</div><h3 class="wh">World 2 · Golden Hill Estate (night)</h3><p class="sm">${w2open?'Rich humans who litter everywhere. The Estate Chairman is the mini boss. Each stage has modifiers that change the rules.':'Clear 1-8 to open World 2.'}</p><div class="stList">${STAGES.map((st,i)=>st.world===2?row(i):'').join('')}</div>`;const c=document.createElement('button');c.className='btn ghost';c.textContent='Cancel';c.onclick=()=>$('#modal').classList.remove('on');b.append(c);b.querySelectorAll('.stBtn').forEach(x=>x.onclick=()=>{$('#modal').classList.remove('on');startBattle(+x.dataset.i)});$('#modal').classList.add('on')}
+ const w2open=!!S.clr[7];b.innerHTML=`<h2>Choose a stage</h2><h3 class="wh">World 1 · The City</h3><p class="sm">A Site Foreman mini boss arrives at 75%, 50% and 25% base HP.</p><div class="stList">${STAGES.map((st,i)=>(st.world||1)===1?row(i):'').join('')}</div><h3 class="wh">World 2 · Golden Hill Estate (night)</h3><p class="sm">${w2open?'Rich humans who litter everywhere. The Estate Chairman is the mini boss. Each stage has modifiers that change the rules.':'Clear 1-8 to open World 2.'}</p><div class="stList">${STAGES.map((st,i)=>st.world===2?row(i):'').join('')}</div><h3 class="wh">World 3 · Sakura Valley (spring)</h3><p class="sm">${S.clr[15]?'A resort developer wants to turn the valley into a golf course. Commuters, tourists and timber crews march in. The Resort Developer is the mini boss. Watch out for spring gusts.':'Clear 2-8 to open World 3.'}</p><div class="stList">${STAGES.map((st,i)=>st.world===3?row(i):'').join('')}</div>`;const c=document.createElement('button');c.className='btn ghost';c.textContent='Cancel';c.onclick=()=>$('#modal').classList.remove('on');b.append(c);b.querySelectorAll('.stBtn').forEach(x=>x.onclick=()=>{$('#modal').classList.remove('on');startBattle(+x.dataset.i)});$('#modal').classList.add('on')}
 $('#goPods').onclick=()=>{buildPods();show('pods')};$('#podsBack').onclick=()=>show('home');
 $('#goGreen').onclick=()=>{buildGreen();show('green')};$('#greenBack').onclick=()=>show('home');
 function settings(){const sw=(k,n,on)=>`<button class="btn ${on?'':'ghost'} small setT" data-k="${k}" aria-pressed="${!!on}">${n}: ${on?'on':'off'}</button>`;
@@ -1739,13 +1980,14 @@ function detail(k,form='normal'){const it=S.inv[k];if(!it){modal(`<h2>Not grown 
  const close=document.createElement('button');close.className='btn';close.textContent='Close';close.onclick=()=>$('#detail').classList.remove('on');close.style.cssText='position:sticky;bottom:0;z-index:2;box-shadow:0 -4px 14px #0003';$('#dbox').append(close);const x=document.createElement('button');x.className='dX';x.textContent='✕';x.setAttribute('aria-label','Close');x.onclick=close.onclick;$('#dbox').prepend(x);
  document.querySelectorAll('#dbox .vtabs button').forEach(bt=>bt.onclick=()=>detail(k,bt.dataset.v));$('#detail').classList.add('on')}
 /* ---------- Seed Pods ---------- */
-const g2open=()=>!!S.clr[7],curB=()=>S.banner==='g2'&&g2open()?'g2':'std',curG=()=>curB()==='g2'?(S.gacha2||(S.gacha2={sinceMythic:0,sinceEpic:0,history:[]})):S.gacha;
-const POOL=t=>CARDS.filter(k=>P[k].tier===t&&hasArt(k)&&!!P[k].g2===(curB()==='g2'));
+const g2open=()=>!!S.clr[7],g3open=()=>!!S.clr[15],curB=()=>S.banner==='g2'&&g2open()?'g2':S.banner==='g3'&&g3open()?'g3':'std',curG=()=>{const b=curB();return b==='g2'?(S.gacha2||(S.gacha2={sinceMythic:0,sinceEpic:0,history:[]})):b==='g3'?(S.gacha3||(S.gacha3={sinceMythic:0,sinceEpic:0,history:[]})):S.gacha},bnOf=k=>P[k].g2?'g2':P[k].g3?'g3':'std';
+const BN={g2:{t:'Garden 2: plants of Asia',d:'Ten plants from across Asia: India, China, Korea and the Himalaya. One Mythic lives here: the colossal Weeping Fig.',my:'fig',mn:'Weeping Fig',n:'Garden 2'},g3:{t:'Garden 3: plants of Japan',d:'Ten plants of Japan, from moss gardens to mountain streams. One Mythic lives here: the Sakura cherry.',my:'sakura',mn:'Sakura',n:'Garden 3'}};
+const POOL=t=>CARDS.filter(k=>P[k].tier===t&&hasArt(k)&&bnOf(k)===curB());
 function rollOne(){const G0=S.gacha;if(curB()==='std'){G0.sinceNx=(G0.sinceNx||0)+1;if(hasArt('rimba')&&(Math.random()<.005||G0.sinceNx>=1000)){G0.sinceNx=0;G0.sinceMythic++;G0.sinceEpic=0;return grant('rimba','secret')}}
  const G=curG(),n=G.sinceMythic+1,pm=n>=60?100:n>=45?1.5+(n-44)*6:1.5,r=Math.random()*100;
  let tier=r<pm?'mythic':(r<pm+12||G.sinceEpic+1>=10)?'epic':'rare';
  if(!POOL(tier).length)tier=tier==='mythic'&&POOL('epic').length?'epic':'rare';
- let k;if(tier==='mythic'&&curB()==='g2'){const pool=POOL('mythic');k=pool[Math.floor(Math.random()*pool.length)];G.sinceMythic=0;G.sinceEpic=0}
+ let k;if(tier==='mythic'&&curB()!=='std'){const pool=POOL('mythic');k=pool[Math.floor(Math.random()*pool.length)];G.sinceMythic=0;G.sinceEpic=0}
  else if(tier==='mythic'){const pool=POOL('mythic'),sp=pool.includes(G.spotlight)?G.spotlight:pool[0];
   if(G.guaranteed||Math.random()<.5){k=sp;G.guaranteed=false}else{const o=pool.filter(x=>x!==sp);k=o.length?o[Math.floor(Math.random()*o.length)]:sp;G.guaranteed=k!==sp}G.sinceMythic=0;G.sinceEpic=0}
  else{const pool=POOL(tier);k=pool[Math.floor(Math.random()*pool.length)];G.sinceMythic++;if(tier==='epic')G.sinceEpic=0;else G.sinceEpic++}
@@ -1755,13 +1997,13 @@ function grant(k,tier){const G=curG();const it=S.inv[k]||(S.inv[k]={copies:0,pot
  G.history.unshift({k,tier,t:Date.now()});if(G.history.length>100)G.history.length=100;return res}
 function pull(n,sap){if(sap){if(S.sap<60)return;S.sap-=60}else{if(S.seeds<n*100){modal(`<h2>Not enough Seeds</h2><p>You need ${n*100} Seeds. Win battles to earn more, and come back each day for a free gift.</p>`,[['OK','',()=>{}]]);return}S.seeds-=n*100}
  const res=[];for(let i=0;i<n;i++)res.push(rollOne());save();buildPods();showReveal(res)}
-function buildPods(){const G0=S.gacha,G=curG(),g2=curB()==='g2';{const im=$('#nxSil');if(im&&!im.src&&hasArt('rimba'))im.src=silhouette('rimba')}$('#podCnt').textContent=`${S.seeds} Seeds · ${S.sap} Sap`;
- const my=CARDS.filter(k=>P[k].tier==='mythic'&&hasArt(k)&&!P[k].g2);if(!my.includes(G0.spotlight))G0.spotlight=my[0];
- $('#bnTabs').innerHTML=`<button class="btn small ${g2?'ghost':''}" data-b="std" aria-pressed="${!g2}">Standard</button><button class="btn small ${g2?'':'ghost'}" data-b="g2" aria-pressed="${g2}" ${g2open()?'':'disabled'}>Garden 2${g2open()?(S.g2seen?'':' · New!'):' · clear 1-8'}</button>`;
- document.querySelectorAll('#bnTabs button').forEach(b=>b.onclick=()=>{S.banner=b.dataset.b;if(S.banner==='g2')S.g2seen=1;save();buildPods()});
- $('#heroT').textContent=g2?'Garden 2: plants of Asia':'Spotlight tree';$('#heroD').textContent=g2?'Ten plants from across Asia: India, China, Korea and the Himalaya. One Mythic lives here: the colossal Weeping Fig.':'When a Mythic drops, it has a 50% chance to be your spotlight tree. If it isn\u2019t, the next Mythic will be.';
- document.querySelector('.nxHint').style.display=g2?'none':'';$('#rates').textContent=g2?'Rates: Mythic 1.5%, Epic 12%, Rare 86.5%. Every 10th pull is at least Epic. Mythic chance climbs from pull 45, and pull 60 is a sure Weeping Fig. Garden 2 has its own pull count, separate from Standard.':'Rates: Mythic 1.5%, Epic 12%, Rare 86.5%. Every 10th pull is at least Epic. Mythic chance climbs from pull 45, and pull 60 is a sure Mythic.';
- $('#spot').innerHTML=g2?`<button aria-pressed="true" disabled><img alt="" src="${portrait('fig')}">Weeping Fig</button>`:my.map(k=>`<button data-k="${k}" aria-pressed="${G0.spotlight===k}"><img alt="" src="${portrait(k)}">${P[k].n.replace(' Tree','')}</button>`).join('');
+function buildPods(){const G0=S.gacha,G=curG(),bn=curB(),g2=bn!=='std',BI=BN[bn];{const im=$('#nxSil');if(im&&!im.src&&hasArt('rimba'))im.src=silhouette('rimba')}$('#podCnt').textContent=`${S.seeds} Seeds · ${S.sap} Sap`;
+ const my=CARDS.filter(k=>P[k].tier==='mythic'&&hasArt(k)&&bnOf(k)==='std');if(!my.includes(G0.spotlight))G0.spotlight=my[0];
+ $('#bnTabs').innerHTML=`<button class="btn small ${g2?'ghost':''}" data-b="std" aria-pressed="${!g2}">Standard</button><button class="btn small ${bn==='g2'?'':'ghost'}" data-b="g2" aria-pressed="${bn==='g2'}" ${g2open()?'':'disabled'}>Garden 2${g2open()?(S.g2seen?'':' · New!'):' · clear 1-8'}</button><button class="btn small ${bn==='g3'?'':'ghost'}" data-b="g3" aria-pressed="${bn==='g3'}" ${g3open()?'':'disabled'}>Garden 3${g3open()?(S.g3seen?'':' · New!'):' · clear 2-8'}</button>`;
+ document.querySelectorAll('#bnTabs button').forEach(b=>b.onclick=()=>{S.banner=b.dataset.b;if(S.banner==='g2')S.g2seen=1;if(S.banner==='g3')S.g3seen=1;save();buildPods()});
+ $('#heroT').textContent=g2?BI.t:'Spotlight tree';$('#heroD').textContent=g2?BI.d:'When a Mythic drops, it has a 50% chance to be your spotlight tree. If it isn\u2019t, the next Mythic will be.';
+ document.querySelector('.nxHint').style.display=g2?'none':'';$('#rates').textContent=g2?`Rates: Mythic 1.5%, Epic 12%, Rare 86.5%. Every 10th pull is at least Epic. Mythic chance climbs from pull 45, and pull 60 is a sure ${BI.mn}. ${BI.n} has its own pull count, separate from the other banners.`:'Rates: Mythic 1.5%, Epic 12%, Rare 86.5%. Every 10th pull is at least Epic. Mythic chance climbs from pull 45, and pull 60 is a sure Mythic.';
+ $('#spot').innerHTML=g2?`<button aria-pressed="true" disabled><img alt="" src="${portrait(BI.my)}">${BI.mn}</button>`:my.map(k=>`<button data-k="${k}" aria-pressed="${G0.spotlight===k}"><img alt="" src="${portrait(k)}">${P[k].n.replace(' Tree','')}</button>`).join('');
  if(!g2)document.querySelectorAll('#spot button').forEach(b=>b.onclick=()=>{G0.spotlight=b.dataset.k;save();buildPods()});
  $('#pull1').disabled=S.seeds<100;$('#pull10').disabled=S.seeds<1000;$('#pullSap').disabled=S.sap<60;
  $('#pity').textContent=`Pulls since your last Mythic: ${G.sinceMythic}. Since your last Epic or better: ${G.sinceEpic}.`+(!g2&&G.guaranteed?` Your next Mythic is sure to be ${P[G.spotlight].n}.`:'');
@@ -1780,8 +2022,8 @@ function showReveal(res){const top=res.some(r=>r.tier==='secret')?'secret':res.s
 /* ---------- background ---------- */
 function wave(c,x0,x1,y,amp,f,sc,cam,par,oy,bottom){c.beginPath();c.moveTo((x0-cam*par)*sc,bottom);for(let x=x0;x<=x1;x+=25)c.lineTo((x-cam*par)*sc,oy+(y+Math.sin(x*.05)*amp+Math.sin(x*.013)*amp*2)*sc);c.lineTo((x1-cam*par)*sc,bottom);c.closePath();c.fillStyle=f;c.fill()}
 /* ---------- plant attack animations (owner picked F for trees; shape-fitted moves for small plants) ---------- */
-const AGR={};for(const [g,ks] of[['herb','basil lemon kesum pegaga turmeric mimosa kaduk pulaiSeed tulsi mum ginseng lotus'],['vine','kangkong rattan bluepea'],['carn','pitcher rajah sundew'],['palm','coconut bamboo banana nipa']])for(const k of ks.split(' '))AGR[k]=g;
-const EMERG={tualang:300,shorea:280,camphor:270,pulai:255,deodar:265},SPREAD={fig:1.7,ketapang:1,cempedak:1,durian:1,banyanfig:1,angsana:1};
+const AGR={};for(const [g,ks] of[['herb','basil lemon kesum pegaga turmeric mimosa kaduk pulaiSeed tulsi mum ginseng lotus shiso wasabi moss'],['vine','kangkong rattan bluepea'],['carn','pitcher rajah sundew'],['palm','coconut bamboo banana nipa']])for(const k of ks.split(' '))AGR[k]=g;
+const EMERG={tualang:300,shorea:280,camphor:270,pulai:255,deodar:265},SPREAD={sakura:1.3,fig:1.7,ketapang:1,cempedak:1,durian:1,banyanfig:1,angsana:1};
 const agr=u=>{const b=u.def.base||u.k;if(b==='rimba')return '';return AGR[b]||(u.big?'tree':'shrub')};
 const aEase=x=>x<0?0:x>1?1:x*x*(3-2*x),aCurve=(p,f=16)=>p<.22?-.35*aEase(p/.22):p<.34?-.35+1.35*aEase((p-.22)/.12):Math.exp(-(p-.34)*7)*Math.cos((p-.34)*f);
 function bands(c,h,off,fn,pw=2){if(Math.abs(off)<.6){fn();return}const N=12;for(let i=0;i<N;i++){c.save();const y0=-h*(i+1)/N,y1=-h*i/N;c.beginPath();c.rect(-600,i===N-1?-1200:y0-.5,1200,(i===N-1?1200+y1:y1-y0+1)+(i===0?80:0));c.clip();const f=(i+.5)/N;c.translate(off*Math.pow(f,pw),0);fn();c.restore()}}
@@ -1803,7 +2045,8 @@ function strikeFx(u,dir){const g=agr(u);if(!g||g==='vine'||g==='carn'||B.fx.leng
  for(let i=0;i<n;i++)B.fx.push({leaf:1,x:u.x+dir*h*.2,y:GY-h*(.5+Math.random()*.4),vx:dir*(50+Math.random()*90),vy:-30-Math.random()*50,life:1,col:u.def.lc||'#4caf35',rot:Math.random()*6});
  if(g==='tree'||g==='shrub')for(let i=0;i<(g==='tree'?4:2);i++)B.fx.push({x:u.x+dir*(10+Math.random()*25),y:GY-3,vx:dir*(20+Math.random()*50),vy:-8-Math.random()*15,life:.5,col:'#d8c8a0',r:3.5})}
 function drawBg(c,cam,sc,cw,ch,oy,t,k,night){
- if(night){W2ART.bg(c,cam,sc,cw,ch,oy,t,k,GY,W,wave);const gy=oy+GY*sc;wave(c,-200,W+200,GY,1.2,'#c8b48e',sc,cam,1,oy,ch);ART.ground(c,cam,sc,ch,oy,gy,W);flat(c);c.fillStyle='rgba(16,24,72,.38)';c.fillRect(0,gy-30*sc,cw,ch);return}
+ if(night===3){W3ART.bg(c,cam,sc,cw,ch,oy,t,k,GY,W,wave);const gy=oy+GY*sc;wave(c,-200,W+200,GY,1.2,'#c8b48e',sc,cam,1,oy,ch);ART.ground(c,cam,sc,ch,oy,gy,W);return}
+ if(night===2){W2ART.bg(c,cam,sc,cw,ch,oy,t,k,GY,W,wave);const gy=oy+GY*sc;wave(c,-200,W+200,GY,1.2,'#c8b48e',sc,cam,1,oy,ch);ART.ground(c,cam,sc,ch,oy,gy,W);flat(c);c.fillStyle='rgba(16,24,72,.38)';c.fillRect(0,gy-30*sc,cw,ch);return}
  flat(c);c.fillStyle='#cde8f0';c.fillRect(0,0,cw,ch);paper(c,k*.8);
  ell(c,cw*.8-cam*sc*.05,oy+46*sc,24*sc,24*sc,'#ffd76a');
  for(let i=0;i<6;i++){const x=((i*340-cam*.15+t*6)%(W+400))-200;const sx=x*sc,sy=oy+(30+(i%3)*22)*sc;ell(c,sx,sy,26*sc,9*sc,'#fffaf0');ell(c,sx+14*sc,sy-6*sc,15*sc,9*sc,'#fffaf0');ell(c,sx-12*sc,sy-3*sc,11*sc,7*sc,'#fffaf0')}
@@ -1960,7 +2203,7 @@ function abilities(u,dt){const f=u.fx,foes=B.them,near=r=>foes.filter(h=>!h.dead
   for(let i=0;i<6;i++)B.fx.push({x:u.x+(Math.random()-.5)*40,y:GY-110,vx:-20-Math.random()*30,vy:15,life:1.6,col:'#fffdf5',r:2,up:1});return true});
  const mp=u.def.maxP;if(mp&&mp.cd)ready(u,'maxp',mp.cd,dt,()=>{const t=ahead(mp.r);if(!t.length)return false;
   if(mp.hold){t.forEach(h=>{hit(h,mp.dmg,u,{noKb:1,noFx:1});if(h.k!=='foreman'&&h.k!=='chair'){h.held=mp.hold;h.heldK='root';h.heldS=B.t}});for(let i=0;i<24;i++)B.fx.push({x:u.x-Math.random()*mp.r,y:GY-Math.random()*30,vx:0,vy:-30,life:1.4,col:i%2?'#8a6a4a':'#6b5038',r:2.6,up:1});float(u.x,GY-160,'Strangler embrace!','#5a7a2a');return true}
-  if(mp.dmg){t.forEach(h=>{hit(h,mp.dmg,u,{noKb:1,noFx:1});h.slowT=mp.dur;h.slowPct=mp.slowPct});for(let i=0;i<30;i++)B.fx.push({leaf:1,x:u.x-Math.random()*mp.r,y:GY-150-Math.random()*40,vx:-10,vy:20,life:2,col:i%2?'#ffd84a':'#f2b90f',rot:Math.random()*6});B.ovl.push({k:'gold',x0:u.x-mp.r,x1:u.x,t:0,dur:2.2});float(u.x,GY-150,'Golden rain!','#c48a00')}
+  if(mp.dmg){t.forEach(h=>{hit(h,mp.dmg,u,{noKb:1,noFx:1});h.slowT=mp.dur;h.slowPct=mp.slowPct});for(let i=0;i<(mp.pink?50:30);i++)B.fx.push({leaf:1,x:u.x-Math.random()*mp.r,y:GY-150-Math.random()*40,vx:mp.pink?-60:-10,vy:20,life:2,col:mp.pink?(i%2?'#f8b8cc':'#fce4ec'):(i%2?'#ffd84a':'#f2b90f'),rot:Math.random()*6});if(!mp.pink)B.ovl.push({k:'gold',x0:u.x-mp.r,x1:u.x,t:0,dur:2.2});float(u.x,GY-150,mp.pink?'Petal blizzard!':'Golden rain!',mp.pink?'#d84a7a':'#c48a00')}
   else{t.forEach(h=>{h.slowT=mp.dur;h.slowPct=mp.slowPct});for(let i=0;i<30;i++)B.fx.push({x:u.x-Math.random()*mp.r,y:GY-60-Math.random()*80,vx:-15,vy:8,life:2.2,col:'#fffdf5',r:2.2,up:1});
    const fx0=Math.max(EB+60,Math.max(...t.map(h=>h.x))+24);for(let i=0;i<(mp.spawn||0);i++)if(B.us.length<60)B.us.push(mk(P.pulaiSeed,'pulaiSeed',0,fx0+i*10));B.ovl.push({k:'seed',x0:u.x-mp.r,x1:u.x,t:0,dur:2.4});float(u.x,GY-150,'Seed storm!','#6b8a3a')}return true});
  if(f.trap){const tr=f.trap;if(u.trapV){const v=u.trapV;u.trapT-=dt;if(!v.dead)hit(v,tr.dps*dt,u,{noKb:1,noFx:1,quiet:1});if(u.trapT<=0||v.dead){v.held=0;v.stun=0;u.trapV=null;u.tm.trapCd=tr.recharge}}
@@ -1995,6 +2238,7 @@ function upd(dt){
   if(B.t>=w.nx&&w.c<(w.n||1e9)&&alive<30&&(!w.max||B.them.filter(h=>h.w===w&&!h.dead).length<w.max)&&(!TYPEMAX[w.e]||B.them.filter(h=>h.k===w.e&&!h.dead).length<TYPEMAX[w.e])){const h=mk(B.hdefs[w.e],w.e,1,EB+40);h.w=w;B.them.push(h);alive++;w.c++;w.nx=B.t+(w.ev||999)}}
  auras();
  if(B.litter.length){for(const l of B.litter)l.t-=dt;B.litter=B.litter.filter(l=>l.t>0);for(const u of B.us)if(!u.dead&&!u.big&&B.litter.some(l=>Math.abs(l.x-u.x)<16)){u.slowT=Math.max(u.slowT,.2);u.slowPct=Math.max(u.slowPct,35)}}
+ if(B.gustT>0)B.gustT-=dt;if(B.mods.gust){B.gsT=(B.gsT||0)+dt;if(B.gsT>=16){B.gsT=0;B.gustT=1.2;for(const u of B.us)if(!u.dead&&!u.big&&!u.def.fx.noKnockback)u.x=Math.min(PB-20,u.x+30);float((EB+PB)/2,GY-200,'Spring gust!','#f07aa0')}}
  if(B.mods.fireworks){B.fwT=(B.fwT||0)+dt;if(B.fwT>=18){B.fwT=0;const al=B.us.filter(u=>!u.dead);for(let i=0;i<3&&al.length;i++){const tg=al[Math.random()*al.length|0];B.fw.push({x:tg.x+(Math.random()-.5)*30,t:0,col:['#ff5a7a','#ffd447','#7ad0ff'][i]})}if(al.length)float((EB+PB)/2,GY-220,'Fireworks!','#ffd447')}
   for(const f of B.fw){f.t+=dt;if(f.t>=.7&&!f.done){f.done=1;for(const u of B.us)if(!u.dead&&Math.abs(u.x-f.x)<50)hit(u,110*(1+.3*(STAGE.m-2)),null,{noKb:1});B.shake=.12}}B.fw=B.fw.filter(f=>f.t<1.4)}
  for(const z of B.zones){z.t-=dt;for(const h of B.them)if(!h.dead&&h.x>=z.x0&&h.x<=z.x1){h.litAcc=(h.litAcc||0)+z.dps*dt;if(h.litAcc>=z.dps){h.litAcc-=z.dps;hit(h,z.dps,z.src,{noKb:1,noFx:1})}}}B.zones=B.zones.filter(z=>z.t>0);
@@ -2023,9 +2267,9 @@ function upd(dt){
  if(B.eb.hp<=0)end(1);else if(B.pb.hp<=0)end(0);
 }
 function hitBase(b,d,side){if(!side){if(B.lockT>0)d*=.2;const f0=b.hp/b.max;const f1=Math.max(0,b.hp-d)/b.max;for(const th of[.75,.5,.25])if(f0>th&&f1<=th&&!B.locks[th]){B.locks[th]=1;B.lockT=10;B.bossQ=(B.bossQ||0)+1;float(EB+60,GY-170,'Lockdown!','#7a7a7a')}}b.hp=Math.max(0,b.hp-d);B.shake=.12;if(!side)B.ebFl=.12;else B.pbFl=.12}
-function end(win){if(B.over)return;B.over=1;const secs=Math.round(B.t);let gain=0,first=false,tip='';if(win){first=!S.clr[B.si];if(B.si===7&&!S.g2gift){S.g2gift=1;S.seeds+=5000;B.g2g=1}gain=STAGE.seeds*(first?2:1);S.clr[B.si]=1;S.cleared=(S.cleared||0)+1;S.seeds+=gain;S.wins++;if(!S.best||secs<S.best)S.best=secs;sfx(523,.15,'triangle',.07);setTimeout(()=>sfx(784,.3,'triangle',.07),150)}else{S.losses++;if(!S.tipSpam){S.tipSpam=1;tip='<p class="sm"><b>Tip:</b> big trees need saved water. Hold off on cheap plants for a few seconds when you want a tree.</p>'}sfx(200,.4,'sawtooth',.05,80)}let recMsg='',askRec=false;if(win&&!B.usedAuto&&B.rec.length){S.recs=S.recs||{};const nr={team:Object.keys(B.defs),ev:recEnc(B.rec),secs};if(!S.recs[B.si]){S.recs[B.si]=nr;recMsg='<p><b>Auto play unlocked</b> for this stage. Next time, tap <b>Auto</b> in battle to replay this winning run.</p>'}else{askRec=nr}}save();
+function end(win){if(B.over)return;B.over=1;const secs=Math.round(B.t);let gain=0,first=false,tip='';if(win){first=!S.clr[B.si];if(B.si===7&&!S.g2gift){S.g2gift=1;S.seeds+=5000;B.g2g=1}if(B.si===15&&!S.g3gift){S.g3gift=1;S.seeds+=5000;B.g3g=1}gain=STAGE.seeds*(first?2:1);S.clr[B.si]=1;S.cleared=(S.cleared||0)+1;S.seeds+=gain;S.wins++;if(!S.best||secs<S.best)S.best=secs;sfx(523,.15,'triangle',.07);setTimeout(()=>sfx(784,.3,'triangle',.07),150)}else{S.losses++;if(!S.tipSpam){S.tipSpam=1;tip='<p class="sm"><b>Tip:</b> big trees need saved water. Hold off on cheap plants for a few seconds when you want a tree.</p>'}sfx(200,.4,'sawtooth',.05,80)}let recMsg='',askRec=false;if(win&&!B.usedAuto&&B.rec.length){S.recs=S.recs||{};const nr={team:Object.keys(B.defs),ev:recEnc(B.rec),secs};if(!S.recs[B.si]){S.recs[B.si]=nr;recMsg='<p><b>Auto play unlocked</b> for this stage. Next time, tap <b>Auto</b> in battle to replay this winning run.</p>'}else{askRec=nr}}save();
  const nx=win&&B.si<STAGES.length-1?[['Next stage','',()=>startBattle(B.si+1)]]:[];
- const res=()=>modal(win?`<h2>${STAGE.world===2?'Estate cleared!':'Site cleared!'}</h2>${first&&B.si===7?'<p><b>World 2 is open: Golden Hill Estate.</b></p><p><b>Garden 2 seed pods are open too:</b> ten new plants from across Asia, including the Mythic Weeping Fig.</p>'+(B.g2g?'<p><b>+5,000 Seeds</b> (50 pulls) to spend in Garden 2.</p>':''):''}<p>${STAGE.n}: the humans packed up and left in ${secs} seconds. You beat ${B.kills} of them.</p><p><b>+${gain} Seeds</b>${first?' (first clear bonus)':''}</p>${recMsg}`:`<h2>Uprooted…</h2><p>The humans reached your banyan. Try sending cheap herbs early to hold them back.</p>${tip}`,[...nx,['Play again',nx.length?'alt':'',()=>startBattle(B.si)],['Main menu','ghost',()=>show('home')]]);
+ const res=()=>modal(win?`<h2>${STAGE.world===3?'Valley saved!':STAGE.world===2?'Estate cleared!':'Site cleared!'}</h2>${first&&B.si===15?'<p><b>World 3 is open: Sakura Valley.</b></p><p><b>Garden 3 seed pods are open too:</b> ten plants of Japan, including the Mythic Sakura.</p>'+(B.g3g?'<p><b>+5,000 Seeds</b> (50 pulls) to spend in Garden 3.</p>':''):''}${first&&B.si===7?'<p><b>World 2 is open: Golden Hill Estate.</b></p><p><b>Garden 2 seed pods are open too:</b> ten new plants from across Asia, including the Mythic Weeping Fig.</p>'+(B.g2g?'<p><b>+5,000 Seeds</b> (50 pulls) to spend in Garden 2.</p>':''):''}<p>${STAGE.n}: the humans packed up and left in ${secs} seconds. You beat ${B.kills} of them.</p><p><b>+${gain} Seeds</b>${first?' (first clear bonus)':''}</p>${recMsg}`:`<h2>Uprooted…</h2><p>The humans reached your banyan. Try sending cheap herbs early to hold them back.</p>${tip}`,[...nx,['Play again',nx.length?'alt':'',()=>startBattle(B.si)],['Main menu','ghost',()=>show('home')]]);
  setTimeout(()=>{if(askRec){const o=S.recs[B.si];modal(`<h2>Save this run for Auto?</h2><p>You won ${stLabel(B.si)} in ${secs} s without Auto. Save this run as the stage's Auto play recording?</p><p class="sm">Saved run: ${o.secs?o.secs+' s':'earlier win'}. This run: ${secs} s.</p>`,[['Save new run','',()=>{S.recs[B.si]=askRec;save();res()}],['Keep old run','ghost',res]])}else res()},700)}
 /* drag to pan, pinch or buttons to zoom */
 const pts=new Map();let drag=null,pinch=null;
@@ -2038,19 +2282,20 @@ $('#zin').onclick=()=>{setZoom(Z*1.25);save()};$('#zout').onclick=()=>{setZoom(Z
 function bar(c,x,y,w,f,col){rr(c,x-w/2,y,w,7,3,'#0008');rr(c,x-w/2+1,y+1,Math.max(0,(w-2)*f),5,2.5,col)}
 function render(){
  const c=cx,cam=B.cam,sh=B.shake>0&&S.shake!==0?(Math.random()-.5)*6:0;c.save();c.translate(cw+sh,0);c.scale(-1,1);
- drawBg(c,cam,sc,cw,ch,oy,B.t,sc*DPR,STAGE.world===2);
+ drawBg(c,cam,sc,cw,ch,oy,B.t,sc*DPR,STAGE.world||1);
  const X=x=>(x-cam)*sc,Y=y=>oy+y*sc;paper(c,sc*DPR);
  c.save();c.translate(X(PB),Y(GY));c.scale(-sc,sc);drawPlantBase(c,B.pb.hp/B.pb.max,B.t);c.restore();
- c.save();c.translate(X(EB),Y(GY));c.scale(sc,sc);(STAGE.world===2?W2ART.base:drawHumanBase)(c,B.eb.hp/B.eb.max,B.t);c.restore();
- for(const l of B.litter||[])W2ART.litter(c,X(l.x),Y(GY+2),sc,l.k,Math.min(1,l.t/2));
+ c.save();c.translate(X(EB),Y(GY));c.scale(sc,sc);(STAGE.world===2?W2ART.base:STAGE.world===3?W3ART.base:drawHumanBase)(c,B.eb.hp/B.eb.max,B.t);c.restore();
+ for(const l of B.litter||[])(W3ART.J[l.k]?W3ART:W2ART).litter(c,X(l.x),Y(GY+2),sc,l.k,Math.min(1,l.t/2));
  for(const z of B.zones){const al=Math.min(1,z.t);c.globalAlpha=al*.9;for(let i=0;i<14;i++){const r=Math.sin(z.seed+i*12.9898)*43758.5453,f=r-Math.floor(r),xx=z.x0+(z.x1-z.x0)*((i+.5)/14)+(f-.5)*6;c.save();c.translate(X(xx),Y(GY+3+(i%3)));c.scale(sc,sc);leaf(c,0,0,8,3.2,f*6.28,['#d9542b','#e8872e','#b8402a'][i%3]);c.restore()}c.globalAlpha=1}
  for(const pe of B.peels){c.save();c.translate(X(pe.x),Y(GY+2));c.scale(sc,sc);leaf(c,-1,0,9,2.5,-2.6,'#f2d23a');leaf(c,1,0,9,2.5,-.5,'#e8c21f');c.restore()}
  const all=[...B.us,...B.them].sort((a,b)=>a.y-b.y);
  for(const u of all){c.save();c.translate(X(u.x),Y(GY+u.y*.6));c.scale(sc*(u.side?1:-1),sc);if(u.dead){c.globalAlpha=Math.max(0,u.kb/.45);c.rotate(-.6)}
   if(u.fl>0&&!u.dead)c.globalAlpha=.55;const dm=1-u.hp/u.max;const ww=u.walk&&!u.kb&&!(u.stun>0),dk=u.def.drawAs||u.k;if(u.def.scale)c.scale(u.def.scale,u.def.scale);const ag=!u.side&&agr(u);if(u.a>0&&!u.dead&&!ag){const k=Math.sin(Math.min(1,u.a)*Math.PI);c.translate(k*(u.big?2.5:3.5),0);c.scale(1+k*.05,1-k*.035)}if(u.side)ART.limp(c,u.t,dm,ww);if(ag)animPlant(c,u,()=>DRAW[dk](c,u.t,ww,u.a,dm,stateOf(u)));else DRAW[dk](c,u.t,ww,u.a,u.side?hstate(u):dm,u.side?null:stateOf(u));if(u.k==='foreman')XART.foremanExtras(c,u.t,u.a);if(u.k==='chair')W2ART.chairExtras(c,u.t,u.a);if(u.side){ART.hurt(c,dk,u.t,dm,u.a,ww);if(u.vulnT>0&&!u.dead)ART.tint(c,dk,Math.min(1,u.vulnT))}if(u.held>0&&!u.dead)ART.held(c,dk,u.t,u.heldK||'root',Math.min(1,(B.t-(u.heldS||0))/.25));if(u.fold>0&&!u.side){c.globalAlpha=.35;ell(c,0,-14,14,10,'#2e7a32');c.globalAlpha=1}c.restore()}
  flat(c);const hbs=[];for(const u of all)if(!u.dead){const hb=u.def.hb||(u.k==='dozer'?92:u.def.scale?54*u.def.scale:54);if(u.hp<u.max){const bw=hb>70?60*sc:30*sc,bx=X(u.x);let by=Y(GY+u.y*.6-hb),ok=true;for(let n=0;n<4;n++){const hit=hbs.find(q=>Math.abs(q[0]-bx)<(q[2]+bw)/2&&Math.abs(q[1]-by)<8);if(!hit)break;by=hit[1]-8;if(n===3)ok=false}if(ok){hbs.push([bx,by,bw]);bar(c,bx,by,bw,u.hp/u.max,u.side?'#ff5a5a':'#6fff6f')}}if(u.stun>0)for(let j=0;j<3;j++)ell(c,X(u.x+Math.cos(B.t*7+j*2.1)*8),Y(GY-hb+6+Math.sin(B.t*7+j*2.1)*2),2.2*sc,2.2*sc,'#ffd447')}
+ if(B.gustT>0)W3ART.gust(c,cw,ch,oy,sc,B.gustT);
  for(const fw of B.fw||[]){const ty=GY-150;if(fw.t<.7){const yy=GY-10-(fw.t/.7)*140;ell(c,X(fw.x),Y(yy),2*sc,4*sc,'#ffe6a0')}else W2ART.burst(c,X(fw.x),Y(ty),60*sc,fw.col,(fw.t-.7)/.7);if(fw.t>=.7&&fw.t<.9){c.globalAlpha=.3;ell(c,X(fw.x),Y(GY-10),50*sc,8*sc,fw.col);c.globalAlpha=1}}
- for(const p of B.proj){const f=p.t/p.dur,x=p.x0+(p.x1-p.x0)*f,y=p.y-Math.sin(f*Math.PI)*(p.blow?6:p.wing?90:40);if(p.wing){XART.wing(c,X(x),Y(y),sc,B.t)}else if(p.kind){const yy=y-20;ART.proj(c,p.kind==='seaAlmond'?'almond':p.kind==='loviCluster'?'cluster':p.kind,X(x),Y(yy),sc,B.t,p.rip)}else if(p.drop){const yy=GY-160+(p.t/p.dur)*140;ell(c,X(x),Y(yy),5*sc,5*sc,p.col)}else if(p.bee){for(let j=0;j<3;j++)ell(c,X(x+Math.sin(B.t*30+j)*4),Y(y+Math.cos(B.t*25+j*2)*4),1.8*sc,1.4*sc,j%2?'#f2b90f':'#2a2018')}else if(p.junk){W2ART.junk(c,p.junk,X(x),Y(y),sc,B.t,1)}else if(p.blow){ell(c,X(x),Y(y),8*sc,5*sc,'#ffffffb0')}else if(p.disc){c.save();c.translate(X(x),Y(y));c.rotate(B.t*20);ell(c,0,0,6*sc,2.5*sc,'#c8b676');ell(c,0,0,2*sc,2*sc,'#8a7440');c.restore()}else{ell(c,X(x),Y(y),4*sc,3*sc,p.col,'#0004',1)}}
+ for(const p of B.proj){const f=p.t/p.dur,x=p.x0+(p.x1-p.x0)*f,y=p.y-Math.sin(f*Math.PI)*(p.blow?6:p.wing?90:40);if(p.wing){XART.wing(c,X(x),Y(y),sc,B.t)}else if(p.kind){const yy=y-20;ART.proj(c,p.kind==='seaAlmond'?'almond':p.kind==='loviCluster'?'cluster':p.kind,X(x),Y(yy),sc,B.t,p.rip)}else if(p.drop){const yy=GY-160+(p.t/p.dur)*140;ell(c,X(x),Y(yy),5*sc,5*sc,p.col)}else if(p.bee){for(let j=0;j<3;j++)ell(c,X(x+Math.sin(B.t*30+j)*4),Y(y+Math.cos(B.t*25+j*2)*4),1.8*sc,1.4*sc,j%2?'#f2b90f':'#2a2018')}else if(p.junk){(W3ART.J[p.junk]?W3ART:W2ART).junk(c,p.junk,X(x),Y(y),sc,B.t,1)}else if(p.blow){ell(c,X(x),Y(y),8*sc,5*sc,'#ffffffb0')}else if(p.disc){c.save();c.translate(X(x),Y(y));c.rotate(B.t*20);ell(c,0,0,6*sc,2.5*sc,'#c8b676');ell(c,0,0,2*sc,2*sc,'#8a7440');c.restore()}else{ell(c,X(x),Y(y),4*sc,3*sc,p.col,'#0004',1)}}
  for(const o of B.ovl){const a=X(o.x0),b=X(o.x1),l=Math.min(a,b),r=Math.max(a,b),f=o.t/o.dur;if(o.k==='gold')ART.goldenRain(c,l,r,Y(GY),sc,B.t,f);else ART.seedStorm(c,l,r-l,Y(GY),sc,B.t,f)}
  for(const f of B.fx){if(f.imp){const k=1-f.life/.16,R=f.r*sc;c.strokeStyle=`rgba(255,252,235,${(1-k).toFixed(2)})`;c.lineWidth=2.2;for(let j=0;j<6;j++){const an=j*1.047+.3;c.beginPath();c.moveTo(X(f.x)+Math.cos(an)*R*(.3+k*.5),Y(f.y)+Math.sin(an)*R*(.3+k*.5));c.lineTo(X(f.x)+Math.cos(an)*R*(.65+k*.6),Y(f.y)+Math.sin(an)*R*(.65+k*.6));c.stroke()}continue}if(f.txt){c.globalAlpha=Math.min(1,f.life*2);c.fillStyle=f.col;c.font=`700 ${16}px Fredoka,sans-serif`;c.textAlign='center';c.lineWidth=3;c.strokeStyle='#0008';c.save();c.translate(X(f.x),Y(f.y));c.scale(-1,1);c.strokeText(f.txt,0,0);c.fillText(f.txt,0,0);c.restore();c.globalAlpha=1}
   else if(f.leaf){c.globalAlpha=Math.min(1,f.life);leaf(c,X(f.x),Y(f.y),6*sc,2.6*sc,f.rot+f.life*3,f.col);c.globalAlpha=1}else if(f.ring){c.strokeStyle=`rgba(${f.col||'255,246,210'},${f.life/.7})`;c.lineWidth=4*sc;c.beginPath();c.ellipse(X(f.x),Y(f.y),f.r*sc*(1.2-f.life/.7*.7),24*sc,0,0,TAU);c.stroke()}else if(f.rain){c.strokeStyle='#5fd0ffc0';c.lineWidth=2;c.beginPath();c.moveTo(X(f.x),Y(f.y));c.lineTo(X(f.x-4),Y(f.y+14));c.stroke()}else ell(c,X(f.x),Y(f.y),f.r*sc,f.r*sc,f.col)}
@@ -2075,9 +2320,9 @@ let slow=0;function frame(ts){const raw=(ts-last)/1000,dt=Math.min(.05,raw);last
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&B&&!B.over&&!B.paused&&$('#battle').classList.contains('on'))$('#pause').click()});
 document.fonts&&document.fonts.ready.then(()=>{rec()});
 function dailyGift(){if(dailyGift.ran)return;dailyGift.ran=1;const d=new Date(),today=`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;const big=!S.g500&&SKEY==='rootbound'&&!/github\.io$/.test(location.hostname);if(big){S.g500=1;S.seeds+=50000;save()}
- const g2g=!!S.clr[7]&&!S.g2gift;if(g2g){S.g2gift=1;S.seeds+=5000;save()}const g2t=g2g?'<p><b>Garden 2 is open!</b> A new Seed Pod banner with ten plants from across Asia, including the Mythic Weeping Fig. Here are <b>5,000 Seeds</b> (50 pulls) to get you started. Find it on the Seed Pods screen.</p>':'';
+ const g2g=!!S.clr[7]&&!S.g2gift;if(g2g){S.g2gift=1;S.seeds+=5000;save()}const g3g=!!S.clr[15]&&!S.g3gift;if(g3g){S.g3gift=1;S.seeds+=5000;save()}const g2t=(g3g?'<p><b>Garden 3 is open!</b> A new Seed Pod banner with ten plants of Japan, including the Mythic Sakura. Here are <b>5,000 Seeds</b> (50 pulls) to get you started.</p>':'')+(g2g?'<p><b>Garden 2 is open!</b> A new Seed Pod banner with ten plants from across Asia, including the Mythic Weeping Fig. Here are <b>5,000 Seeds</b> (50 pulls) to get you started. Find it on the Seed Pods screen.</p>':'');
  if(S.lastGift!==today){const first=!S.lastGift;S.lastGift=today;S.seeds+=300;save();setTimeout(()=>modal(`<h2>${first?'Welcome!':'Daily gift'}</h2><p>+300 Seeds${big?', plus a gift of 50,000 Seeds (enough for 500 pulls)':''}. Spend Seeds on Seed Pods to grow new plants.</p>${g2t}`,[['Thanks','',()=>{rec()}]]),400)}
- else if(big||g2g)setTimeout(()=>modal(`<h2>A gift for you</h2>${big?'<p>+50,000 Seeds, enough for 500 pulls. Spend them on Seed Pods.</p>':''}${g2t}`,[['Thanks','',()=>{rec()}]]),400)}
+ else if(big||g2g||g3g)setTimeout(()=>modal(`<h2>A gift for you</h2>${big?'<p>+50,000 Seeds, enough for 500 pulls. Spend them on Seed Pods.</p>':''}${g2t}`,[['Thanks','',()=>{rec()}]]),400)}
 maybeTour();if(SKEY==='rootbound')dailyGift();else{window.__syncDone=dailyGift;tgReady.then(w=>{if(!w)dailyGift()});setTimeout(()=>{if(!dailyGift.ran){dailyGift()}},4000)}
 show('home');
 }
