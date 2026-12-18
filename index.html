@@ -317,6 +317,7 @@ STAGES.push(...[
  {e:'rusher',at:2,ev:3.5,max:7},{e:'tourist',at:5,ev:6,max:4},{e:'rider',at:10,ev:8,max:3},{e:'trimmer',at:16,ev:12,max:3},{e:'caddy',at:22,ev:12,max:3},{e:'logger',at:40,ev:50,max:2},
  {e:'logger',hp:75,at:2,n:1},{e:'logger',hp:50,at:2,n:2},{e:'trimmer',hp:50,at:0,ev:4,n:4},{e:'logger',hp:25,at:0,n:2},{e:'caddy',hp:25,at:0,ev:3,n:4}]}]);
 for(const st of STAGES){if(st.world===2)st.m=+(st.m*1.1).toFixed(2);if(st.world===3)st.m=+(st.m*1.2).toFixed(2)}
+STAGES.forEach((st,i)=>{if(i<14)return;st.m=+(st.m*(i<16?.92:.85)).toFixed(2);st.mods=(st.mods||[]).map(x=>x==='drought'?'drought:10':x);for(const w of st.w)if(w.hp==null&&w.ev)w.ev=+(w.ev*1.15).toFixed(1)});
 STAGES[7].final='foremanX';STAGES[15].final='chairX';STAGES[23].final='devX';
 const TYPEMAX={blower:3,host:4,heir:4,caddy:4,tourist:6};
 const MODS={litter:['Litter','Thrown junk stays on the lawn and slows plants'],rush:['Rush hour','Humans move 20% faster'],fireworks:['Fireworks','Every 18 s fireworks set some plants burning. Healing plants or Monsoon put the fire out'],drought:['Water rationing','Water fills 25% slower'],budget:['Budget cap','Plants above a water cost can\'t be sent'],gust:['Spring gusts','A gust blows your small plants back every 16 s'],sprinkler:['Sprinklers','Every 20 s the sprinklers soak your plants: 30% slower for 3 s, but +60 water'],mist:['Mountain mist','Every 20 s a cold mist rolls in: plants 30% slower for 3 s, but +60 water']};
@@ -2137,23 +2138,28 @@ function setZoom(z,sx=cw/2){const wx=B?B.cam+(cw-sx)/sc:0;Z=Math.max(minZ,Math.m
 addEventListener('resize',()=>{if($('#battle').classList.contains('on'))fit()});
 const clampCam=x=>Math.max(0,Math.min(W-vw,x));
 const maxW=()=>700+250*B.can,rate=()=>(22+11*B.can)*(B.rainT>0?2:1)*(B.mods&&B.mods.drought?1-(B.mods.drought>1?B.mods.drought:25)/100:1),canCost=()=>80*(B.can+1);
-function startBattle(si){if(si==null)si=B&&B.si||0;STAGE=STAGES[si];const m=STAGE.m;
+function recTeam(r){if(!r)return null;const es=r.teamE||(r.team||[]).map(id=>P[id]&&P[id].base?{k:P[id].base,form:P[id].form}:{k:id});return es.every(e=>S.inv[e.k]&&(!e.form||e.form==='normal'||(S.inv[e.k].pot||0)>=FORM_UNLOCK[e.form]))&&es.length?es:null}
+function startBattle(si,mode){if(si==null)si=B&&B.si||0;const r=(S.recs||{})[si];
+ if(mode==null&&r&&S.tut11!==0){const rt=recTeam(r),nm=(rt||[]).map(e=>P[unitId(e)].n).join(', ');
+  modal(`<h2>Play ${stLabel(si)} on Auto?</h2><p>Auto replays your saved winning run: the same team, Rain upgrades and plant timing.</p><p class="sm">${rt?'Saved team: '+nm:'Your saved team is no longer all available, so Auto would use your current team with simple play.'}</p>`,[['Auto','',()=>startBattle(si,'auto')],['I\'ll play it','alt',()=>startBattle(si,'manual')],['Back','ghost',()=>show('home')]]);return}
+ startBattle2(si,mode==='auto')}
+function startBattle2(si,auto){STAGE=STAGES[si];const m=STAGE.m;
  B={si,hdefs:Object.fromEntries(Object.keys(H).map(k=>[k,Object.assign({},H[k],{hp:Math.round(H[k].hp*m),atk:H[k].atk*(1+.6*(m-1)),bounty:Math.round(H[k].bounty*(1+.5*(m-1)))})])),lockT:0,locks:{},t:0,water:0,can:0,us:[],them:[],proj:[],fx:[],peels:[],zones:[],ovl:[],cds:{},storm:0,speed:1,over:0,shake:0,paused:0,kills:0,
   pb:{hp:2400,max:2400},eb:{hp:STAGE.base,max:STAGE.base},litter:[],fw:[],mods:Object.fromEntries((STAGE.mods||[]).map(m=>{const i=modInfo(m);return[i.k,i.v||1]})),waves:STAGE.w.map(w=>({...w,on:w.hp==null,nx:w.hp==null?w.at:0,c:0})),cam:W};
  if(B.mods.rush)for(const k in B.hdefs)B.hdefs[k].spd*=1.2;
  for(const k in B.defs){const d=B.defs[k],b=d.base||k;if(EMERG[b]){const h=measH(k);d.hb=Math.round((d.hb||h)*Math.max(1,EMERG[b]/h))}}
- B.defs={};B.rec=[];B.auto=0;B.usedAuto=0;for(const e of S.team){const id=unitId(e);B.defs[id]=built(id);if(B.defs[id].lateT)B.cds[id]=B.defs[id].lateT}
+ B.defs={};B.rec=[];B.auto=0;B.usedAuto=0;const team=auto&&recTeam((S.recs||{})[si])||S.team;B.teamE=team.map(e=>({k:e.k,form:e.form}));for(const e of team){const id=unitId(e);B.defs[id]=built(id);if(B.defs[id].lateT)B.cds[id]=B.defs[id].lateT}
  if((STAGE.mods||[]).length)setTimeout(()=>float((EB+PB)/2,GY-200,(STAGE.mods||[]).map(m=>modInfo(m).n).join(' · '),'#ffd447'),600);
  $('#slots').innerHTML=Object.keys(B.defs).sort((a,b)=>B.defs[a].cost-B.defs[b].cost).map(k=>`<button class="slot${B.mods.budget&&B.defs[k].cost>B.mods.budget?' ban':''}" data-k="${k}" aria-label="${P[k].n}, ${B.defs[k].cost} water"><img alt="" src="${portrait(k)}"><i class="nm">${P[k].sn||P[k].n.split(/[ (]/)[0]}</i><b>${B.defs[k].cost}</b><div class="cd"></div></button>`).join(''); $('#storm')?.remove();document.querySelector('.r1').insertAdjacentHTML('beforeend',`<button class="slot" id="storm" aria-label="Monsoon"><span>☔</span>Monsoon<small style="font-size:9px;font-weight:600;opacity:.9">Hit all + water x2</small><div class="cd"></div></button>`);
  document.querySelectorAll('.slot[data-k]').forEach(b=>b.onpointerdown=e=>{e.preventDefault();deploy(b.dataset.k)});
  $('#storm').onpointerdown=e=>{e.preventDefault();monsoon()};
- $('#speed').textContent='1x';{const ab=$('#autoB');ab.style.display=(S.recs||{})[si]?'':'none';ab.classList.remove('on');ab.textContent='Auto';ab.onclick=autoToggle}show('battle');if(si===0&&!S.tut11)tut11();B.cam=clampCam(W);last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);
+ $('#speed').textContent='1x';{const ab=$('#autoB');ab.style.display=(S.recs||{})[si]?'':'none';ab.classList.remove('on');ab.textContent='Auto';ab.onclick=autoToggle}if(auto)autoToggle();show('battle');if(si===0&&!S.tut11)tut11();B.cam=clampCam(W);last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);
 }
 function buyRain(){if(!B||B.over||B.can>=6)return false;const c=canCost();if(B.water<c){sfx(150,.08);return false}B.water-=c;B.can++;sfx(700,.15,'triangle',.06,1200);float(PB-60,GY-170,'Rain up!','#5fd0ff');if(!B.auto)B.rec.push([B.t,'#r']);return true}
 $('#can').onpointerdown=e=>{e.preventDefault();buyRain()};
 const recEnc=r=>r.map(e=>(+e[0].toFixed(1))+':'+e[1]).join(';'),recDec=s=>s?s.split(';').map(x=>{const i=x.indexOf(':');return[+x.slice(0,i),x.slice(i+1)]}):[];
 function autoToggle(){if(!B||B.over)return;const r=(S.recs||{})[B.si];if(!r)return;B.auto^=1;$('#autoB').classList.toggle('on',!!B.auto);$('#autoB').textContent=B.auto?'Auto: on':'Auto';if(!B.auto)return;B.usedAuto=1;
- const same=r.team.slice().sort().join()===Object.keys(B.defs).sort().join();B.autoSimple=!same;B.aev=recDec(r.ev);B.ai=B.aev.findIndex(e=>e[0]>=B.t-.05);if(B.ai<0)B.ai=B.aev.length;
+ const same=r.team.slice().sort().join()===Object.keys(B.defs).sort().join();B.autoSimple=!same;B.aev=recDec(r.ev);B.ai=B.aev.findIndex(e=>e[0]>=B.t-.05);if(B.ai<0)B.ai=B.aev.length;B.rT=B.aev.filter(e=>e[1]==='#r').map(e=>e[0]);
  float((EB+PB)/2,GY-200,same?'Auto: replaying your winning run':'Team changed: simple Auto','#ffd447')}
 function autoStep(dt){if(!B.auto||B.over)return;
  if(B.pendM&&B.storm>=1){B.pendM=0;monsoon()}
@@ -2163,8 +2169,9 @@ function autoStep(dt){if(!B.auto||B.over)return;
   const ks=Object.keys(B.defs).filter(k=>!(B.cds[k]>0)&&!(B.mods.budget&&B.defs[k].cost>B.mods.budget)&&B.defs[k].cost<=maxW()&&!B.defs[k].lateT||(B.defs[k].lateT&&!(B.cds[k]>0)&&B.defs[k].cost<=maxW()));
   if(!ks.length||B.us.length>=60)return;ks.sort((a,b)=>B.defs[b].cost-B.defs[a].cost);
   const rich=B.water>maxW()*.6,k=rich?ks.find(k=>B.defs[k].cost<=B.water):ks.slice().reverse().find(k=>B.defs[k].cost<=B.water);if(k)deploy(k);return}
+ if(B.rT&&B.can<6&&B.can<B.rT.filter(t=>t<=B.t).length&&B.water>=canCost()&&buyRain())return;
  const e=B.aev[B.ai];if(B.t<e[0])return;
- if(e[1]==='#r'){if(B.can>=6){B.ai++;return}if(B.water>=canCost()&&buyRain())B.ai++;return}
+ if(e[1]==='#r'){B.ai++;return}
  if(e[1]==='#m'){if(B.storm>=1)monsoon();else B.pendM=1;B.ai++;return}
  const u=B.defs[e[1]];if(!u||(B.mods.budget&&u.cost>B.mods.budget)){B.ai++;return}
  if(B.water>=u.cost&&!(B.cds[e[1]]>0)&&B.us.length<60){deploy(e[1]);B.ai++}}
@@ -2315,7 +2322,7 @@ function upd(dt){
  if(B.eb.hp<=0)end(1);else if(B.pb.hp<=0)end(0);
 }
 function hitBase(b,d,side){if(!side){if(B.lockT>0)d*=.2;const f0=b.hp/b.max;const f1=Math.max(0,b.hp-d)/b.max;for(const th of[.75,.5,.25])if(f0>th&&f1<=th&&!B.locks[th]){B.locks[th]=1;if(th===.5&&STAGE.final)B.finalQ=1;B.lockT=10;B.bossQ=(B.bossQ||0)+1;float(EB+60,GY-170,'Lockdown!','#7a7a7a')}}b.hp=Math.max(0,b.hp-d);B.shake=.12;if(!side)B.ebFl=.12;else B.pbFl=.12}
-function end(win){if(B.over)return;B.over=1;const secs=Math.round(B.t);let gain=0,first=false,tip='';if(win){first=!S.clr[B.si];if(B.si===7&&!S.g2gift){S.g2gift=1;S.seeds+=5000;B.g2g=1}if(B.si===15&&!S.g3gift){S.g3gift=1;S.seeds+=5000;B.g3g=1}gain=STAGE.seeds*(first?2:1);S.clr[B.si]=1;S.cleared=(S.cleared||0)+1;S.seeds+=gain;S.wins++;if(!S.best||secs<S.best)S.best=secs;sfx(523,.15,'triangle',.07);setTimeout(()=>sfx(784,.3,'triangle',.07),150)}else{S.losses++;if(!S.tipSpam){S.tipSpam=1;tip='<p class="sm"><b>Tip:</b> big trees need saved water. Hold off on cheap plants for a few seconds when you want a tree.</p>'}sfx(200,.4,'sawtooth',.05,80)}let recMsg='',askRec=false;if(win&&!B.usedAuto&&B.rec.length){S.recs=S.recs||{};const nr={team:Object.keys(B.defs),ev:recEnc(B.rec),secs};if(!S.recs[B.si]){S.recs[B.si]=nr;recMsg='<p><b>Auto play unlocked</b> for this stage. Next time, tap <b>Auto</b> in battle to replay this winning run.</p>'}else{askRec=nr}}save();
+function end(win){if(B.over)return;B.over=1;const secs=Math.round(B.t);let gain=0,first=false,tip='';if(win){first=!S.clr[B.si];if(B.si===7&&!S.g2gift){S.g2gift=1;S.seeds+=5000;B.g2g=1}if(B.si===15&&!S.g3gift){S.g3gift=1;S.seeds+=5000;B.g3g=1}gain=STAGE.seeds*(first?2:1);S.clr[B.si]=1;S.cleared=(S.cleared||0)+1;S.seeds+=gain;S.wins++;if(!S.best||secs<S.best)S.best=secs;sfx(523,.15,'triangle',.07);setTimeout(()=>sfx(784,.3,'triangle',.07),150)}else{S.losses++;if(!S.tipSpam){S.tipSpam=1;tip='<p class="sm"><b>Tip:</b> big trees need saved water. Hold off on cheap plants for a few seconds when you want a tree.</p>'}sfx(200,.4,'sawtooth',.05,80)}let recMsg='',askRec=false;if(win&&!B.usedAuto&&B.rec.length){S.recs=S.recs||{};const nr={team:Object.keys(B.defs),teamE:B.teamE,ev:recEnc(B.rec),secs};if(!S.recs[B.si]){S.recs[B.si]=nr;recMsg='<p><b>Auto play unlocked</b> for this stage. Next time, tap <b>Auto</b> in battle to replay this winning run.</p>'}else{askRec=nr}}save();
  const nx=win&&B.si<STAGES.length-1?[['Next stage','',()=>startBattle(B.si+1)]]:[];
  const res=()=>modal(win?`<h2>${STAGE.world===3?'Valley saved!':STAGE.world===2?'Estate cleared!':'Site cleared!'}</h2>${first&&STAGE.final?`<p><b>You beat ${H[STAGE.final].n}, the final boss of World ${STAGE.world}!</b></p>`:''}${first&&B.si===15?'<p><b>World 3 is open: Sakura Valley.</b></p><p><b>Garden 3 seed pods are open too:</b> ten plants of Japan, including the Mythic Sakura.</p>'+(B.g3g?'<p><b>+5,000 Seeds</b> (50 pulls) to spend in Garden 3.</p>':''):''}${first&&B.si===7?'<p><b>World 2 is open: Golden Hill Estate.</b></p><p><b>Garden 2 seed pods are open too:</b> ten new plants from across Asia, including the Mythic Weeping Fig.</p>'+(B.g2g?'<p><b>+5,000 Seeds</b> (50 pulls) to spend in Garden 2.</p>':''):''}<p>${STAGE.n}: the humans packed up and left in ${secs} seconds. You beat ${B.kills} of them.</p><p><b>+${gain} Seeds</b>${first?' (first clear bonus)':''}</p>${recMsg}`:`<h2>Uprooted…</h2><p>The humans reached your banyan. Try sending cheap herbs early to hold them back.</p>${tip}`,[...nx,['Play again',nx.length?'alt':'',()=>startBattle(B.si)],['Main menu','ghost',()=>show('home')]]);
  setTimeout(()=>{if(askRec){const o=S.recs[B.si];modal(`<h2>Save this run for Auto?</h2><p>You won ${stLabel(B.si)} in ${secs} s without Auto. Save this run as the stage's Auto play recording?</p><p class="sm">Saved run: ${o.secs?o.secs+' s':'earlier win'}. This run: ${secs} s.</p>`,[['Save new run','',()=>{S.recs[B.si]=askRec;save();res()}],['Keep old run','ghost',res]])}else res()},700)}
