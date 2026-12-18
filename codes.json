@@ -16,6 +16,18 @@
   "bb0e6ce0c89e5fe8e6c67c76b0987999d95347d142952be83f8fd008abf8093b": {
    "unit": "rimba",
    "pot": 7
+  },
+  "0ea34d5c8a2317428fc40e755a3af1749fba67c72666ce7cd4bff75c7ddb32b7": {
+   "seeds": 5000,
+   "sap": 0
+  },
+  "d93b8c6dbd6a78ced07766fea1263d53e1c18382412e56b14eb4ebc70c5ab1c7": {
+   "seeds": 5000,
+   "sap": 0
+  },
+  "6ac33f125814b30e300664df9d4ca42ae37b5569aabc4178ac8ae60525b8ba05": {
+   "seeds": 5000,
+   "sap": 0
   }
  }
 }
