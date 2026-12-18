@@ -2140,27 +2140,27 @@ const clampCam=x=>Math.max(0,Math.min(W-vw,x));
 const maxW=()=>700+250*B.can,rate=()=>(22+11*B.can)*(B.rainT>0?2:1)*(B.mods&&B.mods.drought?1-(B.mods.drought>1?B.mods.drought:25)/100:1),canCost=()=>80*(B.can+1);
 function recTeam(r){if(!r)return null;const es=r.teamE||(r.team||[]).map(id=>P[id]&&P[id].base?{k:P[id].base,form:P[id].form}:{k:id});return es.every(e=>S.inv[e.k]&&(!e.form||e.form==='normal'||(S.inv[e.k].pot||0)>=FORM_UNLOCK[e.form]))&&es.length?es:null}
 function startBattle(si,mode){if(si==null)si=B&&B.si||0;const r=(S.recs||{})[si];
- if(mode==null&&r&&S.tut11!==0){const rt=recTeam(r),nm=(rt||[]).map(e=>P[unitId(e)].n).join(', ');
-  modal(`<h2>Play ${stLabel(si)} on Auto?</h2><p>Auto replays your saved winning run: the same team, Rain upgrades and plant timing.</p><p class="sm">${rt?'Saved team: '+nm:'Your saved team is no longer all available, so Auto would use your current team with simple play.'}</p>`,[['Auto','',()=>startBattle(si,'auto')],['I\'ll play it','alt',()=>startBattle(si,'manual')],['Back','ghost',()=>show('home')]]);return}
+ if(mode==null&&(r||S.clr[si])&&S.tut11!==0){const rt=recTeam(r),nm=(rt||[]).map(e=>P[unitId(e)].n).join(', ');
+  modal(`<h2>Play ${stLabel(si)} on Auto?</h2><p>Auto replays your saved winning run: the same team, Rain upgrades and plant timing.</p><p class="sm">${rt?'Saved team: '+nm:r?'Your saved team is no longer all available, so Auto would use your current team with simple play.':'You have no saved run for this stage yet, so Auto plays simply with your current team. Win it by hand to save a run.'}</p>`,[['Auto','',()=>startBattle(si,'auto')],['I\'ll play it','alt',()=>startBattle(si,'manual')],['Back','ghost',()=>show('home')]]);return}
  startBattle2(si,mode==='auto')}
 function startBattle2(si,auto){STAGE=STAGES[si];const m=STAGE.m;
  B={si,hdefs:Object.fromEntries(Object.keys(H).map(k=>[k,Object.assign({},H[k],{hp:Math.round(H[k].hp*m),atk:H[k].atk*(1+.6*(m-1)),bounty:Math.round(H[k].bounty*(1+.5*(m-1)))})])),lockT:0,locks:{},t:0,water:0,can:0,us:[],them:[],proj:[],fx:[],peels:[],zones:[],ovl:[],cds:{},storm:0,speed:1,over:0,shake:0,paused:0,kills:0,
   pb:{hp:2400,max:2400},eb:{hp:STAGE.base,max:STAGE.base},litter:[],fw:[],mods:Object.fromEntries((STAGE.mods||[]).map(m=>{const i=modInfo(m);return[i.k,i.v||1]})),waves:STAGE.w.map(w=>({...w,on:w.hp==null,nx:w.hp==null?w.at:0,c:0})),cam:W};
  if(B.mods.rush)for(const k in B.hdefs)B.hdefs[k].spd*=1.2;
  for(const k in B.defs){const d=B.defs[k],b=d.base||k;if(EMERG[b]){const h=measH(k);d.hb=Math.round((d.hb||h)*Math.max(1,EMERG[b]/h))}}
- B.defs={};B.rec=[];B.auto=0;B.usedAuto=0;const team=auto&&recTeam((S.recs||{})[si])||S.team;B.teamE=team.map(e=>({k:e.k,form:e.form}));for(const e of team){const id=unitId(e);B.defs[id]=built(id);if(B.defs[id].lateT)B.cds[id]=B.defs[id].lateT}
+ B.defs={};B.rec=[];B.auto=0;B.usedAuto=0;const team=auto&&recTeam((S.recs||{})[si])||S.team;B.spd0=1;B.teamE=team.map(e=>({k:e.k,form:e.form}));for(const e of team){const id=unitId(e);B.defs[id]=built(id);if(B.defs[id].lateT)B.cds[id]=B.defs[id].lateT}
  if((STAGE.mods||[]).length)setTimeout(()=>float((EB+PB)/2,GY-200,(STAGE.mods||[]).map(m=>modInfo(m).n).join(' · '),'#ffd447'),600);
  $('#slots').innerHTML=Object.keys(B.defs).sort((a,b)=>B.defs[a].cost-B.defs[b].cost).map(k=>`<button class="slot${B.mods.budget&&B.defs[k].cost>B.mods.budget?' ban':''}" data-k="${k}" aria-label="${P[k].n}, ${B.defs[k].cost} water"><img alt="" src="${portrait(k)}"><i class="nm">${P[k].sn||P[k].n.split(/[ (]/)[0]}</i><b>${B.defs[k].cost}</b><div class="cd"></div></button>`).join(''); $('#storm')?.remove();document.querySelector('.r1').insertAdjacentHTML('beforeend',`<button class="slot" id="storm" aria-label="Monsoon"><span>☔</span>Monsoon<small style="font-size:9px;font-weight:600;opacity:.9">Hit all + water x2</small><div class="cd"></div></button>`);
  document.querySelectorAll('.slot[data-k]').forEach(b=>b.onpointerdown=e=>{e.preventDefault();deploy(b.dataset.k)});
  $('#storm').onpointerdown=e=>{e.preventDefault();monsoon()};
- $('#speed').textContent='1x';{const ab=$('#autoB');ab.style.display=(S.recs||{})[si]?'':'none';ab.classList.remove('on');ab.textContent='Auto';ab.onclick=autoToggle}if(auto)autoToggle();show('battle');if(si===0&&!S.tut11)tut11();B.cam=clampCam(W);last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);
+ $('#speed').textContent='1x';{const ab=$('#autoB');ab.style.display=(S.recs||{})[si]||S.clr[si]?'':'none';ab.classList.remove('on');ab.textContent='Auto';ab.onclick=autoToggle}if(auto)autoToggle();show('battle');if(si===0&&!S.tut11)tut11();B.cam=clampCam(W);last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);
 }
 function buyRain(){if(!B||B.over||B.can>=6)return false;const c=canCost();if(B.water<c){sfx(150,.08);return false}B.water-=c;B.can++;sfx(700,.15,'triangle',.06,1200);float(PB-60,GY-170,'Rain up!','#5fd0ff');if(!B.auto)B.rec.push([B.t,'#r']);return true}
 $('#can').onpointerdown=e=>{e.preventDefault();buyRain()};
 const recEnc=r=>r.map(e=>(+e[0].toFixed(1))+':'+e[1]).join(';'),recDec=s=>s?s.split(';').map(x=>{const i=x.indexOf(':');return[+x.slice(0,i),x.slice(i+1)]}):[];
-function autoToggle(){if(!B||B.over)return;const r=(S.recs||{})[B.si];if(!r)return;B.auto^=1;$('#autoB').classList.toggle('on',!!B.auto);$('#autoB').textContent=B.auto?'Auto: on':'Auto';if(!B.auto)return;B.usedAuto=1;
- const same=r.team.slice().sort().join()===Object.keys(B.defs).sort().join();B.autoSimple=!same;B.aev=recDec(r.ev);B.ai=B.aev.findIndex(e=>e[0]>=B.t-.05);if(B.ai<0)B.ai=B.aev.length;B.rT=B.aev.filter(e=>e[1]==='#r').map(e=>e[0]);
- float((EB+PB)/2,GY-200,same?'Auto: replaying your winning run':'Team changed: simple Auto','#ffd447')}
+function autoToggle(){if(!B||B.over)return;const r=(S.recs||{})[B.si]||{team:[],ev:''};if(!(S.recs||{})[B.si]&&!S.clr[B.si])return;B.auto^=1;$('#autoB').classList.toggle('on',!!B.auto);$('#autoB').textContent=B.auto?'Auto: on':'Auto';if(!B.auto){B.speed=B.spd0||1;$('#speed').textContent=B.speed+'x';return}B.spd0=B.speed;B.speed=3;$('#speed').textContent='3x';B.usedAuto=1;
+ const same=r.team.slice().sort().join()===Object.keys(B.defs).sort().join();B.autoSimple=!same||!r.ev;B.aev=recDec(r.ev);B.ai=B.aev.findIndex(e=>e[0]>=B.t-.05);if(B.ai<0)B.ai=B.aev.length;B.rT=B.aev.filter(e=>e[1]==='#r').map(e=>e[0]);
+ float((EB+PB)/2,GY-200,same&&r.ev?'Auto: replaying your winning run':'Simple Auto (no matching saved run)','#ffd447')}
 function autoStep(dt){if(!B.auto||B.over)return;
  if(B.pendM&&B.storm>=1){B.pendM=0;monsoon()}
  if(B.autoSimple||B.ai>=B.aev.length){B.aT=(B.aT||0)-dt;if(B.aT>0)return;B.aT=.6;
