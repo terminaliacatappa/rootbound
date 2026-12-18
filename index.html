@@ -277,10 +277,10 @@ STAGES.push(...[
 {n:"Renovation Season",world:2,boss:'chair',mods:['drought'],base:13500,m:2.9,seeds:480,w:[
  {e:'taitai',at:3,ev:5,max:5},{e:'uncle',at:20,ev:18,max:3},{e:'heir',at:24,ev:12,max:3},{e:'tycoon',at:50,ev:80,max:1},
  {e:'tycoon',hp:75,at:2,n:1},{e:'host',hp:50,at:0,ev:5,n:3},{e:'tycoon',hp:25,at:4,n:1}]},
-{n:"Charity Gala",world:2,boss:'chair',mods:['fireworks','budget:600'],base:15000,m:3.2,seeds:500,w:[
+{n:"Charity Gala",world:2,boss:'chair',mods:['fireworks','sprinkler'],base:15000,m:3.2,seeds:500,w:[
  {e:'taitai',at:3,ev:4,max:6},{e:'host',at:12,ev:16,max:3},{e:'uncle',at:22,ev:16,max:3},{e:'valet',at:26,ev:12,max:3},
  {e:'host',hp:75,at:0,ev:4,n:3},{e:'tycoon',hp:50,at:2,n:1},{e:'uncle',hp:25,at:0,ev:5,n:3}]},
-{n:"Members Only",world:2,boss:'chair',mods:['budget:400','rush'],base:17000,m:3.5,seeds:520,w:[
+{n:"Members Only",world:2,boss:'chair',mods:['sprinkler','rush'],base:17000,m:3.5,seeds:520,w:[
  {e:'valet',at:3,ev:5,max:4},{e:'uncle',at:10,ev:14,max:3},{e:'heir',at:16,ev:10,max:3},{e:'host',at:28,ev:18,max:2},
  {e:'uncle',hp:75,at:0,ev:4,n:4},{e:'tycoon',hp:50,at:2,n:1},{e:'valet',hp:25,at:0,ev:1.5,n:6}]},
 {n:"Countdown Party",world:2,boss:'chair',mods:['fireworks','litter','drought'],base:19000,m:3.9,seeds:550,w:[
@@ -308,7 +308,7 @@ STAGES.push(...[
 {n:"Hanami Crowds",world:3,boss:'dev',mods:['litter','fireworks'],base:26000,m:4.8,seeds:720,w:[
  {e:'tourist',at:2,ev:3,max:8},{e:'rusher',at:6,ev:5,max:5},{e:'caddy',at:14,ev:12,max:3},{e:'trimmer',at:22,ev:16,max:3},{e:'logger',at:60,ev:70,max:1},
  {e:'tourist',hp:75,at:0,ev:1.2,n:8},{e:'logger',hp:50,at:2,n:1},{e:'caddy',hp:25,at:0,ev:3,n:4}]},
-{n:"Cedar Ridge",world:3,boss:'dev',mods:['gust','budget:700'],base:28000,m:5.1,seeds:750,w:[
+{n:"Cedar Ridge",world:3,boss:'dev',mods:['gust','mist'],base:28000,m:5.1,seeds:750,w:[
  {e:'rusher',at:3,ev:4,max:6},{e:'trimmer',at:10,ev:12,max:3},{e:'caddy',at:16,ev:12,max:3},{e:'logger',at:40,ev:55,max:2},
  {e:'logger',hp:75,at:2,n:1},{e:'rider',hp:50,at:0,ev:1.5,n:6},{e:'logger',hp:25,at:2,n:2}]},
 {n:"Groundbreaking Day",world:3,boss:'dev',mods:['rush','gust','litter','drought'],base:31000,m:5.6,seeds:800,w:[
@@ -316,7 +316,7 @@ STAGES.push(...[
  {e:'logger',hp:75,at:2,n:1},{e:'logger',hp:50,at:2,n:2},{e:'trimmer',hp:50,at:0,ev:4,n:4},{e:'logger',hp:25,at:0,n:2},{e:'caddy',hp:25,at:0,ev:3,n:4}]}]);
 STAGES[7].final='foremanX';STAGES[15].final='chairX';STAGES[23].final='devX';
 const TYPEMAX={blower:3,host:4,heir:4,caddy:4,tourist:6};
-const MODS={litter:['Litter','Thrown junk stays on the lawn and slows plants'],rush:['Rush hour','Humans move 20% faster'],fireworks:['Fireworks','Fireworks burst over your plants every 18 s'],drought:['Water rationing','Water fills 25% slower'],budget:['Budget cap','Plants above a water cost can\'t be sent'],gust:['Spring gusts','A gust blows your small plants back every 16 s']};
+const MODS={litter:['Litter','Thrown junk stays on the lawn and slows plants'],rush:['Rush hour','Humans move 20% faster'],fireworks:['Fireworks','Fireworks burst over your plants every 18 s'],drought:['Water rationing','Water fills 25% slower'],budget:['Budget cap','Plants above a water cost can\'t be sent'],gust:['Spring gusts','A gust blows your small plants back every 16 s'],sprinkler:['Sprinklers','Every 20 s the sprinklers soak your plants: 30% slower for 3 s, but +60 water'],mist:['Mountain mist','Every 20 s a cold mist rolls in: plants 30% slower for 3 s, but +60 water']};
 const modInfo=m=>{const [k,v]=m.split(':');const d=MODS[k];return{k,v:+v||0,n:d[0]+(v?' '+v:''),d:k==='budget'?`Only plants costing ${v} water or less can be sent`:d[1]}};
 const stLabel=i=>`${STAGES[i].world||1}-${i%8+1}`;
 let STAGE=STAGES[0];
@@ -2265,6 +2265,7 @@ function upd(dt){
   if(B.t>=w.nx&&w.c<(w.n||1e9)&&alive<30&&(!w.max||B.them.filter(h=>h.w===w&&!h.dead).length<w.max)&&(!TYPEMAX[w.e]||B.them.filter(h=>h.k===w.e&&!h.dead).length<TYPEMAX[w.e])){const h=mk(B.hdefs[w.e],w.e,1,EB+40);h.w=w;B.them.push(h);alive++;w.c++;w.nx=B.t+(w.ev||999)}}
  auras();
  if(B.litter.length){for(const l of B.litter)l.t-=dt;B.litter=B.litter.filter(l=>l.t>0);for(const u of B.us)if(!u.dead&&!u.big&&B.litter.some(l=>Math.abs(l.x-u.x)<16)){u.slowT=Math.max(u.slowT,.2);u.slowPct=Math.max(u.slowPct,35)}}
+ if(B.mods.sprinkler||B.mods.mist){B.spT=(B.spT||0)+dt;if(B.spT>=20){B.spT=0;for(const u of B.us)if(!u.dead){u.slowT=Math.max(u.slowT||0,3);u.slowPct=Math.max(u.slowPct||0,30)}B.water=Math.min(maxW(),B.water+60);for(let i=0;i<40;i++)B.fx.push({x:PB-Math.random()*900,y:-20,vx:-20,vy:420,life:1,col:'#9fe0ff',r:1.6,rain:1});float((EB+PB)/2,GY-200,B.mods.mist?'Mountain mist! +60 water':'Sprinklers! +60 water','#7fd6ff')}}
  if(B.gustT>0)B.gustT-=dt;if(B.mods.gust){B.gsT=(B.gsT||0)+dt;if(B.gsT>=16){B.gsT=0;B.gustT=1.2;for(const u of B.us)if(!u.dead&&!u.big&&!u.def.fx.noKnockback)u.x=Math.min(PB-20,u.x+30);float((EB+PB)/2,GY-200,'Spring gust!','#f07aa0')}}
  if(B.mods.fireworks){B.fwT=(B.fwT||0)+dt;if(B.fwT>=18){B.fwT=0;const al=B.us.filter(u=>!u.dead);for(let i=0;i<3&&al.length;i++){const tg=al[Math.random()*al.length|0];B.fw.push({x:tg.x+(Math.random()-.5)*30,t:0,col:['#ff5a7a','#ffd447','#7ad0ff'][i]})}if(al.length)float((EB+PB)/2,GY-220,'Fireworks!','#ffd447')}
   for(const f of B.fw){f.t+=dt;if(f.t>=.7&&!f.done){f.done=1;for(const u of B.us)if(!u.dead&&Math.abs(u.x-f.x)<50)hit(u,110*(1+.3*(STAGE.m-2)),null,{noKb:1});B.shake=.12}}B.fw=B.fw.filter(f=>f.t<1.4)}
