@@ -156,7 +156,7 @@ select{font:inherit;font-size:16px;border-radius:6px;border:0;padding:6px;backgr
   <div class="scrollY">
    <div class="row bnTabs" id="bnTabs"></div>
    <div class="podHero"><canvas class="podArt" id="podArt" width="220" height="280" aria-hidden="true"></canvas><div><h3 id="heroT">Spotlight tree</h3><p class="sm" id="heroD">When a Mythic drops, it has a 50% chance to be your spotlight tree. If it isn't, the next Mythic will be.</p><div class="spot" id="spot"></div></div></div>
-   <div class="row pullRow"><button class="btn" id="pull1">Pull 1<small>100 Seeds</small></button><button class="btn pod" id="pull10">Pull 10<small>1000 Seeds</small></button><button class="btn ghost" id="pullSap">Pull 1<small>60 Sap</small></button></div>
+   <div class="row pullRow"><button class="btn" id="pull1">Pull 1<small>100 Seeds</small></button><button class="btn pod" id="pull10">Pull 10<small>1000 Seeds</small></button><button class="btn ghost" id="pullSap">Pull 1<small>60 Sap</small></button><button class="btn ghost" id="pullSap10">Pull 10<small>600 Sap</small></button></div>
    <p class="sm center" id="pity"></p>
    <div class="nxHint" aria-hidden="true"><img id="nxSil" alt=""><span>???</span></div>
    <p class="sm center" id="rates">Rates: Mythic 1.5%, Epic 12%, Rare 86.5%. Every 10th pull is at least Epic. Mythic chance climbs from pull 45, and pull 60 is a sure Mythic.</p>
@@ -2017,7 +2017,7 @@ function rollOne(){const G0=S.gacha;if(curB()==='std'){G0.sinceNx=(G0.sinceNx||0
 function grant(k,tier){const G=curG();const it=S.inv[k]||(S.inv[k]={copies:0,pot:0,got:Date.now()}),res={k,tier};it.copies++;
  if(it.copies===1){res.isNew=1;it.got=Date.now()}else if(it.copies>8){it.copies=8;S.sap+=TIERS[tier].sap;res.sap=TIERS[tier].sap}else{it.pot=Math.min(7,it.copies-1);res.pot=it.pot;if(tier==='mythic')res.unl={1:'Flowering unlocked!',3:'Fruiting unlocked!',7:'Signature attack!'}[it.pot]||''}
  G.history.unshift({k,tier,t:Date.now()});if(G.history.length>100)G.history.length=100;return res}
-function pull(n,sap){if(sap){if(S.sap<60)return;S.sap-=60}else{if(S.seeds<n*100){modal(`<h2>Not enough Seeds</h2><p>You need ${n*100} Seeds. Win battles to earn more, and come back each day for a free gift.</p>`,[['OK','',()=>{}]]);return}S.seeds-=n*100}
+function pull(n,sap){if(sap){if(S.sap<60*n)return;S.sap-=60*n}else{if(S.seeds<n*100){modal(`<h2>Not enough Seeds</h2><p>You need ${n*100} Seeds. Win battles to earn more, and come back each day for a free gift.</p>`,[['OK','',()=>{}]]);return}S.seeds-=n*100}
  const res=[];for(let i=0;i<n;i++)res.push(rollOne());save();buildPods();showReveal(res)}
 function buildPods(){const G0=S.gacha,G=curG(),bn=curB(),g2=bn!=='std',BI=BN[bn];{const im=$('#nxSil');if(im&&!im.src&&hasArt('rimba'))im.src=silhouette('rimba')}$('#podCnt').textContent=`${S.seeds} Seeds · ${S.sap} Sap`;
  const my=CARDS.filter(k=>P[k].tier==='mythic'&&hasArt(k)&&bnOf(k)==='std');if(!my.includes(G0.spotlight))G0.spotlight=my[0];
@@ -2027,11 +2027,11 @@ function buildPods(){const G0=S.gacha,G=curG(),bn=curB(),g2=bn!=='std',BI=BN[bn]
  document.querySelector('.nxHint').style.display=g2?'none':'';$('#rates').textContent=g2?`Rates: Mythic 1.5%, Epic 12%, Rare 86.5%. Every 10th pull is at least Epic. Mythic chance climbs from pull 45, and pull 60 is a sure Mythic. Each Mythic has a 50% chance to be the ${BI.mn}; if not, you get a Standard Mythic and your next Mythic here is sure to be the ${BI.mn}. ${BI.n} has its own pull count, separate from the other banners.`:'Rates: Mythic 1.5%, Epic 12%, Rare 86.5%. Every 10th pull is at least Epic. Mythic chance climbs from pull 45, and pull 60 is a sure Mythic.';
  $('#spot').innerHTML=g2?`<button aria-pressed="true" disabled><img alt="" src="${portrait(BI.my)}">${BI.mn}</button>`:my.map(k=>`<button data-k="${k}" aria-pressed="${G0.spotlight===k}"><img alt="" src="${portrait(k)}">${P[k].n.replace(' Tree','')}</button>`).join('');
  if(!g2)document.querySelectorAll('#spot button').forEach(b=>b.onclick=()=>{G0.spotlight=b.dataset.k;save();buildPods()});
- $('#pull1').disabled=S.seeds<100;$('#pull10').disabled=S.seeds<1000;$('#pullSap').disabled=S.sap<60;
+ $('#pull1').disabled=S.seeds<100;$('#pull10').disabled=S.seeds<1000;$('#pullSap').disabled=S.sap<60;$('#pullSap10').disabled=S.sap<600;
  $('#pity').textContent=`Pulls since your last Mythic: ${G.sinceMythic}. Since your last Epic or better: ${G.sinceEpic}.`+(G.guaranteed?` Your next Mythic is sure to be ${g2?BI.mn:P[G.spotlight].n}.`:'');
  const d=t=>{const x=new Date(t);return x.toLocaleDateString(undefined,{day:'numeric',month:'short'})+' '+x.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})};
  $('#hist').innerHTML=G.history.length?G.history.map(h=>`<div class="hrow"><span style="color:${TIERS[h.tier].c};font-weight:700">${TIERS[h.tier].n}</span><span>${P[h.k].n}</span><span>${d(h.t)}</span></div>`).join(''):'<p class="sm">No pulls yet.</p>'}
-$('#pull1').onclick=()=>pull(1);$('#pull10').onclick=()=>pull(10);$('#pullSap').onclick=()=>pull(1,1);
+$('#pull1').onclick=()=>pull(1);$('#pull10').onclick=()=>pull(10);$('#pullSap').onclick=()=>pull(1,1);$('#pullSap10').onclick=()=>pull(10,1);
 function showReveal(res){const top=res.some(r=>r.tier==='secret')?'secret':res.some(r=>r.tier==='mythic')?'mythic':res.some(r=>r.tier==='epic')?'epic':'rare';
  $('#rbox').innerHTML=`<canvas class="podCv" id="bp" width="480" height="560" role="button" tabindex="0" aria-label="Open the seed pod"></canvas><p>Tap the pod to open it</p>`;$('#reveal').classList.add('on');
  {const cv=$('#bp'),g=cv.getContext('2d'),rm=matchMedia('(prefers-reduced-motion:reduce)').matches;let p=rm?.35:0,goal=.35,t0=performance.now(),last=t0;
