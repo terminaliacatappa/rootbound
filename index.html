@@ -1799,9 +1799,11 @@ pine(t,w,a){const P=[],s=sw(t,.9,.025);roots(P,t,w,14,'#4a3a2a',8);
  for(let j=0;j<3;j++)Bb(P,-30+j*30,-60-j*22,2.4,3.2,'#8a6a3a',j);return P},
 /* Wisteria: a twisting trunk holding a canopy dripping with long violet flower chains */
 wisteria(t,w,a){const P=[],s=sw(t,1.2,.04);roots(P,t,w,12,'#6a5a4a',6);
- S(P,[[0,-4],[-8,-30],[6,-60],[0,-84]],6,'#7a6a58',{keep:1});S(P,[[2,-70],[-40,-82]],3,'#7a6a58',{br:1});S(P,[[2,-74],[42,-86]],3,'#7a6a58',{br:2});
- for(let i=0;i<24;i++){const an=H(i)*PI,r=12+H(i*5)*30;L(P,Math.cos(an)*r*1.2,-84-Math.sin(an)*r*.3,8,3,-an*.6+s,G[i%3],i%4)}
- for(let i=0;i<12;i++){const x=-44+i*8,y=-80-H(i)*8,len=18+H(i*3)*14,br=i%4,sx=Math.sin(t*1.6+i)*2;for(let j=0;j<8;j++){const f=j/8;Bb(P,x+sx*f,y+f*len,2.6*(1-f*.5),2.2,j%2?'#9a7ad8':'#b89ae8',br)}}return P},
+ S(P,[[0,-2],[-8,-40],[0,-76]],11,'#7a6a58',{keep:1});S(P,[[3,-2],[10,-36],[1,-72]],4.5,'#6a5a48',{keep:1});
+ for(const sd of[-1,1]){S(P,[[0,-66],[sd*22,-88],[sd*54,-82]],6,'#7a6a58',{br:sd<0?1:2});S(P,[[0,-72],[sd*10,-98],[sd*30,-102]],4,'#7a6a58',{br:3})}
+ for(let i=0;i<9;i++){const x=-54+i*13.5,y=-86-Math.sin(i/8*PI)*14;Bb(P,x,y,11,6.5,G[i%3],i%4)}
+ for(let i=0;i<26;i++){const x=-56+H(i)*112,y=-88-Math.sin((x+56)/112*PI)*14+(H(i*5)-.5)*8;L(P,x,y,8,3,-.4+(H(i*3)-.5)*1.6+s,G[i%3],i%4)}
+ for(let i=0;i<15;i++){const x=-52+i*7.4,y=-82-Math.sin((x+56)/112*PI)*10+6,len=20+H(i*3)*26,br=i%4,sx=Math.sin(t*1.6+i)*2.2;S(P,[[x,y-4],[x+sx*.5,y+len*.5]],1,'#6a8a4a',{br});for(let j=0;j<9;j++){const f=j/9;Bb(P,x+sx*f,y+f*len,3*(1-f*.55),2.5,j%2?'#9a7ad8':'#b89ae8',br)}}return P},
 /* Camellia: glossy evergreen shrub-tree with big red flowers and gold centres */
 tsubaki(t,w,a){const P=[],s=sw(t,1.2,.035);roots(P,t,w,10,'#5a4a3a',5);S(P,[[0,-4],[0,-36]],5,'#6a5a4a',{keep:1});
  for(let i=0;i<34;i++){const an=H(i)*PI*2,r=4+H(i*3)*20;L(P,Math.cos(an)*r*1.05,-50+Math.sin(an)*r*.95,9,4.4,an+s,['#1a5a2a','#236a32','#155024'][i%3],i%4)}
