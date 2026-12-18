@@ -51,7 +51,7 @@ button{font:inherit;color:inherit;border:0;border-radius:16px;min-height:44px;cu
 .cnt{font-weight:700;font-size:15px;background:var(--card);border-radius:6px;padding:4px 10px;box-shadow:var(--sh)}
 .scrollY{overflow-y:auto;flex:1;padding:0 14px 24px}.sm{font-size:14px;margin:4px 0}.center{text-align:center}
 .podHero{display:flex;gap:14px;align-items:center;background:var(--card);border-radius:8px;padding:12px;box-shadow:var(--sh);margin-bottom:14px}.podHero h3{margin:0}
-.podArt{width:110px;height:140px;flex:none}.slot.ban{opacity:.35;filter:grayscale(1)}#autoB.on{background:#2e7a32;color:#fff}#coach{position:absolute;inset:0;z-index:7;display:none;pointer-events:none}#coach.dim{background:#0008}#coach .cHole{position:absolute;border-radius:10px;box-shadow:0 0 0 9999px #0008,0 0 0 3px #ffd447 inset;pointer-events:none}#coach .cBub{position:absolute;left:50%;transform:translateX(-50%);width:min(340px,88%);background:#fffaf0;border-radius:10px;padding:12px 14px;box-shadow:0 6px 20px #0006;pointer-events:auto}#coach .cBub p{margin:0 0 8px}.setL{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:6px 0}.modc{display:inline-block;background:#2a3460;color:#ffe6a0;border-radius:6px;padding:1px 6px;margin:2px 4px 0 0;font-size:11px}.wh{margin:10px 0 2px}.nxHint{display:flex;align-items:center;justify-content:center;gap:8px;opacity:.55;margin:4px 0 8px;font-weight:800;letter-spacing:.3em;color:#3a2a2a}.nxHint img{width:64px;height:64px}
+.bnTabs{gap:8px;margin-bottom:10px}.bnTabs>.btn{flex:1 1 0}.podArt{width:110px;height:140px;flex:none}.slot.ban{opacity:.35;filter:grayscale(1)}#autoB.on{background:#2e7a32;color:#fff}#coach{position:absolute;inset:0;z-index:7;display:none;pointer-events:none}#coach.dim{background:#0008}#coach .cHole{position:absolute;border-radius:10px;box-shadow:0 0 0 9999px #0008,0 0 0 3px #ffd447 inset;pointer-events:none}#coach .cBub{position:absolute;left:50%;transform:translateX(-50%);width:min(340px,88%);background:#fffaf0;border-radius:10px;padding:12px 14px;box-shadow:0 6px 20px #0006;pointer-events:auto}#coach .cBub p{margin:0 0 8px}.setL{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:6px 0}.modc{display:inline-block;background:#2a3460;color:#ffe6a0;border-radius:6px;padding:1px 6px;margin:2px 4px 0 0;font-size:11px}.wh{margin:10px 0 2px}.nxHint{display:flex;align-items:center;justify-content:center;gap:8px;opacity:.55;margin:4px 0 8px;font-weight:800;letter-spacing:.3em;color:#3a2a2a}.nxHint img{width:64px;height:64px}
 .spot{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.spot button{background:#fff;border-radius:6px;padding:2px;width:58px;box-shadow:var(--sh);font-size:11px;line-height:1.1}.spot button img{width:52px;height:52px;display:block}.spot button[aria-pressed=true]{outline:3px solid #d9a21f;background:#fff4cf}
 .pullRow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:6px 0}
 .hist{background:var(--card);border-radius:8px;padding:10px 12px;box-shadow:var(--sh);margin-top:10px}.hist summary{font-weight:700;cursor:pointer;min-height:30px}.hrow{display:flex;justify-content:space-between;font-size:14px;border-top:1px solid #0001;padding:4px 0}
@@ -154,11 +154,12 @@ select{font:inherit;font-size:16px;border-radius:6px;border:0;padding:6px;backgr
  <section id="pods" class="screen">
   <div class="top"><button class="btn ghost" id="podsBack">Back</button><h2>Seed Pods</h2><span class="cnt" id="podCnt"></span></div>
   <div class="scrollY">
-   <div class="podHero"><canvas class="podArt" id="podArt" width="220" height="280" aria-hidden="true"></canvas><div><h3>Spotlight tree</h3><p class="sm">When a Mythic drops, it has a 50% chance to be your spotlight tree. If it isn't, the next Mythic will be.</p><div class="spot" id="spot"></div></div></div>
+   <div class="row bnTabs" id="bnTabs"></div>
+   <div class="podHero"><canvas class="podArt" id="podArt" width="220" height="280" aria-hidden="true"></canvas><div><h3 id="heroT">Spotlight tree</h3><p class="sm" id="heroD">When a Mythic drops, it has a 50% chance to be your spotlight tree. If it isn't, the next Mythic will be.</p><div class="spot" id="spot"></div></div></div>
    <div class="row pullRow"><button class="btn" id="pull1">Pull 1<small>100 Seeds</small></button><button class="btn pod" id="pull10">Pull 10<small>1000 Seeds</small></button><button class="btn ghost" id="pullSap">Pull 1<small>60 Sap</small></button></div>
    <p class="sm center" id="pity"></p>
    <div class="nxHint" aria-hidden="true"><img id="nxSil" alt=""><span>???</span></div>
-   <p class="sm center">Rates: Mythic 1.5%, Epic 12%, Rare 86.5%. Every 10th pull is at least Epic. Mythic chance climbs from pull 45, and pull 60 is a sure Mythic.</p>
+   <p class="sm center" id="rates">Rates: Mythic 1.5%, Epic 12%, Rare 86.5%. Every 10th pull is at least Epic. Mythic chance climbs from pull 45, and pull 60 is a sure Mythic.</p>
    <details class="hist"><summary>Pull history</summary><div id="hist"></div></details>
   </div>
  </section>
@@ -192,10 +193,13 @@ UNITS.push(...[{"k":"rajah","n":"Rajah Pitcher","sci":"Nepenthes rajah","tier":"
 for(const u of UNITS){if(u.k==='lemon'){u.rng=110;u.role='Ranged poker';u.d='Flicks sharp lemongrass darts from behind the front line.'}
  if(u.base==='ketapang'&&u.maxPotential)Object.assign(u.maxPotential,{d:'Every 3rd swing throws 3 sea almonds up to 220 away, and it swings 25% faster.',rateMul:.8});
  if(['tembusu','camphor','tualang','angsana','angsanaB','angsanaF','shorea','shoreaB','shoreaF','mangrove'].includes(u.k)){u.spd=Math.round(u.spd*.8);u.hp=Math.round(u.hp*1.15);u.atk=Math.round(u.atk*1.1)}}
+UNITS.push(...[{"k":"tulsi","n":"Holy Basil","sci":"Ocimum tenuiflorum","tier":"rare","role":"Slowing blocker","cost":60,"hp":110,"atk":9,"rng":22,"spd":40,"rate":1,"cd":3,"fx":{"slowAura":{"pct":15,"r":45}},"d":"India's sacred tulsi. Cheap, quick, and its sharp clove scent makes nearby humans dawdle.","g2":1},{"k":"tea","n":"Tea Bush","sci":"Camellia sinensis","tier":"rare","role":"Healer","cost":120,"hp":300,"atk":10,"rng":26,"spd":30,"rate":1.4,"cd":6,"fx":{"healAura":{"amt":12,"every":3,"r":70}},"d":"A clipped bush from the misty hills of China. A calming brew heals the plants beside it.","g2":1},{"k":"mum","n":"Chrysanthemum","sci":"Chrysanthemum morifolium","tier":"rare","role":"Ranged petals","cost":130,"hp":150,"atk":22,"rng":120,"spd":34,"rate":1.5,"cd":5,"d":"The autumn flower of East Asia. Flings sharp golden petals over the front line.","g2":1},{"k":"ginseng","n":"Korean Ginseng","sci":"Panax ginseng","tier":"rare","role":"Comeback herb","cost":90,"hp":170,"atk":12,"rng":22,"spd":36,"rate":1.2,"cd":4,"fx":{"reviveOnce":{"hpPct":100}},"d":"A slow-growing root from Korean forests. When it falls, it gets back up once at full health.","g2":1},{"k":"lotus","n":"Sacred Lotus","sci":"Nelumbo nucifera","tier":"rare","role":"Guard tank","cost":200,"hp":700,"atk":10,"rng":26,"spd":24,"rate":1.6,"cd":8,"fx":{"guardAura":{"r":90,"dmgCutPct":20}},"d":"Rises clean from the mud. Its broad pads shield the plants just ahead of it.","g2":1},{"k":"peony","n":"Tree Peony","sci":"Paeonia suffruticosa","tier":"rare","role":"Area pusher","cost":240,"hp":380,"atk":32,"rng":36,"spd":28,"rate":1.8,"cd":8,"area":1,"fx":{"knockback":{"dist":20}},"d":"The king of flowers in China. Swings heavy blooms that shove a whole group back.","g2":1},{"k":"neem","n":"Neem","sci":"Azadirachta indica","tier":"epic","role":"Ranged weakener","cost":520,"hp":900,"atk":34,"rng":130,"spd":22,"rate":2.2,"cd":13,"fx":{"vulnerable":{"pct":25,"dur":4},"weaken":{"pct":25,"dur":4}},"d":"India's bitter village tree. Its bitter spray makes humans hit softer and take more damage.","g2":1},{"k":"deodar","n":"Deodar Cedar","sci":"Cedrus deodara","tier":"epic","role":"Long piercer","cost":700,"hp":1700,"atk":70,"rng":210,"spd":15,"rate":2.8,"cd":18,"big":1,"fx":{"pierce":1},"d":"A tall Himalayan conifer. Fires hard cones that punch through a whole line of humans.","g2":1},{"k":"ginkgo","n":"Ginkgo","sci":"Ginkgo biloba","tier":"epic","role":"Living fossil tank","cost":820,"hp":3600,"atk":60,"rng":44,"spd":12,"rate":2.6,"cd":22,"area":1,"big":1,"fx":{"noKnockback":1,"gagAura":{"r":90,"rateSlowPct":25}},"d":"Older than the dinosaurs. Cannot be pushed, and its smelly seeds slow nearby humans’ attacks.","g2":1},{"k":"fig","n":"Weeping Fig","sci":"Ficus benjamina","tier":"mythic","role":"Colossal area tank","cost":800,"hp":3400,"atk":120,"rng":60,"spd":12,"rate":2.8,"cd":22,"area":1,"big":1,"fx":{"noKnockback":1,"dmgCutPct":15},"form":"normal","base":"fig","d":"A weeping fig grown for centuries into a monster. Its trunk is impossibly thick, it cannot be pushed, and it shrugs off damage.","maxPotential":{"name":"Strangler embrace","cd":10,"r":280,"dmg":150,"hold":2.5,"d":"Every 10 s, roots burst up under every human within 280: 150 damage and held for 2.5 s (mini bosses are only hit)."},"g2":1},{"k":"figB","n":"Weeping Fig (aerial roots)","sci":"Ficus benjamina","tier":"mythic","role":"Area holder","cost":880,"hp":3600,"atk":105,"rng":60,"spd":12,"rate":2.8,"cd":24,"area":1,"big":1,"fx":{"noKnockback":1,"dmgCutPct":15,"rootGrab":{"every":5,"hold":2.5,"worksOnBig":1}},"form":"flowering","base":"fig","d":"Curtains of aerial roots drop from the branches and grab the front human, even big ones.","maxPotential":{"name":"Strangler embrace","cd":10,"r":280,"dmg":150,"hold":2.5,"d":"Every 10 s, roots burst up under every human within 280: 150 damage and held for 2.5 s (mini bosses are only hit)."},"g2":1},{"k":"figF","n":"Weeping Fig (fruiting)","sci":"Ficus benjamina","tier":"mythic","role":"Fruit bombard","cost":880,"hp":3200,"atk":110,"rng":60,"spd":12,"rate":2.8,"cd":24,"area":1,"big":1,"fx":{"noKnockback":1,"fruitDrop":{"every":5,"r":140,"dmg":110},"bats":{"every":6,"r":260,"dmg":70}},"form":"fruiting","base":"fig","d":"Covered in little red figs. Drops fruit on humans and calls fruit birds to dive at far ones.","maxPotential":{"name":"Strangler embrace","cd":10,"r":280,"dmg":150,"hold":2.5,"d":"Every 10 s, roots burst up under every human within 280: 150 damage and held for 2.5 s (mini bosses are only hit)."},"g2":1}]);
 const AMETA={rajah:{hb:46,ps:2.1,lc:'#a8324e'},sundew:{hb:30,ps:2.6,lc:'#c43a3a',proj:'#fff6e6'},moringa:{hb:70,ps:1.45,lc:'#3a9c44',proj:'#9ad06a'},ixora:{hb:48,ps:2,lc:'#e8302a'},noni:{hb:64,ps:1.6,lc:'#2a8c3a'},shorea:{hb:165,ps:.66,lc:'#2a7032',pk:'wing'},shoreaB:{hb:165,ps:.66,lc:'#2a7032',pk:'wing'},shoreaF:{hb:165,ps:.66,lc:'#2a7032',pk:'wing'},rimba:{hb:215,ps:.32,lc:'#4f8a3a'},basil:{hb:54,lc:'#5cbf3e'},lemon:{hb:54,lc:'#9bcf48',proj:'#d8ec9a'},pandan:{hb:54,lc:'#2e9e48'},bougain:{hb:54,lc:'#ff3fa4',proj:'#ff3fa4'},
  ketapang:{hb:118,ps:1.05,lc:'#2e9a3a'},lovi:{hb:80,ps:1.35,lc:'#3f9440'},loviF:{hb:80,ps:1.35,lc:'#3f9440',proj:'#d42a2a'},loviB:{hb:80,ps:1.35,lc:'#c4413a'},
  angsana:{hb:125,ps:.95,lc:'#3f9a3f'},angsanaB:{hb:125,ps:.95,lc:'#f5c518',proj:'#f5c518',petals:1},angsanaF:{hb:125,ps:.95,lc:'#3f9a3f',proj:'#c2b071',disc:1},
  pulai:{hb:145,ps:.85,lc:'#3f9a3f'},pulaiB:{hb:145,ps:.85,lc:'#3f9a3f'},pulaiF:{hb:145,ps:.85,lc:'#3f9a3f'},ketapangB:{hb:150,ps:.8,lc:'#d9542b'},ketapangF:{hb:150,ps:.8,lc:'#3f8f3a'},pulaiSeed:{hb:32,ps:2.6,lc:'#4fae48'}};
+Object.assign(AMETA,{tulsi:{hb:50,ps:2.2,lc:'#4f8f3a'},tea:{hb:56,ps:1.9,lc:'#2f7a34'},mum:{hb:52,ps:2.1,lc:'#e8b020',proj:'#f2c437'},ginseng:{hb:46,ps:2.3,lc:'#3f8a3a'},lotus:{hb:56,ps:1.9,lc:'#e87aa0'},peony:{hb:58,ps:1.8,lc:'#d84a7a'},neem:{hb:96,ps:1.15,lc:'#3f8a2a',proj:'#c8d87a'},deodar:{hb:150,ps:.74,lc:'#2f5a3a',proj:'#8a5a2a'},ginkgo:{hb:130,ps:.85,lc:'#e0b020'},fig:{hb:135,ps:.56,lc:'#2f7a2e'},figB:{hb:135,ps:.56,lc:'#2f7a2e'},figF:{hb:135,ps:.56,lc:'#2f7a2e'}});
+{const SN={tulsi:'Tulsi',ginseng:'Ginseng',lotus:'Lotus',peony:'Peony',fig:'Fig',figB:'Fig',figF:'Fig'};for(const u of UNITS)if(SN[u.k])u.sn=SN[u.k]}
 const P={};for(const u of UNITS)P[u.k]=Object.assign({fx:{}},u,AMETA[u.k]||{});
 let ALL=[];
 const DEFTEAM=['basil','lemon','pandan','bougain','ketapang'];
@@ -1478,9 +1482,96 @@ function chairExtras(c,t,a){c.strokeStyle=gold;c.lineWidth=1.4;c.beginPath();c.a
 return{HUM,junk,litter,burst,bg,base,debris,chairExtras}})();
 
 
+/* =====================================================================
+   Rootbound art: art/garden2.js (Programmer, 2026-12-18)
+   Garden 2 banner: 10 plants from wider Asia. Faceless, paper cut-out,
+   built from the game's leaf/stem/blob/flower pieces.
+   Holy Basil, Tea Bush, Chrysanthemum, Korean Ginseng, Sacred Lotus,
+   Tree Peony, Neem, Deodar Cedar, Ginkgo, and the Mythic Weeping Fig
+   (Ficus benjamina) in 3 versions: v0 normal, v1 aerial roots, v2 figs.
+   ===================================================================== */
+const G2ART=(()=>{const PI=Math.PI,H=x=>{const v=Math.sin(x*12.9898+4.1)*43758.5453;return v-Math.floor(v)};
+const L=(P,x,y,len,wid,ang,col,br)=>P.push({k:'leaf',x,y,len,wid,ang,col,br});
+const S=(P,pts,w,col,ex)=>P.push(Object.assign({k:'stem',pts,w,col},ex||{}));
+const Bb=(P,x,y,rx,ry,col,br)=>P.push({k:'blob',x,y,rx,ry,col,br});
+const F=(P,x,y,r,col,c2,br)=>P.push({k:'flower',x,y,r,col,c2,br});
+const roots=(P,t,w,sp,col,len=6)=>{const k=Math.sin(t*8)*(w?3:0);for(const [x0,x1] of[[-1,-sp+k],[0,k*.3],[1,sp-k]])S(P,[[x0,-len],[x1,0]],2.4,col,{keep:1})};
+const sw=(t,f=1.5,a=.05)=>Math.sin(t*f)*a;
+const G=['#2e8a3a','#3a9c44','#27783a'];
+const PL={
+/* Holy Basil (tulsi): purple stems, small leaves, purple flower spikes */
+tulsi(t,w,a){const P=[],s=sw(t,2,.06);roots(P,t,w,5,'#6a3a5a',4);
+ for(const [x,h,br] of[[-5,26,1],[1,32,2],[6,24,3]]){S(P,[[0,-4],[x,-h*.5],[x+s*20,-h]],1.6,'#6a3a6a',{br});
+  for(let i=0;i<4;i++){const y=-h*(.35+i*.15);L(P,x+s*12*i/3,y,7,3.4,-.4+s,i%2?'#4f8a3a':'#3f7a34',br);L(P,x+s*12*i/3,y,7,3.4,PI+.4+s,i%2?'#3f7a34':'#4f8a3a',br)}
+  for(let j=0;j<4;j++)Bb(P,x+s*20,-h-2-j*3,1.6,1.6,'#a85ab8',br)}
+ return P},
+/* Tea Bush: a dense rounded bush of glossy dark leaves, a few white flowers */
+tea(t,w,a){const P=[],s=sw(t,1.3,.04);roots(P,t,w,8,'#6a4a2a',4);
+ S(P,[[0,-4],[-4,-14]],3,'#6a4a2a',{keep:1});S(P,[[0,-4],[5,-16]],3,'#6a4a2a',{keep:1});
+ for(let i=0;i<26;i++){const an=H(i)*PI*2,r=4+H(i*3)*14,x=Math.cos(an)*r*1.25,y=-22+Math.sin(an)*r*.8;L(P,x,y,9,3.8,an+s+(H(i*5)-.5),['#1f6a32','#2a7a3a','#185c2a'][i%3],i%4)}
+ for(const [x,y,br] of[[-10,-30,0],[8,-34,1],[2,-14,2],[14,-22,3]])F(P,x,y,3,'#fffdf2','#f2d24a',br);return P},
+/* Chrysanthemum: upright stems with big golden pompom flowers */
+mum(t,w,a){const P=[],s=sw(t,1.7,.05);roots(P,t,w,5,'#5a6a3a',4);
+ for(const [x,h,col,br] of[[-7,34,'#f2b81f',1],[2,44,'#f6c83a',2],[9,30,'#e89a1a',3]]){S(P,[[0,-4],[x,-h+4]],1.6,'#4f7a34',{br});
+  L(P,x*.5,-h*.45,9,4,PI*.9+s,'#3f7a34',br);L(P,x*.5,-h*.6,9,4,.1+s,'#4f8a3a',br);
+  const cx=x+s*14,cy=-h;for(let j=0;j<14;j++){const an=j/14*PI*2;L(P,cx,cy,7,2,an,col,br)}for(let j=0;j<8;j++){const an=j/8*PI*2+.2;L(P,cx,cy,4.5,1.8,an,'#ffd86a',br)}Bb(P,cx,cy,2.4,2.4,'#c87a10',br)}
+ return P},
+/* Korean Ginseng: whorl of five-leaflet leaves on a short stem, cluster of red berries */
+ginseng(t,w,a){const P=[],s=sw(t,1.6,.05);roots(P,t,w,5,'#c8a070',4);Bb(P,0,-3,5,3,'#e0c090',null);
+ S(P,[[0,-4],[s*20,-26]],1.6,'#5a7a3a',{keep:1});
+ for(let i=0;i<3;i++){const an=-PI/2+(i-1)*1.1+s,ex=s*20+Math.cos(an)*12,ey=-24+Math.sin(an)*8;S(P,[[s*20,-24],[ex,ey]],1.1,'#5a7a3a',{br:i});
+  for(let j=0;j<5;j++)L(P,ex,ey,9-Math.abs(j-2)*1.5,3,an+(j-2)*.45,G[j%3],i)}
+ for(let j=0;j<8;j++)Bb(P,s*20+(H(j)-.5)*6,-36+H(j*3)*-5,1.8,1.8,j%2?'#d02a2a':'#e8402a',3);return P},
+/* Sacred Lotus: big round pads and a pink flower on a tall stalk */
+lotus(t,w,a){const P=[],s=sw(t,1.2,.04);roots(P,t,w,10,'#6a7a4a',3);
+ for(const [x,y,r,br] of[[-12,-10,13,1],[11,-16,11,2],[-2,-26,10,3]]){S(P,[[0,-3],[x,y]],1.6,'#5a8a3a',{br});Bb(P,x,y,r,r*.42,'#3f9a4a',br);Bb(P,x,y-1,r*.85,r*.3,'#5ab05a',br);Bb(P,x,y-1,1.4,1,'#2f7a3a',br)}
+ S(P,[[0,-3],[2,-24],[4+s*16,-46]],1.6,'#5a8a3a',{br:4});const fx=4+s*16,fy=-48;
+ for(let j=0;j<7;j++){const an=-PI/2+(j-3)*.4;L(P,fx,fy+5,12,4.2,an,j%2?'#f08ab0':'#f6a8c8',4)}Bb(P,fx,fy-3,3.2,2,'#f2d24a',4);return P},
+/* Tree Peony: woody shrub with huge layered pink flowers */
+peony(t,w,a){const P=[],s=sw(t,1.4,.05);roots(P,t,w,7,'#6a4a2a',4);
+ S(P,[[0,-4],[-8,-24]],2.4,'#6a4a2a',{keep:1});S(P,[[0,-4],[8,-28]],2.4,'#6a4a2a',{keep:1});S(P,[[0,-4],[0,-34]],2.2,'#6a4a2a',{keep:1});
+ for(let i=0;i<16;i++){const an=H(i)*PI*2,r=6+H(i*7)*12;L(P,Math.cos(an)*r,-24+Math.sin(an)*r*.7,10,3.6,an+s,G[i%3],i%3)}
+ for(const [x,y,R,br] of[[-10,-32,7,0],[9,-36,8,1],[0,-44,6.5,2]]){for(let j=0;j<9;j++){const an=j/9*PI*2;Bb(P,x+Math.cos(an)*R*.55,y+Math.sin(an)*R*.4,R*.55,R*.45,j%2?'#f27aa8':'#e85a92',br)}Bb(P,x,y,R*.6,R*.45,'#ff9ac0',br);Bb(P,x,y,R*.25,R*.2,'#ffd2e2',br)}
+ return P},
+/* Neem: a sturdy tree with feathery pinnate leaves and small yellow fruits */
+neem(t,w,a){const P=[],s=sw(t,1.1,.04);roots(P,t,w,12,'#5a4430',7);
+ S(P,[[0,-4],[-2,-50],[0,-78]],7,'#6a5038',{keep:1});S(P,[[-1,-56],[-26,-86]],3.4,'#6a5038',{br:1});S(P,[[0,-62],[24,-92]],3.4,'#6a5038',{br:2});S(P,[[0,-76],[-2,-104]],3,'#6a5038',{br:3});
+ for(const [bx,by,br] of[[-26,-86,1],[24,-92,2],[-2,-104,3],[-14,-74,1],[14,-78,2],[8,-100,3],[-20,-98,1]]){for(let k=0;k<3;k++){const an=-PI/2+(k-1)*.9+s,ex=bx+Math.cos(an)*16,ey=by+Math.sin(an)*12;S(P,[[bx,by],[ex,ey]],.9,'#4a6a2a',{br});
+   for(let j=0;j<5;j++){const f=(j+1)/6;L(P,bx+(ex-bx)*f,by+(ey-by)*f,6,2,an+1.2,G[j%3],br);L(P,bx+(ex-bx)*f,by+(ey-by)*f,6,2,an-1.2,G[(j+1)%3],br)}}}
+ for(let j=0;j<6;j++)Bb(P,-18+H(j)*36,-82-H(j*3)*20,1.8,2.4,'#e8c83a',j%4);return P},
+/* Deodar Cedar: tall cone of drooping blue-green tiers, upright barrel cones */
+deodar(t,w,a){const P=[],s=sw(t,1,.03);roots(P,t,w,12,'#5a4030',7);
+ S(P,[[0,-4],[0,-140]],6,'#6a4a32',{keep:1});
+ for(let i=0;i<8;i++){const y=-22-i*15,wd=46-i*5,br=i%4;for(const d of[-1,1]){S(P,[[0,y],[d*wd*.55,y+3],[d*wd,y+9]],1.6,'#5a4a32',{br});
+   for(let j=0;j<6;j++){const f=(j+1)/6;L(P,d*wd*f,y+2+f*7,9,2.6,PI/2+d*(.6+s),j%2?'#3a6a5a':'#2f5a4e',br)}}}
+ L(P,0,-140,12,3,-PI/2+s*2,'#3a6a5a',3);
+ for(const [x,y,br] of[[-16,-62,1],[18,-82,2],[-10,-98,3]])Bb(P,x,y,2.6,4.2,'#8a6a3a',br);return P},
+/* Ginkgo: an ancient tree with fan-shaped leaves, a few turning gold */
+ginkgo(t,w,a){const P=[],s=sw(t,1.1,.035);roots(P,t,w,14,'#5a4a3a',8);
+ S(P,[[0,-4],[-3,-60],[0,-118]],9,'#7a6650',{keep:1});
+ for(const [x0,y0,x1,y1,br] of[[-2,-50,-34,-78,1],[0,-62,32,-86,2],[-1,-80,-28,-104,3],[0,-92,24,-114,1],[0,-104,-6,-130,2]])S(P,[[x0,y0],[x1,y1]],3.4,'#7a6650',{br});
+ const fan=(x,y,an,col,br)=>{for(let j=0;j<3;j++)L(P,x,y,7,4.6,an+(j-1)*.35,col,br)};
+ for(let i=0;i<46;i++){const an=H(i)*PI*2,r=H(i*7)*30,x=Math.cos(an)*r*1.1,y=-92+Math.sin(an)*r*.95,br=i%4;fan(x,y,-PI/2+(H(i*3)-.5)*2+s,i%7===0?'#e8c03a':i%3?'#5aa040':'#4a9038',br)}
+ for(let j=0;j<5;j++)Bb(P,-20+H(j+9)*40,-76-H(j+4)*30,2,2.2,'#d8b860',j%4);return P}
+};
+/* Weeping Fig (Ficus benjamina): an enormously thick, buttressed trunk,
+   drooping curtains of small glossy leaves. v1 adds hanging aerial roots that
+   reach the ground, v2 adds orange-red figs and visiting birds. */
+function fig(t,w,a,v=0){const P=[],s=sw(t,.9,.03);
+ for(const [x0,x1] of[[-28,-58],[-18,-40],[18,40],[28,62],[0,-14],[0,16]])S(P,[[x0*.5,-26],[x0,-8],[x1,0]],9,'#7a6a54',{keep:1});
+ S(P,[[0,0],[-4,-40],[2,-80],[0,-104]],46,'#8a7a62',{keep:1});S(P,[[-10,-10],[-14,-60]],14,'#7a6a54',{keep:1});S(P,[[12,-10],[16,-66]],12,'#7a6a54',{keep:1});
+ for(let i=0;i<6;i++)S(P,[[-18+i*7,-14],[-16+i*7+(H(i)-.5)*6,-70]],1.4,'#6a5a46',{keep:1});
+ for(const [x0,y0,x1,y1,br] of[[-6,-90,-56,-112,1],[4,-96,58,-116,2],[0,-104,-20,-138,3],[2,-104,24,-140,0]])S(P,[[x0,y0],[(x0+x1)/2,(y0+y1)/2-8],[x1,y1]],7,'#8a7a62',{br});
+ const cl=[[-58,-112,1],[-38,-128,1],[-12,-142,3],[14,-144,0],[40,-130,2],[60,-114,2],[-24,-112,3],[26,-116,0],[0,-124,3]];
+ for(const [cx,cy,br] of cl){Bb(P,cx,cy,22,13,'#2a7a3a',br);for(let j=0;j<9;j++){const x=cx+(H(cx+j)-.5)*40,y=cy+(H(cy+j*3)-.5)*14;for(let d=0;d<4;d++)L(P,x+s*8*d,y+d*6,5.5,2.6,PI/2+(H(j+d)-.5)*.8+s,['#2e8a3a','#3aa048','#246c30'][(j+d)%3],br)}}
+ if(v===1)for(let i=0;i<12;i++){const x=-60+i*11+(H(i)-.5)*6,y0=-108+Math.abs(x)*.12,len=40+H(i*5)*(i%3===0?60:30);S(P,[[x,y0],[x+s*14,y0+len*.5],[x+s*18,Math.min(0,y0+len)]],i%3===0?2.6:1.3,'#9a8670',{br:i%4})}
+ if(v===2){for(let i=0;i<14;i++)Bb(P,-50+H(i+3)*100,-98-H(i+7)*44,2.3,2.3,i%2?'#e8602a':'#d8402a',i%4);for(const [x,y,br] of[[-30,-150,1],[34,-146,2]]){Bb(P,x,y,4,2.6,'#3a3a4a',br);L(P,x,y,7,2.4,-2.7+Math.sin(t*14)*.5,'#2a2a3a',br);L(P,x,y,7,2.4,-.4-Math.sin(t*14)*.5,'#2a2a3a',br)}}
+ return P}
+return{PL,fig}})();
+
 /* wire art pack */
 
-addEventListener('load',()=>{const cv=document.getElementById('podArt');if(cv){const g=cv.getContext('2d');g.scale(2,2);ART.pod(g,55,84,.85,.35,'mythic',0)}});for(const k in ART.HUM){DRAW[k]=ART.HUM[k];if(H[k]&&ART.HPS&&ART.HPS[k])H[k].ps=ART.HPS[k]}pieces=ART.pieces;Object.assign(PL,ART.PL);for(const k in W2ART.HUM)DRAW[k]=W2ART.HUM[k];for(const k of['rajah','sundew','moringa','ixora','noni'])DRAW[k]=(c,t,w,a,d,o)=>{c.rotate(a*.1);pieces(c,XART.PL[k](t,w,a,o||{}),d)};for(const [k,v] of[['shorea',0],['shoreaB',2],['shoreaF',1]])DRAW[k]=(c,t,w,a,d)=>{c.rotate(a*.05);pieces(c,XART.PL.shoreaV(t,w,a,v),d)};DRAW.rimba=(c,t,w,a,d)=>{c.scale(1.3,1.3);XART.necro(c,t,w,a,d)};for(const k in ART.DRAW30)DRAW[k]=ART.DRAW30[k];for(const k in ART.AMETA30)if(P[k]&&!AMETA[k])Object.assign(P[k],ART.AMETA30[k]);PL.pulaiSeed=ART.PL.seedling;PL.ketapangB=(t,w,a)=>ART.PL.ketapangV(t,w,a,2);PL.ketapangF=(t,w,a)=>ART.PL.ketapangV(t,w,a,1);
+addEventListener('load',()=>{const cv=document.getElementById('podArt');if(cv){const g=cv.getContext('2d');g.scale(2,2);ART.pod(g,55,84,.85,.35,'mythic',0)}});for(const k in ART.HUM){DRAW[k]=ART.HUM[k];if(H[k]&&ART.HPS&&ART.HPS[k])H[k].ps=ART.HPS[k]}pieces=ART.pieces;Object.assign(PL,ART.PL);for(const k in W2ART.HUM)DRAW[k]=W2ART.HUM[k];for(const k in G2ART.PL)DRAW[k]=(c,t,w,a,d,o)=>{c.rotate(a*.08);pieces(c,G2ART.PL[k](t,w,a,o||{}),d)};for(const [k,v] of[['fig',0],['figB',1],['figF',2]])DRAW[k]=(c,t,w,a,d)=>{c.rotate(a*.04);pieces(c,G2ART.fig(t,w,a,v),d)};for(const k of['rajah','sundew','moringa','ixora','noni'])DRAW[k]=(c,t,w,a,d,o)=>{c.rotate(a*.1);pieces(c,XART.PL[k](t,w,a,o||{}),d)};for(const [k,v] of[['shorea',0],['shoreaB',2],['shoreaF',1]])DRAW[k]=(c,t,w,a,d)=>{c.rotate(a*.05);pieces(c,XART.PL.shoreaV(t,w,a,v),d)};DRAW.rimba=(c,t,w,a,d)=>{c.scale(1.3,1.3);XART.necro(c,t,w,a,d)};for(const k in ART.DRAW30)DRAW[k]=ART.DRAW30[k];for(const k in ART.AMETA30)if(P[k]&&!AMETA[k])Object.assign(P[k],ART.AMETA30[k]);PL.pulaiSeed=ART.PL.seedling;PL.ketapangB=(t,w,a)=>ART.PL.ketapangV(t,w,a,2);PL.ketapangF=(t,w,a)=>ART.PL.ketapangV(t,w,a,1);
 function injuries(c,k,d,t){if(d<.25)return;
  if(k==='dozer'){if(d>.35){ell(c,-22,-42,6,4,'#b38a10');ell(c,4,-30,5,3,'#b38a10');ell(c,-30,-70,4,3,'#7a7a7a')}
   if(d>.6)for(let i=0;i<3;i++){const p=(t*.8+i/3)%1;ell(c,-36-p*10,-60-p*40,4+p*8,4+p*7,`rgba(110,110,110,${.6*(1-p)})`)}return}
@@ -1648,26 +1739,32 @@ function detail(k,form='normal'){const it=S.inv[k];if(!it){modal(`<h2>Not grown 
  const close=document.createElement('button');close.className='btn';close.textContent='Close';close.onclick=()=>$('#detail').classList.remove('on');close.style.cssText='position:sticky;bottom:0;z-index:2;box-shadow:0 -4px 14px #0003';$('#dbox').append(close);const x=document.createElement('button');x.className='dX';x.textContent='✕';x.setAttribute('aria-label','Close');x.onclick=close.onclick;$('#dbox').prepend(x);
  document.querySelectorAll('#dbox .vtabs button').forEach(bt=>bt.onclick=()=>detail(k,bt.dataset.v));$('#detail').classList.add('on')}
 /* ---------- Seed Pods ---------- */
-const POOL=t=>CARDS.filter(k=>P[k].tier===t&&hasArt(k));
-function rollOne(){const G0=S.gacha;G0.sinceNx=(G0.sinceNx||0)+1;if(hasArt('rimba')&&(Math.random()<.005||G0.sinceNx>=1000)){G0.sinceNx=0;G0.sinceMythic++;G0.sinceEpic=0;return grant('rimba','secret')}
- const G=S.gacha,n=G.sinceMythic+1,pm=n>=60?100:n>=45?1.5+(n-44)*6:1.5,r=Math.random()*100;
+const g2open=()=>!!S.clr[7],curB=()=>S.banner==='g2'&&g2open()?'g2':'std',curG=()=>curB()==='g2'?(S.gacha2||(S.gacha2={sinceMythic:0,sinceEpic:0,history:[]})):S.gacha;
+const POOL=t=>CARDS.filter(k=>P[k].tier===t&&hasArt(k)&&!!P[k].g2===(curB()==='g2'));
+function rollOne(){const G0=S.gacha;if(curB()==='std'){G0.sinceNx=(G0.sinceNx||0)+1;if(hasArt('rimba')&&(Math.random()<.005||G0.sinceNx>=1000)){G0.sinceNx=0;G0.sinceMythic++;G0.sinceEpic=0;return grant('rimba','secret')}}
+ const G=curG(),n=G.sinceMythic+1,pm=n>=60?100:n>=45?1.5+(n-44)*6:1.5,r=Math.random()*100;
  let tier=r<pm?'mythic':(r<pm+12||G.sinceEpic+1>=10)?'epic':'rare';
  if(!POOL(tier).length)tier=tier==='mythic'&&POOL('epic').length?'epic':'rare';
- let k;if(tier==='mythic'){const pool=POOL('mythic'),sp=pool.includes(G.spotlight)?G.spotlight:pool[0];
+ let k;if(tier==='mythic'&&curB()==='g2'){const pool=POOL('mythic');k=pool[Math.floor(Math.random()*pool.length)];G.sinceMythic=0;G.sinceEpic=0}
+ else if(tier==='mythic'){const pool=POOL('mythic'),sp=pool.includes(G.spotlight)?G.spotlight:pool[0];
   if(G.guaranteed||Math.random()<.5){k=sp;G.guaranteed=false}else{const o=pool.filter(x=>x!==sp);k=o.length?o[Math.floor(Math.random()*o.length)]:sp;G.guaranteed=k!==sp}G.sinceMythic=0;G.sinceEpic=0}
  else{const pool=POOL(tier);k=pool[Math.floor(Math.random()*pool.length)];G.sinceMythic++;if(tier==='epic')G.sinceEpic=0;else G.sinceEpic++}
  return grant(k,tier)}
-function grant(k,tier){const G=S.gacha;const it=S.inv[k]||(S.inv[k]={copies:0,pot:0,got:Date.now()}),res={k,tier};it.copies++;
+function grant(k,tier){const G=curG();const it=S.inv[k]||(S.inv[k]={copies:0,pot:0,got:Date.now()}),res={k,tier};it.copies++;
  if(it.copies===1){res.isNew=1;it.got=Date.now()}else if(it.copies>8){it.copies=8;S.sap+=TIERS[tier].sap;res.sap=TIERS[tier].sap}else{it.pot=Math.min(7,it.copies-1);res.pot=it.pot;if(tier==='mythic')res.unl={1:'Flowering unlocked!',3:'Fruiting unlocked!',7:'Signature attack!'}[it.pot]||''}
  G.history.unshift({k,tier,t:Date.now()});if(G.history.length>100)G.history.length=100;return res}
 function pull(n,sap){if(sap){if(S.sap<60)return;S.sap-=60}else{if(S.seeds<n*100){modal(`<h2>Not enough Seeds</h2><p>You need ${n*100} Seeds. Win battles to earn more, and come back each day for a free gift.</p>`,[['OK','',()=>{}]]);return}S.seeds-=n*100}
  const res=[];for(let i=0;i<n;i++)res.push(rollOne());save();buildPods();showReveal(res)}
-function buildPods(){const G=S.gacha;{const im=$('#nxSil');if(im&&!im.src&&hasArt('rimba'))im.src=silhouette('rimba')}$('#podCnt').textContent=`${S.seeds} Seeds · ${S.sap} Sap`;
- const my=CARDS.filter(k=>P[k].tier==='mythic'&&hasArt(k));if(!my.includes(G.spotlight))G.spotlight=my[0];
- $('#spot').innerHTML=my.map(k=>`<button data-k="${k}" aria-pressed="${G.spotlight===k}"><img alt="" src="${portrait(k)}">${P[k].n.replace(' Tree','')}</button>`).join('');
- document.querySelectorAll('#spot button').forEach(b=>b.onclick=()=>{G.spotlight=b.dataset.k;save();buildPods()});
+function buildPods(){const G0=S.gacha,G=curG(),g2=curB()==='g2';{const im=$('#nxSil');if(im&&!im.src&&hasArt('rimba'))im.src=silhouette('rimba')}$('#podCnt').textContent=`${S.seeds} Seeds · ${S.sap} Sap`;
+ const my=CARDS.filter(k=>P[k].tier==='mythic'&&hasArt(k)&&!P[k].g2);if(!my.includes(G0.spotlight))G0.spotlight=my[0];
+ $('#bnTabs').innerHTML=`<button class="btn small ${g2?'ghost':''}" data-b="std" aria-pressed="${!g2}">Standard</button><button class="btn small ${g2?'':'ghost'}" data-b="g2" aria-pressed="${g2}" ${g2open()?'':'disabled'}>Garden 2${g2open()?(S.g2seen?'':' · New!'):' · clear 1-8'}</button>`;
+ document.querySelectorAll('#bnTabs button').forEach(b=>b.onclick=()=>{S.banner=b.dataset.b;if(S.banner==='g2')S.g2seen=1;save();buildPods()});
+ $('#heroT').textContent=g2?'Garden 2: plants of Asia':'Spotlight tree';$('#heroD').textContent=g2?'Ten plants from across Asia: India, China, Korea and the Himalaya. One Mythic lives here: the colossal Weeping Fig.':'When a Mythic drops, it has a 50% chance to be your spotlight tree. If it isn\u2019t, the next Mythic will be.';
+ document.querySelector('.nxHint').style.display=g2?'none':'';$('#rates').textContent=g2?'Rates: Mythic 1.5%, Epic 12%, Rare 86.5%. Every 10th pull is at least Epic. Mythic chance climbs from pull 45, and pull 60 is a sure Weeping Fig. Garden 2 has its own pull count, separate from Standard.':'Rates: Mythic 1.5%, Epic 12%, Rare 86.5%. Every 10th pull is at least Epic. Mythic chance climbs from pull 45, and pull 60 is a sure Mythic.';
+ $('#spot').innerHTML=g2?`<button aria-pressed="true" disabled><img alt="" src="${portrait('fig')}">Weeping Fig</button>`:my.map(k=>`<button data-k="${k}" aria-pressed="${G0.spotlight===k}"><img alt="" src="${portrait(k)}">${P[k].n.replace(' Tree','')}</button>`).join('');
+ if(!g2)document.querySelectorAll('#spot button').forEach(b=>b.onclick=()=>{G0.spotlight=b.dataset.k;save();buildPods()});
  $('#pull1').disabled=S.seeds<100;$('#pull10').disabled=S.seeds<1000;$('#pullSap').disabled=S.sap<60;
- $('#pity').textContent=`Pulls since your last Mythic: ${G.sinceMythic}. Since your last Epic or better: ${G.sinceEpic}.`+(G.guaranteed?` Your next Mythic is sure to be ${P[G.spotlight].n}.`:'');
+ $('#pity').textContent=`Pulls since your last Mythic: ${G.sinceMythic}. Since your last Epic or better: ${G.sinceEpic}.`+(!g2&&G.guaranteed?` Your next Mythic is sure to be ${P[G.spotlight].n}.`:'');
  const d=t=>{const x=new Date(t);return x.toLocaleDateString(undefined,{day:'numeric',month:'short'})+' '+x.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})};
  $('#hist').innerHTML=G.history.length?G.history.map(h=>`<div class="hrow"><span style="color:${TIERS[h.tier].c};font-weight:700">${TIERS[h.tier].n}</span><span>${P[h.k].n}</span><span>${d(h.t)}</span></div>`).join(''):'<p class="sm">No pulls yet.</p>'}
 $('#pull1').onclick=()=>pull(1);$('#pull10').onclick=()=>pull(10);$('#pullSap').onclick=()=>pull(1,1);
@@ -1683,13 +1780,13 @@ function showReveal(res){const top=res.some(r=>r.tier==='secret')?'secret':res.s
 /* ---------- background ---------- */
 function wave(c,x0,x1,y,amp,f,sc,cam,par,oy,bottom){c.beginPath();c.moveTo((x0-cam*par)*sc,bottom);for(let x=x0;x<=x1;x+=25)c.lineTo((x-cam*par)*sc,oy+(y+Math.sin(x*.05)*amp+Math.sin(x*.013)*amp*2)*sc);c.lineTo((x1-cam*par)*sc,bottom);c.closePath();c.fillStyle=f;c.fill()}
 /* ---------- plant attack animations (owner picked F for trees; shape-fitted moves for small plants) ---------- */
-const AGR={};for(const [g,ks] of[['herb','basil lemon kesum pegaga turmeric mimosa kaduk pulaiSeed'],['vine','kangkong rattan bluepea'],['carn','pitcher rajah sundew'],['palm','coconut bamboo banana nipa']])for(const k of ks.split(' '))AGR[k]=g;
-const EMERG={tualang:300,shorea:280,camphor:270,pulai:255},SPREAD={ketapang:1,cempedak:1,durian:1,banyanfig:1,angsana:1};
+const AGR={};for(const [g,ks] of[['herb','basil lemon kesum pegaga turmeric mimosa kaduk pulaiSeed tulsi mum ginseng lotus'],['vine','kangkong rattan bluepea'],['carn','pitcher rajah sundew'],['palm','coconut bamboo banana nipa']])for(const k of ks.split(' '))AGR[k]=g;
+const EMERG={tualang:300,shorea:280,camphor:270,pulai:255,deodar:265},SPREAD={fig:1.7,ketapang:1,cempedak:1,durian:1,banyanfig:1,angsana:1};
 const agr=u=>{const b=u.def.base||u.k;if(b==='rimba')return '';return AGR[b]||(u.big?'tree':'shrub')};
 const aEase=x=>x<0?0:x>1?1:x*x*(3-2*x),aCurve=(p,f=16)=>p<.22?-.35*aEase(p/.22):p<.34?-.35+1.35*aEase((p-.22)/.12):Math.exp(-(p-.34)*7)*Math.cos((p-.34)*f);
 function bands(c,h,off,fn,pw=2){if(Math.abs(off)<.6){fn();return}const N=12;for(let i=0;i<N;i++){c.save();const y0=-h*(i+1)/N,y1=-h*i/N;c.beginPath();c.rect(-600,i===N-1?-1200:y0-.5,1200,(i===N-1?1200+y1:y1-y0+1)+(i===0?80:0));c.clip();const f=(i+.5)/N;c.translate(off*Math.pow(f,pw),0);fn();c.restore()}}
 const MEAS={};function measH(k){if(MEAS[k])return MEAS[k];const cv=document.createElement('canvas');cv.width=cv.height=700;const g=cv.getContext('2d');g.translate(350,650);DRAW[k](g,1,0,0,0,{});const d=g.getImageData(0,0,700,700).data;let top=650;for(let y=0;y<650&&top===650;y+=2)for(let x=0;x<700;x+=3)if(d[(y*700+x)*4+3]>20){top=y;break}return MEAS[k]=Math.max(40,650-top)}
-function shapeDraw(c,u,draw){const b=u.def.base||u.k;if(SPREAD[b]){c.save();c.scale(1.45,1.06);draw();c.restore();return}
+function shapeDraw(c,u,draw){const b=u.def.base||u.k;if(SPREAD[b]){c.save();c.scale(SPREAD[b]>1?SPREAD[b]:1.45,1.06);draw();c.restore();return}
  const tg=EMERG[b];if(!tg){draw();return}const h=measH(u.def.drawAs||u.k),cut=h*.45,sc=Math.max(1.2,1+(tg-h)/cut);
  c.save();c.beginPath();c.rect(-600,-cut*sc,1200,cut*sc+60);c.clip();c.scale(1,sc);draw();c.restore();
  c.save();c.beginPath();c.rect(-600,-1400,1200,1400-cut*sc+.5);c.clip();c.translate(0,-cut*(sc-1));c.scale(.9,1);draw();c.restore()}
@@ -1761,7 +1858,7 @@ function startBattle(si){if(si==null)si=B&&B.si||0;STAGE=STAGES[si];const m=STAG
  for(const k in B.defs){const d=B.defs[k],b=d.base||k;if(EMERG[b]){const h=measH(k);d.hb=Math.round((d.hb||h)*Math.max(1,EMERG[b]/h))}}
  B.defs={};B.rec=[];B.auto=0;B.usedAuto=0;for(const e of S.team){const id=unitId(e);B.defs[id]=built(id);if(B.defs[id].lateT)B.cds[id]=B.defs[id].lateT}
  if((STAGE.mods||[]).length)setTimeout(()=>float((EB+PB)/2,GY-200,(STAGE.mods||[]).map(m=>modInfo(m).n).join(' · '),'#ffd447'),600);
- $('#slots').innerHTML=Object.keys(B.defs).sort((a,b)=>B.defs[a].cost-B.defs[b].cost).map(k=>`<button class="slot${B.mods.budget&&B.defs[k].cost>B.mods.budget?' ban':''}" data-k="${k}" aria-label="${P[k].n}, ${B.defs[k].cost} water"><img alt="" src="${portrait(k)}"><i class="nm">${P[k].n.split(/[ (]/)[0]}</i><b>${B.defs[k].cost}</b><div class="cd"></div></button>`).join(''); $('#storm')?.remove();document.querySelector('.r1').insertAdjacentHTML('beforeend',`<button class="slot" id="storm" aria-label="Monsoon"><span>☔</span>Monsoon<small style="font-size:9px;font-weight:600;opacity:.9">Hit all + water x2</small><div class="cd"></div></button>`);
+ $('#slots').innerHTML=Object.keys(B.defs).sort((a,b)=>B.defs[a].cost-B.defs[b].cost).map(k=>`<button class="slot${B.mods.budget&&B.defs[k].cost>B.mods.budget?' ban':''}" data-k="${k}" aria-label="${P[k].n}, ${B.defs[k].cost} water"><img alt="" src="${portrait(k)}"><i class="nm">${P[k].sn||P[k].n.split(/[ (]/)[0]}</i><b>${B.defs[k].cost}</b><div class="cd"></div></button>`).join(''); $('#storm')?.remove();document.querySelector('.r1').insertAdjacentHTML('beforeend',`<button class="slot" id="storm" aria-label="Monsoon"><span>☔</span>Monsoon<small style="font-size:9px;font-weight:600;opacity:.9">Hit all + water x2</small><div class="cd"></div></button>`);
  document.querySelectorAll('.slot[data-k]').forEach(b=>b.onpointerdown=e=>{e.preventDefault();deploy(b.dataset.k)});
  $('#storm').onpointerdown=e=>{e.preventDefault();monsoon()};
  $('#speed').textContent='1x';{const ab=$('#autoB');ab.style.display=(S.recs||{})[si]?'':'none';ab.classList.remove('on');ab.textContent='Auto';ab.onclick=autoToggle}show('battle');if(si===0&&!S.tut11)tut11();B.cam=clampCam(W);last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);
@@ -1862,6 +1959,7 @@ function abilities(u,dt){const f=u.fx,foes=B.them,near=r=>foes.filter(h=>!h.dead
  if(f.summon)ready(u,'sum',f.summon.every,dt,()=>{if(B.us.length>=60||B.us.filter(q=>q.owner===u&&!q.dead).length>=f.summon.max)return false;const q=mk(P[f.summon.unit],f.summon.unit,0,u.x-14);q.owner=u;B.us.push(q);
   for(let i=0;i<6;i++)B.fx.push({x:u.x+(Math.random()-.5)*40,y:GY-110,vx:-20-Math.random()*30,vy:15,life:1.6,col:'#fffdf5',r:2,up:1});return true});
  const mp=u.def.maxP;if(mp&&mp.cd)ready(u,'maxp',mp.cd,dt,()=>{const t=ahead(mp.r);if(!t.length)return false;
+  if(mp.hold){t.forEach(h=>{hit(h,mp.dmg,u,{noKb:1,noFx:1});if(h.k!=='foreman'&&h.k!=='chair'){h.held=mp.hold;h.heldK='root';h.heldS=B.t}});for(let i=0;i<24;i++)B.fx.push({x:u.x-Math.random()*mp.r,y:GY-Math.random()*30,vx:0,vy:-30,life:1.4,col:i%2?'#8a6a4a':'#6b5038',r:2.6,up:1});float(u.x,GY-160,'Strangler embrace!','#5a7a2a');return true}
   if(mp.dmg){t.forEach(h=>{hit(h,mp.dmg,u,{noKb:1,noFx:1});h.slowT=mp.dur;h.slowPct=mp.slowPct});for(let i=0;i<30;i++)B.fx.push({leaf:1,x:u.x-Math.random()*mp.r,y:GY-150-Math.random()*40,vx:-10,vy:20,life:2,col:i%2?'#ffd84a':'#f2b90f',rot:Math.random()*6});B.ovl.push({k:'gold',x0:u.x-mp.r,x1:u.x,t:0,dur:2.2});float(u.x,GY-150,'Golden rain!','#c48a00')}
   else{t.forEach(h=>{h.slowT=mp.dur;h.slowPct=mp.slowPct});for(let i=0;i<30;i++)B.fx.push({x:u.x-Math.random()*mp.r,y:GY-60-Math.random()*80,vx:-15,vy:8,life:2.2,col:'#fffdf5',r:2.2,up:1});
    const fx0=Math.max(EB+60,Math.max(...t.map(h=>h.x))+24);for(let i=0;i<(mp.spawn||0);i++)if(B.us.length<60)B.us.push(mk(P.pulaiSeed,'pulaiSeed',0,fx0+i*10));B.ovl.push({k:'seed',x0:u.x-mp.r,x1:u.x,t:0,dur:2.4});float(u.x,GY-150,'Seed storm!','#6b8a3a')}return true});
@@ -1927,7 +2025,7 @@ function upd(dt){
 function hitBase(b,d,side){if(!side){if(B.lockT>0)d*=.2;const f0=b.hp/b.max;const f1=Math.max(0,b.hp-d)/b.max;for(const th of[.75,.5,.25])if(f0>th&&f1<=th&&!B.locks[th]){B.locks[th]=1;B.lockT=10;B.bossQ=(B.bossQ||0)+1;float(EB+60,GY-170,'Lockdown!','#7a7a7a')}}b.hp=Math.max(0,b.hp-d);B.shake=.12;if(!side)B.ebFl=.12;else B.pbFl=.12}
 function end(win){if(B.over)return;B.over=1;const secs=Math.round(B.t);let gain=0,first=false,tip='';if(win){first=!S.clr[B.si];gain=STAGE.seeds*(first?2:1);S.clr[B.si]=1;S.cleared=(S.cleared||0)+1;S.seeds+=gain;S.wins++;if(!S.best||secs<S.best)S.best=secs;sfx(523,.15,'triangle',.07);setTimeout(()=>sfx(784,.3,'triangle',.07),150)}else{S.losses++;if(!S.tipSpam){S.tipSpam=1;tip='<p class="sm"><b>Tip:</b> big trees need saved water. Hold off on cheap plants for a few seconds when you want a tree.</p>'}sfx(200,.4,'sawtooth',.05,80)}let recMsg='',askRec=false;if(win&&!B.usedAuto&&B.rec.length){S.recs=S.recs||{};const nr={team:Object.keys(B.defs),ev:recEnc(B.rec),secs};if(!S.recs[B.si]){S.recs[B.si]=nr;recMsg='<p><b>Auto play unlocked</b> for this stage. Next time, tap <b>Auto</b> in battle to replay this winning run.</p>'}else{askRec=nr}}save();
  const nx=win&&B.si<STAGES.length-1?[['Next stage','',()=>startBattle(B.si+1)]]:[];
- const res=()=>modal(win?`<h2>${STAGE.world===2?'Estate cleared!':'Site cleared!'}</h2>${first&&B.si===7?'<p><b>World 2 is open: Golden Hill Estate.</b></p>':''}<p>${STAGE.n}: the humans packed up and left in ${secs} seconds. You beat ${B.kills} of them.</p><p><b>+${gain} Seeds</b>${first?' (first clear bonus)':''}</p>${recMsg}`:`<h2>Uprooted…</h2><p>The humans reached your banyan. Try sending cheap herbs early to hold them back.</p>${tip}`,[...nx,['Play again',nx.length?'alt':'',()=>startBattle(B.si)],['Main menu','ghost',()=>show('home')]]);
+ const res=()=>modal(win?`<h2>${STAGE.world===2?'Estate cleared!':'Site cleared!'}</h2>${first&&B.si===7?'<p><b>World 2 is open: Golden Hill Estate.</b></p><p><b>Garden 2 seed pods are open too:</b> ten new plants from across Asia, including the Mythic Weeping Fig.</p>':''}<p>${STAGE.n}: the humans packed up and left in ${secs} seconds. You beat ${B.kills} of them.</p><p><b>+${gain} Seeds</b>${first?' (first clear bonus)':''}</p>${recMsg}`:`<h2>Uprooted…</h2><p>The humans reached your banyan. Try sending cheap herbs early to hold them back.</p>${tip}`,[...nx,['Play again',nx.length?'alt':'',()=>startBattle(B.si)],['Main menu','ghost',()=>show('home')]]);
  setTimeout(()=>{if(askRec){const o=S.recs[B.si];modal(`<h2>Save this run for Auto?</h2><p>You won ${stLabel(B.si)} in ${secs} s without Auto. Save this run as the stage's Auto play recording?</p><p class="sm">Saved run: ${o.secs?o.secs+' s':'earlier win'}. This run: ${secs} s.</p>`,[['Save new run','',()=>{S.recs[B.si]=askRec;save();res()}],['Keep old run','ghost',res]])}else res()},700)}
 /* drag to pan, pinch or buttons to zoom */
 const pts=new Map();let drag=null,pinch=null;
