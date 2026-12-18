@@ -2664,9 +2664,9 @@ const ready=(u,key,every,dt,go)=>{u.tm[key]=Math.min(every,(u.tm[key]||0)+dt);if
 function auras(){for(const h of B.them){h.aSlow=0;h.gag=0}for(const q of B.us){q.boost=0;q.guard=0}
  for(const z of B.zones)for(const h of B.them)if(!h.dead&&h.x>=z.x0&&h.x<=z.x1)h.aSlow=Math.max(h.aSlow,z.slow);
  for(const p of B.us){if(p.dead)continue;const f=p.fx;
-  if(f.slowAura)for(const h of B.them)if(Math.abs(h.x-p.x)<f.slowAura.r)h.aSlow=Math.max(h.aSlow,f.slowAura.pct);
-  if(f.zone)for(const h of B.them){const d=p.x-h.x;if(d>=-10&&d<=f.zone.ahead)h.aSlow=Math.max(h.aSlow,f.zone.slowPct)}
-  if(f.gagAura)for(const h of B.them)if(Math.abs(h.x-p.x)<f.gagAura.r)h.gag=Math.max(h.gag,f.gagAura.rateSlowPct);
+  if(f.slowAura)for(const h of B.them)if(Math.abs(h.x-p.x)<f.slowAura.r*4)h.aSlow=Math.max(h.aSlow,f.slowAura.pct);
+  if(f.zone)for(const h of B.them){const d=p.x-h.x;if(d>=-10&&d<=f.zone.ahead*2.2)h.aSlow=Math.max(h.aSlow,f.zone.slowPct)}
+  if(f.gagAura)for(const h of B.them)if(Math.abs(h.x-p.x)<f.gagAura.r*2)h.gag=Math.max(h.gag,f.gagAura.rateSlowPct*1.5);
   if(f.atkAura)for(const q of B.us)if(q!==p&&Math.abs(q.x-p.x)<f.atkAura.r)q.boost=Math.max(q.boost,f.atkAura.pct);
   if(f.guardAura)for(const q of B.us){const d=q.x-p.x;if(q!==p&&d>0&&d<f.guardAura.r)q.guard=Math.max(q.guard,f.guardAura.dmgCutPct)}}}
 /* timed plant abilities */
@@ -2676,7 +2676,7 @@ function abilities(u,dt){const f=u.fx,foes=B.them,near=r=>foes.filter(h=>!h.dead
  if(f.pushAura)ready(u,'push',f.pushAura.every,dt,()=>{const t=near(f.pushAura.r);if(!t.length)return false;t.forEach(h=>{hit(h,f.pushAura.dmg,u,{noKb:1,noFx:1});push(h,f.pushAura.dist*(h.big?f.pushAura.bigDistPct/100:1))});B.fx.push({ring:1,x:u.x,y:GY-50,vx:0,vy:0,life:.7,r:f.pushAura.r});play('kb',300);return true});
  if(f.fearAura)ready(u,'fear',f.fearAura.every,dt,()=>{const t=near(f.fearAura.r).filter(h=>!(f.fearAura.notBig&&h.big));if(!t.length)return false;t.forEach(h=>{h.fear=f.fearAura.dur});B.fx.push({ring:1,x:u.x,y:GY-20,vx:0,vy:0,life:.7,r:f.fearAura.r,col:'200,240,120'});return true});
  if(u.def.maxP&&u.def.maxP.auto)ready(u,'barr',u.def.maxP.auto,dt,()=>fireMax(u,u.def.maxP));
- if(f.lure)for(const h of near(f.lure.r)){h.slowT=Math.max(h.slowT,.25);h.slowPct=Math.max(h.slowPct,f.lure.slowPct);if(!h.fx.noKnockback&&h.x<u.x-30)h.x=Math.min(h.x+f.lure.drift*dt,u.x-30)}
+ if(f.lure)for(const h of near(f.lure.r*1.6)){h.slowT=Math.max(h.slowT,.25);h.slowPct=Math.max(h.slowPct,f.lure.slowPct);if(!h.fx.noKnockback&&h.x<u.x-30)h.x=Math.min(h.x+f.lure.drift*dt,u.x-30)}
  if(f.rot){for(const h of near(f.rot.r))hit(h,f.rot.dps*dt,u,{noKb:1,quiet:1,noFx:1});if(Math.random()<dt*6)B.fx.push({x:u.x+(Math.random()-.5)*f.rot.r*2,y:GY-4,vx:0,vy:-20,life:.6,col:'#a8d040',r:3})}
  const gulp=h=>{float(h.x,GY-60,'Swallowed!','#7a2a8a');hit(h,1e6,u,{noKb:1,quiet:1})};
  if(f.swallow)ready(u,'gulp',f.swallow.every,dt,()=>{const t=near(f.swallow.r).filter(h=>!h.def.boss&&(f.swallow.big||!h.big)).sort((p,q)=>Math.abs(p.x-u.x)-Math.abs(q.x-u.x))[0];if(!t)return false;u.a=1;gulp(t);return true});
@@ -2755,7 +2755,7 @@ function upd(dt){
    if(u.fear>0){u.walk=1;u.x=Math.max(EB+20,u.x-dir*u.spd*dt);continue}
    let best=null,bd=1e9,inR=[];for(const f of foes){if(f.dead)continue;const d=(f.x-u.x)*dir;if(d>=-12&&d<=u.rng){inR.push(f);if(d<bd){bd=d;best=f}}}
    const baseIn=(bx-u.x)*dir<=u.rng;
-   if(best||baseIn){u.walk=0;if(u.cool<=0&&!(u.trapV&&!u.fx.trap.attackWhile)){u.cool=u.rate*(1+(u.gag||0)/100);u.a=u.def.catShot?0:1;if(!side){u.at=0;strikeFx(u,dir)}strike(u,dir,inR,best,baseIn,base,bx,side)}}
+   if(best||baseIn){u.walk=0;if(u.cool<=0&&!(u.trapV&&!u.fx.trap.attackWhile)){u.cool=u.rate*(1+(u.gag||0)/100)/(side?1-Math.min(.75,Math.max(u.slowT>0?u.slowPct:0,u.aSlow||0)*1.2/100):1);u.a=u.def.catShot?0:1;if(!side){u.at=0;strikeFx(u,dir)}strike(u,dir,inR,best,baseIn,base,bx,side)}}
    else if(u.held>0)u.walk=0;
    else{u.walk=1;const sl=Math.max(u.slowT>0?u.slowPct:0,u.aSlow||0);u.x+=dir*u.spd*(1-sl/100)*dt}
   }}
