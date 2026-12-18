@@ -97,7 +97,7 @@ select{font:inherit;font-size:16px;border-radius:6px;border:0;padding:6px;backgr
 #bwrap{flex:1;position:relative;min-height:0;background:#cde8f0}
 #cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 #tip{text-align:center;font-size:13px;opacity:.7}@media (orientation:landscape){#tip{display:none}}
-#hud{position:absolute;left:8px;top:8px;display:flex;gap:8px}
+#hud{position:absolute;left:8px;top:8px;display:flex;gap:8px}#modbar{position:absolute;right:8px;top:46px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:70%;z-index:4}#modbar .mi{width:36px;height:36px;border-radius:8px;background:var(--card);box-shadow:var(--sh);font-size:20px;line-height:36px;text-align:center;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}#modtip{position:absolute;right:8px;top:90px;max-width:min(260px,70%);background:#2a2018;color:#fff8e8;border-radius:8px;padding:8px 10px;font-size:13px;line-height:1.35;box-shadow:var(--sh);display:none;z-index:5}#modtip b{display:block;margin-bottom:2px}
 #hud button{background:var(--card);color:var(--ink);min-width:44px;padding:0 12px;font-weight:700;font-size:18px;border-radius:6px;box-shadow:var(--sh)}
 #bar{display:flex;flex-direction:column;gap:8px;padding:8px;background:var(--bg)}
 .r1{display:flex;gap:8px;align-items:stretch}
@@ -169,7 +169,7 @@ select{font:inherit;font-size:16px;border-radius:6px;border:0;padding:6px;backgr
   <div class="ggrid" id="gGrid"></div>
  </section>
  <section id="battle" class="screen">
-  <div id="bwrap"><canvas id="cv"></canvas><div id="hud"><button id="pause" aria-label="Pause">II</button><button id="speed">1x</button><button id="zout" aria-label="Zoom out">−</button><button id="zin" aria-label="Zoom in">+</button><button id="autoB" style="display:none">Auto</button></div></div>
+  <div id="bwrap"><canvas id="cv"></canvas><div id="hud"><button id="pause" aria-label="Pause">II</button><button id="speed">1x</button><button id="zout" aria-label="Zoom out">−</button><button id="zin" aria-label="Zoom in">+</button><button id="autoB" style="display:none">Auto</button></div><div id="modbar"></div><div id="modtip"></div></div>
   <div id="bar">
    <div class="r1"><div class="water"><div id="wFill"></div><div id="wTxt">0 / 500</div></div><button id="can">Rain +1<br><small id="canCost">80</small></button></div>
    <div class="r2" id="slots"></div>
@@ -2451,7 +2451,14 @@ function startBattle(si,mode){if(si==null)si=B&&B.si||0;const r=(S.recs||{})[si]
  if(mode==null&&(r||S.clr[si])&&S.tut11!==0){const rt=recTeam(r),nm=(rt||[]).map(e=>P[unitId(e)].n).join(', ');
   modal(`<h2>Play ${stLabel(si)} on Auto?</h2><p>Auto replays your saved winning run: the same team, Rain upgrades and plant timing.</p><p class="sm">${rt?'Saved team: '+nm:r?'Your saved team is no longer all available, so Auto would use your current team with simple play.':'You have no saved run for this stage yet, so Auto plays simply with your current team. Win it by hand to save a run.'}</p>`,[['Auto','',()=>startBattle(si,'auto')],['I\'ll play it','alt',()=>startBattle(si,'manual')],['Back','ghost',()=>show('home')]]);return}
  startBattle2(si,mode==='auto')}
-function startBattle2(si,auto){STAGE=STAGES[si];const m=STAGE.m;
+const MICON={litter:'🗑️',rush:'💨',fireworks:'🎆',drought:'💧',surge:'👥',budget:'💰',gust:'🌬️',sprinkler:'🌫️',mist:'🌫️',sandstorm:'🏜️',dryspell:'☀️',scorch:'🔥'};
+function buildModbar(){const bar=$('#modbar'),tip=$('#modtip');if(!bar)return;bar.innerHTML='';tip.style.display='none';let hid=0;
+ for(const m of STAGE.mods||[]){const i=modInfo(m),d=document.createElement('div');d.className='mi';d.textContent=MICON[i.k]||'⚠️';d.setAttribute('aria-label',i.n);let tm=0;
+  const show=()=>{tip.innerHTML='<b>'+i.n+'</b>'+i.d;tip.style.display='block';clearTimeout(hid)};
+  d.addEventListener('pointerdown',e=>{clearTimeout(tm);tm=setTimeout(show,400)});
+  const up=()=>{clearTimeout(tm);if(tip.style.display==='block'){clearTimeout(hid);hid=setTimeout(()=>tip.style.display='none',2500)}};
+  d.addEventListener('pointerup',up);d.addEventListener('pointerleave',up);d.addEventListener('pointercancel',up);d.addEventListener('contextmenu',e=>e.preventDefault());bar.append(d)}}
+function startBattle2(si,auto){STAGE=STAGES[si];setTimeout(buildModbar,0);const m=STAGE.m;
  B={si,hdefs:Object.fromEntries(Object.keys(H).map(k=>[k,Object.assign({},H[k],{hp:Math.round(H[k].hp*m),atk:H[k].atk*(1+.6*(m-1)),bounty:Math.round(H[k].bounty*(1+.5*(m-1)))})])),lockT:0,locks:{},t:0,water:0,can:0,us:[],them:[],proj:[],fx:[],peels:[],zones:[],ovl:[],cds:{},storm:0,speed:1,over:0,shake:0,paused:0,kills:0,
   pb:{hp:2400,max:2400},eb:{hp:STAGE.base,max:STAGE.base},litter:[],fw:[],mods:Object.fromEntries((STAGE.mods||[]).map(m=>{const i=modInfo(m);return[i.k,i.v||1]})),waves:STAGE.w.map(w=>({...w,on:w.hp==null,nx:w.hp==null?w.at:0,c:0})),cam:W};
  if(B.mods.rush)for(const k in B.hdefs)B.hdefs[k].spd*=1.2;
