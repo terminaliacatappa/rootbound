@@ -1988,7 +1988,7 @@ function detail(k,form='normal'){const it=S.inv[k];if(!it){modal(`<h2>Not grown 
 const g2open=()=>!!S.clr[7],g3open=()=>!!S.clr[15],curB=()=>S.banner==='g2'&&g2open()?'g2':S.banner==='g3'&&g3open()?'g3':'std',curG=()=>{const b=curB();return b==='g2'?(S.gacha2||(S.gacha2={sinceMythic:0,sinceEpic:0,history:[]})):b==='g3'?(S.gacha3||(S.gacha3={sinceMythic:0,sinceEpic:0,history:[]})):S.gacha},bnOf=k=>P[k].g2?'g2':P[k].g3?'g3':'std';
 const BN={g2:{t:'Garden 2: plants of Asia',d:'Ten plants from across Asia: India, China, Korea and the Himalaya. One Mythic lives here: the colossal Weeping Fig.',my:'fig',mn:'Weeping Fig',n:'Garden 2'},g3:{t:'Garden 3: plants of Japan',d:'Ten plants of Japan, from moss gardens to mountain streams. One Mythic lives here: the Sakura cherry.',my:'sakura',mn:'Sakura',n:'Garden 3'}};
 const POOL=t=>CARDS.filter(k=>P[k].tier===t&&hasArt(k)&&bnOf(k)===curB());
-function rollOne(){const G0=S.gacha;if(curB()==='std'){G0.sinceNx=(G0.sinceNx||0)+1;if(hasArt('rimba')&&(Math.random()<.005||G0.sinceNx>=1000)){G0.sinceNx=0;G0.sinceMythic++;G0.sinceEpic=0;return grant('rimba','secret')}}
+function rollOne(){const G0=S.gacha;if(curB()==='std'){G0.sinceNx=(G0.sinceNx||0)+1;if(hasArt('rimba')&&(Math.random()<.001||G0.sinceNx>=1000)){G0.sinceNx=0;G0.sinceMythic++;G0.sinceEpic=0;return grant('rimba','secret')}}
  const G=curG(),n=G.sinceMythic+1,pm=n>=60?100:n>=45?1.5+(n-44)*6:1.5,r=Math.random()*100;
  let tier=r<pm?'mythic':(r<pm+12||G.sinceEpic+1>=10)?'epic':'rare';
  if(!POOL(tier).length)tier=tier==='mythic'&&POOL('epic').length?'epic':'rare';
