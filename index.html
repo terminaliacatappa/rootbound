@@ -1934,7 +1934,7 @@ async function menuTour(){if(!$('#home').classList.contains('on'))return;S.tutHo
   ['#goCode','<b>Redeem code</b>: enter gift codes for Seeds, Sap or plants.'],
   ['#record','Your Seeds, Sap and battle record. You get free Seeds every day. Now tap <b>Battle</b> and try 1-1!']];
  for(let i=0;i<st.length;i++){const ok=await coach(st[i][0],st[i][1],{skip:i===0,btn:i===st.length-1?'Got it':'Next'});if(!ok)return}}
-function maybeTour(){if(S.tutHome)return;const iv=setInterval(()=>{if(!$('#home').classList.contains('on')){return}if($('#modal').classList.contains('on')||$('#reveal').classList.contains('on'))return;clearInterval(iv);menuTour()},500)}
+function maybeTour(){if(S.tutHome)return;const iv=setInterval(()=>{if(!$('#home').classList.contains('on')){return}if(!dailyGift.ran||Date.now()-(dailyGift.at||0)<900)return;if($('#modal').classList.contains('on')||$('#reveal').classList.contains('on'))return;clearInterval(iv);menuTour()},500)}
 /* 1-1 tutorial: tips pause the battle */
 async function tut11(){const B0=B,go=()=>B===B0&&!B.over;const tip=async(sel,txt,wait)=>{if(!go())return;if(!wait)B.paused=1;await coach(sel,txt,wait?{wait}:{});if(B===B0){B.paused=0;last=performance.now()}};
  const when=f=>new Promise(r=>{const iv=setInterval(()=>{if(!go()||f()){clearInterval(iv);r()}},200)});
@@ -2343,7 +2343,7 @@ let slow=0;function frame(ts){const raw=(ts-last)/1000,dt=Math.min(.05,raw);last
  if(B){render();ui()}if($('#battle').classList.contains('on'))raf=requestAnimationFrame(frame)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&B&&!B.over&&!B.paused&&$('#battle').classList.contains('on'))$('#pause').click()});
 document.fonts&&document.fonts.ready.then(()=>{rec()});
-function dailyGift(){if(dailyGift.ran)return;dailyGift.ran=1;const d=new Date(),today=`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;const big=!S.g500&&SKEY==='rootbound'&&!/github\.io$/.test(location.hostname);if(big){S.g500=1;S.seeds+=50000;save()}
+function dailyGift(){if(dailyGift.ran)return;dailyGift.ran=1;dailyGift.at=Date.now();const d=new Date(),today=`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;const big=!S.g500&&SKEY==='rootbound'&&!/github\.io$/.test(location.hostname);if(big){S.g500=1;S.seeds+=50000;save()}
  const g2g=!!S.clr[7]&&!S.g2gift;if(g2g){S.g2gift=1;S.seeds+=5000;save()}const g3g=!!S.clr[15]&&!S.g3gift;if(g3g){S.g3gift=1;S.seeds+=5000;save()}const g2t=(g3g?'<p><b>Garden 3 is open!</b> A new Seed Pod banner with ten plants of Japan, including the Mythic Sakura. Here are <b>5,000 Seeds</b> (50 pulls) to get you started.</p>':'')+(g2g?'<p><b>Garden 2 is open!</b> A new Seed Pod banner with ten plants from across Asia, including the Mythic Weeping Fig. Here are <b>5,000 Seeds</b> (50 pulls) to get you started. Find it on the Seed Pods screen.</p>':'');
  if(S.lastGift!==today){const first=!S.lastGift;S.lastGift=today;S.seeds+=300;save();setTimeout(()=>modal(`<h2>${first?'Welcome!':'Daily gift'}</h2><p>+300 Seeds${big?', plus a gift of 50,000 Seeds (enough for 500 pulls)':''}. Spend Seeds on Seed Pods to grow new plants.</p>${g2t}`,[['Thanks','',()=>{rec()}]]),400)}
  else if(big||g2g||g3g)setTimeout(()=>modal(`<h2>A gift for you</h2>${big?'<p>+50,000 Seeds, enough for 500 pulls. Spend them on Seed Pods.</p>':''}${g2t}`,[['Thanks','',()=>{rec()}]]),400)}
