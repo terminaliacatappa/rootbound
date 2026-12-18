@@ -8,6 +8,10 @@
   "7dfdecdaf76db03e5d5ed0ac2eed1f4037974585444f94bf05afdcd63b0c9318": {
    "seeds": 10000,
    "sap": 0
+  },
+  "1888a26887b23589b5c8843914757bb6b0a8a9acea8698bf069716f0b89fdfb3": {
+   "unit": "rimba",
+   "pot": 7
   }
  }
 }
