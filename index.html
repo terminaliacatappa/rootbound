@@ -1193,7 +1193,13 @@ function modal(html,btns){const b=$('#mbox');b.innerHTML=html;btns.forEach(([t,c
 const GIFT_JWK={"kty": "EC", "crv": "P-256", "x": "v1LJEPySuECK9KcEJMv2Yqh3cDjeqidN74EibAUBuEk", "y": "eb-f9cRbFl-QUIgo4T3T8dDkrw_KmT7n9Vhig-TWn14"};
 const myTgId=()=>/^rootbound_tg_\d+$/.test(SKEY)?SKEY.slice(13):null;
 const b64u=t=>{t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';const b=atob(t),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
-async function redeem(code){code=(code||'').trim().replace(/\s+/g,'');const parts=code.split('.');if(parts.length!==2)return{err:"That code doesn't look right. Check that you pasted all of it."};
+const sha=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(x=>x.toString(16).padStart(2,'0')).join('');
+async function redeemShort(raw){const code=raw.toUpperCase().replace(/[\s-]/g,'');const me=myTgId();if(!me)return{err:'Codes can only be redeemed in the Telegram version of Rootbound.'};
+ let list;try{const r=await fetch('./codes.json',{cache:'no-store'});if(!r.ok)throw 0;list=(await r.json()).codes||{}}catch(e){return{err:"Couldn't reach the code list, try again."}}
+ const h1=await sha(code),h2=await sha(code+'|'+me),h=list[h2]?h2:list[h1]?h1:null;if(!h)return{err:"That code isn't valid."};
+ S.redeemed=S.redeemed||[];if(S.redeemed.includes(h))return{err:'This code has already been used.'};
+ const seeds=Math.max(0,parseInt(list[h].seeds)||0),sap=Math.max(0,parseInt(list[h].sap)||0);S.seeds+=seeds;S.sap+=sap;S.redeemed.push(h);save();return{seeds,sap}}
+async function redeem(code){code=(code||'').trim().replace(/\s+/g,'');if(!code.includes('.')&&/^[0-9A-Za-z]{10}$/.test(code.replace(/-/g,'')))return redeemShort(code);const parts=code.split('.');if(parts.length!==2)return{err:"That code doesn't look right. Check that you pasted all of it."};
  let pay,sig,txt;try{pay=b64u(parts[0]);sig=b64u(parts[1]);txt=new TextDecoder().decode(pay)}catch(e){return{err:"That code doesn't look right. Check that you pasted all of it."}}
  let ok=false;try{const key=await crypto.subtle.importKey('jwk',GIFT_JWK,{name:'ECDSA',namedCurve:'P-256'},false,['verify']);ok=await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},key,sig,pay)}catch(e){ok=false}
  const f=txt.split('|');if(!ok||f.length!==5||f[0]!=='RB1')return{err:"That code isn't valid."};
