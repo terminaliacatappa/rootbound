@@ -51,7 +51,7 @@ button{font:inherit;color:inherit;border:0;border-radius:16px;min-height:44px;cu
 .cnt{font-weight:700;font-size:15px;background:var(--card);border-radius:6px;padding:4px 10px;box-shadow:var(--sh)}
 .scrollY{overflow-y:auto;flex:1;padding:0 14px 24px}.sm{font-size:14px;margin:4px 0}.center{text-align:center}
 .podHero{display:flex;gap:14px;align-items:center;background:var(--card);border-radius:8px;padding:12px;box-shadow:var(--sh);margin-bottom:14px}.podHero h3{margin:0}
-.podArt{width:110px;height:140px;flex:none}.slot.ban{opacity:.35;filter:grayscale(1)}.modc{display:inline-block;background:#2a3460;color:#ffe6a0;border-radius:6px;padding:1px 6px;margin:2px 4px 0 0;font-size:11px}.wh{margin:10px 0 2px}.nxHint{display:flex;align-items:center;justify-content:center;gap:8px;opacity:.55;margin:4px 0 8px;font-weight:800;letter-spacing:.3em;color:#3a2a2a}.nxHint img{width:64px;height:64px}
+.podArt{width:110px;height:140px;flex:none}.slot.ban{opacity:.35;filter:grayscale(1)}#coach{position:absolute;inset:0;z-index:7;display:none;pointer-events:none}#coach.dim{background:#0008}#coach .cHole{position:absolute;border-radius:10px;box-shadow:0 0 0 9999px #0008,0 0 0 3px #ffd447 inset;pointer-events:none}#coach .cBub{position:absolute;left:50%;transform:translateX(-50%);width:min(340px,88%);background:#fffaf0;border-radius:10px;padding:12px 14px;box-shadow:0 6px 20px #0006;pointer-events:auto}#coach .cBub p{margin:0 0 8px}.setL{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:6px 0}.modc{display:inline-block;background:#2a3460;color:#ffe6a0;border-radius:6px;padding:1px 6px;margin:2px 4px 0 0;font-size:11px}.wh{margin:10px 0 2px}.nxHint{display:flex;align-items:center;justify-content:center;gap:8px;opacity:.55;margin:4px 0 8px;font-weight:800;letter-spacing:.3em;color:#3a2a2a}.nxHint img{width:64px;height:64px}
 .spot{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.spot button{background:#fff;border-radius:6px;padding:2px;width:58px;box-shadow:var(--sh);font-size:11px;line-height:1.1}.spot button img{width:52px;height:52px;display:block}.spot button[aria-pressed=true]{outline:3px solid #d9a21f;background:#fff4cf}
 .pullRow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:6px 0}
 .hist{background:var(--card);border-radius:8px;padding:10px 12px;box-shadow:var(--sh);margin-top:10px}.hist summary{font-weight:700;cursor:pointer;min-height:30px}.hrow{display:flex;justify-content:space-between;font-size:14px;border-top:1px solid #0001;padding:4px 0}
@@ -141,7 +141,7 @@ select{font:inherit;font-size:16px;border-radius:6px;border:0;padding:6px;backgr
    <p>The plants are pushing back.</p>
    <div class="row"><button class="btn" id="goBattle">Battle</button><button class="btn alt" id="goTeam">Team</button></div>
    <div class="row"><button class="btn pod" id="goPods">Seed Pods</button><button class="btn ghost" id="goGreen">Greenhouse</button></div>
-   <div class="row"><button class="btn ghost small" id="snd">Sound: on</button><button class="btn ghost small" id="goCode">Redeem code</button></div>
+   <div class="row"><button class="btn ghost small" id="snd">Settings</button><button class="btn ghost small" id="goCode">Redeem code</button></div>
    <div class="stat" id="record">No battles yet</div>
   </div>
  </section>
@@ -1567,14 +1567,51 @@ function codeScreen(msg){const me=myTgId(),b=$('#mbox');b.innerHTML=`<h2>Redeem 
  const c=document.createElement('button');c.className='btn ghost';c.textContent='Close';c.onclick=()=>$('#modal').classList.remove('on');b.append(go,c);
  const cp=$('#cpId');if(cp)cp.onclick=()=>{const done=()=>{cp.textContent='Copied'};try{navigator.clipboard.writeText(me).then(done,()=>{fallbackCopy(me);done()})}catch(e){fallbackCopy(me);done()}};$('#modal').classList.add('on')}
 function fallbackCopy(t){const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.append(ta);ta.select();try{document.execCommand('copy')}catch(e){}ta.remove()}
-function rec(){$('#record').textContent=`${S.seeds} Seeds · ${S.sap} Sap · `+(S.wins+S.losses?`Wins ${S.wins} · Losses ${S.losses}`:'No battles yet');$('#snd').textContent='Sound: '+(S.snd?'on':'off')}
+function rec(){$('#record').textContent=`${S.seeds} Seeds · ${S.sap} Sap · `+(S.wins+S.losses?`Wins ${S.wins} · Losses ${S.losses}`:'No battles yet');}
 $('#goCode').onclick=()=>codeScreen();
 $('#goBattle').onclick=()=>{sfx(520,.1);stagePick()};
 function stagePick(){const b=$('#mbox');const row=i=>{const st=STAGES[i],open=i===0||S.clr[i-1];return `<button class="btn ${open?'':'ghost'} stBtn" data-i="${i}" ${open?'':'disabled'}><span>${stLabel(i)} ${st.n}</span><small>${S.clr[i]?'✓ Cleared · ':''}${open?`${st.seeds} Seeds${S.clr[i]?'':' (x2 first clear)'}`:'Locked'}</small>${open&&st.mods?`<small>${st.mods.map(m=>`<span class="modc"><b>${modInfo(m).n}</b>: ${modInfo(m).d}</span>`).join('')}</small>`:''}</button>`};
  const w2open=!!S.clr[7];b.innerHTML=`<h2>Choose a stage</h2><h3 class="wh">World 1 · The City</h3><p class="sm">A Site Foreman mini boss arrives at 75%, 50% and 25% base HP.</p><div class="stList">${STAGES.map((st,i)=>(st.world||1)===1?row(i):'').join('')}</div><h3 class="wh">World 2 · Golden Hill Estate (night)</h3><p class="sm">${w2open?'Rich humans who litter everywhere. The Estate Chairman is the mini boss. Each stage has modifiers that change the rules.':'Clear 1-8 to open World 2.'}</p><div class="stList">${STAGES.map((st,i)=>st.world===2?row(i):'').join('')}</div>`;const c=document.createElement('button');c.className='btn ghost';c.textContent='Cancel';c.onclick=()=>$('#modal').classList.remove('on');b.append(c);b.querySelectorAll('.stBtn').forEach(x=>x.onclick=()=>{$('#modal').classList.remove('on');startBattle(+x.dataset.i)});$('#modal').classList.add('on')}
 $('#goPods').onclick=()=>{buildPods();show('pods')};$('#podsBack').onclick=()=>show('home');
 $('#goGreen').onclick=()=>{buildGreen();show('green')};$('#greenBack').onclick=()=>show('home');
-$('#snd').onclick=()=>{S.snd^=1;save();rec();sfx(660,.1)};
+function settings(){const sw=(k,n,on)=>`<button class="btn ${on?'':'ghost'} small setT" data-k="${k}" aria-pressed="${!!on}">${n}: ${on?'on':'off'}</button>`;
+ modal(`<h2>Settings</h2><div class="setL">${sw('snd','Sound',S.snd)}${sw('shake','Screen shake',S.shake!==0)}${sw('hstop','Hit pause',S.hstop!==0)}</div><p class="sm">Hit pause is the tiny freeze on big hits.</p><div class="setL"><button class="btn ghost small" id="tutMenu">Replay menu tour</button><button class="btn ghost small" id="tut11">Replay 1-1 tutorial</button></div>`,[['Done','',()=>{}]]);
+ document.querySelectorAll('.setT').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(k==='snd')S.snd^=1;else S[k]=S[k]===0?1:0;save();settings();if(k==='snd')sfx(660,.1)});
+ $('#tutMenu').onclick=()=>{$('#modal').classList.remove('on');S.tutHome=0;save();menuTour()};
+ $('#tut11').onclick=()=>{$('#modal').classList.remove('on');S.tut11=0;save();startBattle(0)}}
+$('#snd').onclick=settings;
+/* ---------- coach marks (tutorials) ---------- */
+function coach(sel,text,opt={}){return new Promise(res=>{let ov=$('#coach');if(!ov){ov=document.createElement('div');ov.id='coach';document.getElementById('app').append(ov)}
+ const el=sel&&document.querySelector(sel),app=document.getElementById('app').getBoundingClientRect();let hole='',top=app.height/2-60;
+ if(el){const r=el.getBoundingClientRect(),x=r.left-app.left-6,y=r.top-app.top-6,w=r.width+12,h=r.height+12;hole=`<div class="cHole" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px"></div>`;top=y>app.height/2?Math.max(10,y-150):Math.min(app.height-170,y+h+10)}
+ ov.className=el?'':'dim';ov.innerHTML=hole+`<div class="cBub" style="top:${top}px"><p>${text}</p><div class="row">${opt.wait?'':`<button class="btn small" id="cNext">${opt.btn||'Next'}</button>`}${opt.skip?'<button class="btn ghost small" id="cSkip">Skip tutorial</button>':''}</div></div>`;ov.style.display='block';
+ const end=v=>{ov.style.display='none';ov.innerHTML='';res(v)};
+ if(!opt.wait)$('#cNext').onclick=()=>end(1);if(opt.skip)$('#cSkip').onclick=()=>end(0);
+ if(opt.wait){const iv=setInterval(()=>{if(opt.wait()){clearInterval(iv);end(1)}},120)}})}
+async function menuTour(){if(!$('#home').classList.contains('on'))return;S.tutHome=1;save();
+ const st=[[null,'<b>Welcome to Rootbound!</b> Southeast Asian plants are pushing the humans back out of their land. Here is a quick look around.'],
+  ['#goBattle','<b>Battle</b>: pick a stage and fight. Each win gives you Seeds. Start with 1-1, it teaches you how to play.'],
+  ['#goTeam','<b>Team</b>: choose up to 8 plants to bring into battle.'],
+  ['#goPods','<b>Seed Pods</b>: spend Seeds to grow new plants. Copies of a plant you own raise its potential and make it stronger.'],
+  ['#goGreen','<b>Greenhouse</b>: see every plant you own, its stats and its potential.'],
+  ['#snd','<b>Settings</b>: sound, screen shake, and replaying these tips.'],
+  ['#goCode','<b>Redeem code</b>: enter gift codes for Seeds, Sap or plants.'],
+  ['#record','Your Seeds, Sap and battle record. You get free Seeds every day. Now tap <b>Battle</b> and try 1-1!']];
+ for(let i=0;i<st.length;i++){const ok=await coach(st[i][0],st[i][1],{skip:i===0,btn:i===st.length-1?'Got it':'Next'});if(!ok)return}}
+function maybeTour(){if(S.tutHome)return;const iv=setInterval(()=>{if(!$('#home').classList.contains('on')){return}if($('#modal').classList.contains('on')||$('#reveal').classList.contains('on'))return;clearInterval(iv);menuTour()},500)}
+/* 1-1 tutorial: tips pause the battle */
+async function tut11(){const B0=B,go=()=>B===B0&&!B.over;const tip=async(sel,txt,wait)=>{if(!go())return;if(!wait)B.paused=1;await coach(sel,txt,wait?{wait}:{});if(B===B0){B.paused=0;last=performance.now()}};
+ const when=f=>new Promise(r=>{const iv=setInterval(()=>{if(!go()||f()){clearInterval(iv);r()}},200)});
+ await new Promise(r=>setTimeout(r,300));
+ await tip(null,'<b>Your goal:</b> your Banyan tree is on one side, the humans\' Site Office is on the other. Send plants to push the humans back and <b>knock the Site Office down</b> before they cut down your Banyan.');
+ await tip('.water','<b>Water</b> fills up by itself. Every plant costs water to send.');
+ await tip('#slots .slot','Tap a plant to send it. <b>Send a Basil now.</b>',()=>!go()||B.us.length>0);
+ await when(()=>B.t>12);await tip('#can','<b>Rain +1</b> lets you hold more water and fills it faster. Buying it early pays off.');
+ await when(()=>B.t>22);await tip('#speed','Tip: tap <b>1x</b> to speed the battle up (up to 3x), and use − and + to zoom.');
+ await when(()=>B.storm>=1||B.t>45);await tip('#storm','<b>Monsoon</b> charges up during the battle. Tap it to hit every human near your side and double your water for 8 seconds.');
+ S.tut11=1;save();
+ await when(()=>B.lockT>0);await tip(null,'<b>Lockdown!</b> When the Site Office drops to 75%, 50% and 25%, it shields itself for 10 seconds and sends out a mini boss. Hold your line, then keep pushing. Good luck!')}
+
 function stats(u){return `${u.cost?`<span class="c">${u.cost} water</span>`:''}<span>HP ${u.hp}</span><span>Attack ${u.atk}${u.area?' (area)':''}</span><span>Reach ${u.rng}</span><span>Speed ${u.spd}</span>`}
 $('#goTeam').onclick=()=>{buildTeam();show('team')};$('#teamBack').onclick=()=>show('home');
 function buildTeam(msg){$('#teamHint').textContent=msg||`${S.team.length} of ${TEAMMAX} picked. Tap a plant to add or remove it. One version of each Mythic.`;
@@ -1703,7 +1740,7 @@ function startBattle(si){if(si==null)si=B&&B.si||0;STAGE=STAGES[si];const m=STAG
  $('#slots').innerHTML=Object.keys(B.defs).sort((a,b)=>B.defs[a].cost-B.defs[b].cost).map(k=>`<button class="slot${B.mods.budget&&B.defs[k].cost>B.mods.budget?' ban':''}" data-k="${k}" aria-label="${P[k].n}, ${B.defs[k].cost} water"><img alt="" src="${portrait(k)}"><i class="nm">${P[k].n.split(/[ (]/)[0]}</i><b>${B.defs[k].cost}</b><div class="cd"></div></button>`).join(''); $('#storm')?.remove();document.querySelector('.r1').insertAdjacentHTML('beforeend',`<button class="slot" id="storm" aria-label="Monsoon"><span>☔</span>Monsoon<small style="font-size:9px;font-weight:600;opacity:.9">Hit all + water x2</small><div class="cd"></div></button>`);
  document.querySelectorAll('.slot[data-k]').forEach(b=>b.onpointerdown=e=>{e.preventDefault();deploy(b.dataset.k)});
  $('#storm').onpointerdown=e=>{e.preventDefault();monsoon()};
- $('#speed').textContent='1x';show('battle');B.cam=clampCam(W);last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);
+ $('#speed').textContent='1x';show('battle');if(si===0&&!S.tut11)tut11();B.cam=clampCam(W);last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);
 }
 $('#can').onpointerdown=e=>{e.preventDefault();if(!B||B.over||B.can>=6)return;const c=canCost();if(B.water<c){sfx(150,.08);return}B.water-=c;B.can++;sfx(700,.15,'triangle',.06,1200);float(PB-60,GY-170,'Rain up!','#5fd0ff')};
 $('#speed').onclick=()=>{B.speed=B.speed%3+1;$('#speed').textContent=B.speed+'x'};
@@ -1726,7 +1763,7 @@ function hit(o,d,src,opt={}){if(o.dead)return;const sf=src?src.fx:{};
   if(src&&src.weakT>0)d*=1-src.weakPct/100;
   if(o.fx.thorns&&src&&src.side&&!opt.proj&&src.rng<60)hit(src,o.fx.thorns.dmg,null,{noKb:1,quiet:1})}
  else{if(o.vulnT>0)d*=1+o.vulnPct/100;if(src&&src.boost)d*=1+src.boost/100;if(sf.bonusVsBig&&o.big)d*=1+sf.bonusVsBig/100}
- const before=o.hp/o.max;o.hp-=d;o.fl=.12;if(!opt.quiet&&d>=18)B.fx.push({imp:1,x:o.x,y:GY-(o.def.hb||54)*.5*(o.def.scale||1)+o.y,vx:0,vy:0,life:.16,r:Math.min(24,8+d/7)});if(d>=120)B.hs=Math.max(B.hs||0,.05);if(src&&src.fx&&src.fx.shove&&!o.side&&!o.fx.noKnockback)push(o,src.fx.shove*(o.big?.4:1));const hb=o.def.hb||54;
+ const before=o.hp/o.max;o.hp-=d;o.fl=.12;if(!opt.quiet&&d>=18)B.fx.push({imp:1,x:o.x,y:GY-(o.def.hb||54)*.5*(o.def.scale||1)+o.y,vx:0,vy:0,life:.16,r:Math.min(24,8+d/7)});if(d>=120&&S.hstop!==0)B.hs=Math.max(B.hs||0,.05);if(src&&src.fx&&src.fx.shove&&!o.side&&!o.fx.noKnockback)push(o,src.fx.shove*(o.big?.4:1));const hb=o.def.hb||54;
  if(!opt.quiet){for(let i=0;i<3;i++)B.fx.push({x:o.x,y:GY-20+o.y-Math.random()*20,vx:(Math.random()-.5)*120,vy:-Math.random()*120,life:.4,col:o.side?'#fff6b0':'#b6ff8a',r:2.5});
   if(!o.side)for(let i=0;i<(hb>70?3:1);i++)B.fx.push({leaf:1,x:o.x+(Math.random()-.5)*hb*.6,y:GY-hb*(.5+Math.random()*.4),vx:(Math.random()-.5)*30,vy:-15,life:1.8,col:o.def.lc||'#4caf35',rot:Math.random()*6})}
  if(o.hp<=0&&!o.side&&o.k!=='rimba'){const nx=B.us.find(x=>!x.dead&&x.k==='rimba');if(nx&&(o.nRise||0)<nx.fx.reviveAll.times){o.nRise=(o.nRise||0)+1;o.hp=o.max;o.held=0;if(nx.fx.reviveAll.enrage&&!o.enr){o.enr=1;o.atk*=1+nx.fx.reviveAll.enrage/100}B.fx.push({ring:1,x:o.x,y:GY-6,vx:0,vy:0,life:.6,r:50,col:'170,230,80'});float(o.x,GY-(o.def.hb||54)-14,'Risen!','#7a2a8a');return}}
@@ -1858,7 +1895,7 @@ cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 $('#zin').onclick=()=>{setZoom(Z*1.25);save()};$('#zout').onclick=()=>{setZoom(Z/1.25);save()};
 function bar(c,x,y,w,f,col){rr(c,x-w/2,y,w,7,3,'#0008');rr(c,x-w/2+1,y+1,Math.max(0,(w-2)*f),5,2.5,col)}
 function render(){
- const c=cx,cam=B.cam,sh=B.shake>0?(Math.random()-.5)*6:0;c.save();c.translate(cw+sh,0);c.scale(-1,1);
+ const c=cx,cam=B.cam,sh=B.shake>0&&S.shake!==0?(Math.random()-.5)*6:0;c.save();c.translate(cw+sh,0);c.scale(-1,1);
  drawBg(c,cam,sc,cw,ch,oy,B.t,sc*DPR,STAGE.world===2);
  const X=x=>(x-cam)*sc,Y=y=>oy+y*sc;paper(c,sc*DPR);
  c.save();c.translate(X(PB),Y(GY));c.scale(-sc,sc);drawPlantBase(c,B.pb.hp/B.pb.max,B.t);c.restore();
@@ -1898,7 +1935,7 @@ document.fonts&&document.fonts.ready.then(()=>{rec()});
 function dailyGift(){if(dailyGift.ran)return;dailyGift.ran=1;const d=new Date(),today=`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;const big=!S.g500&&SKEY==='rootbound'&&!/github\.io$/.test(location.hostname);if(big){S.g500=1;S.seeds+=50000;save()}
  if(S.lastGift!==today){const first=!S.lastGift;S.lastGift=today;S.seeds+=300;save();setTimeout(()=>modal(`<h2>${first?'Welcome!':'Daily gift'}</h2><p>+300 Seeds${big?', plus a gift of 50,000 Seeds (enough for 500 pulls)':''}. Spend Seeds on Seed Pods to grow new plants.</p>`,[['Thanks','',()=>{rec()}]]),400)}
  else if(big)setTimeout(()=>modal(`<h2>A gift for you</h2><p>+50,000 Seeds, enough for 500 pulls. Spend them on Seed Pods.</p>`,[['Thanks','',()=>{rec()}]]),400)}
-if(SKEY==='rootbound')dailyGift();else{window.__syncDone=dailyGift;tgReady.then(w=>{if(!w)dailyGift()});setTimeout(()=>{if(!dailyGift.ran){dailyGift()}},4000)}
+maybeTour();if(SKEY==='rootbound')dailyGift();else{window.__syncDone=dailyGift;tgReady.then(w=>{if(!w)dailyGift()});setTimeout(()=>{if(!dailyGift.ran){dailyGift()}},4000)}
 show('home');
 }
 </script>
