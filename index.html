@@ -1531,7 +1531,10 @@ async function redeemShort(raw){const code=raw.toUpperCase().replace(/[\s-]/g,''
  const h1=await sha(code),h2=me?await sha(code+'|'+me):null,h=h2&&list[h2]?h2:list[h1]?h1:null;if(!h)return{err:"That code isn't valid."};
  S.redeemed=S.redeemed||[];if(S.redeemed.includes(h))return{err:'This code has already been used.'};
  const R=list[h],seeds=Math.max(0,parseInt(R.seeds)||0),sap=Math.max(0,parseInt(R.sap)||0);let unit='';
- if(R.unit&&P[R.unit]&&CARDS.includes(R.unit)){if(S.inv[R.unit]&&!seeds&&!sap)return{err:`You already have ${P[R.unit].n}.`};if(!S.inv[R.unit]){S.inv[R.unit]={copies:1,pot:0,got:Date.now()};unit=P[R.unit].n}}
+ if(R.unit&&P[R.unit]&&CARDS.includes(R.unit)){const rp=Math.min(7,Math.max(0,parseInt(R.pot)||0)),it=S.inv[R.unit];
+  if(it&&(it.pot||0)>=rp&&!seeds&&!sap)return{err:rp?`Your ${P[R.unit].n} is already at potential ${it.pot}.`:`You already have ${P[R.unit].n}.`};
+  if(!it){S.inv[R.unit]={copies:rp+1,pot:rp,got:Date.now()};unit=P[R.unit].n+(rp>=7?' (max potential)':rp?` (potential ${rp})`:'')}
+  else if(rp>(it.pot||0)){it.pot=rp;it.copies=Math.max(it.copies,rp+1);unit=P[R.unit].n+(rp>=7?' (max potential)':` (potential ${rp})`)}}
  S.seeds+=seeds;S.sap+=sap;S.redeemed.push(h);save();return{seeds,sap,unit}}
 async function redeem(code){code=(code||'').trim().replace(/\s+/g,'');if(!code.includes('.'))return redeemShort(code);const parts=code.split('.');if(parts.length!==2)return{err:"That code doesn't look right. Check that you pasted all of it."};
  let pay,sig,txt;try{pay=b64u(parts[0]);sig=b64u(parts[1]);txt=new TextDecoder().decode(pay)}catch(e){return{err:"That code doesn't look right. Check that you pasted all of it."}}
@@ -1542,7 +1545,7 @@ async function redeem(code){code=(code||'').trim().replace(/\s+/g,'');if(!code.i
  const seeds=Math.max(0,parseInt(sd)||0),sap=Math.max(0,parseInt(sp)||0);S.seeds+=seeds;S.sap+=sap;S.redeemed.push(nonce);save();return{seeds,sap}}
 function codeScreen(msg){const me=myTgId(),b=$('#mbox');b.innerHTML=`<h2>Redeem code</h2>${me?`<p class="sm">Your player ID: <b id="pid">${me}</b> <button class="btn ghost small" id="cpId" style="padding:4px 10px;font-size:13px">Copy</button></p>`:'<p class="sm">Enter a gift code. Player-only codes work in the Telegram version.</p>'}
  <textarea id="codeIn" rows="3" placeholder="Paste your code here" style="width:100%;font:inherit;font-size:14px;border-radius:6px;border:2px solid #cdbb94;padding:8px;background:#fff;resize:none"></textarea>${msg?`<p class="sm" style="color:#b23a2a">${msg}</p>`:''}`;
- const go=document.createElement('button');go.className='btn';go.textContent='Redeem';go.onclick=async()=>{go.disabled=true;const r=await redeem($('#codeIn').value);if(r.err){codeScreen(r.err)}else{$('#modal').classList.remove('on');rec();modal(`<h2>Gift received!</h2><p>${[r.seeds?`+${r.seeds} Seeds`:'',r.sap?`+${r.sap} Sap`:'',r.unit?`${r.unit} joined your Greenhouse!`:''].filter(Boolean).join(' and ')||'Code accepted'}</p>`,[['Thanks','',()=>{rec()}]])}};
+ const go=document.createElement('button');go.className='btn';go.textContent='Redeem';go.onclick=async()=>{go.disabled=true;const r=await redeem($('#codeIn').value);if(r.err){codeScreen(r.err)}else{$('#modal').classList.remove('on');rec();modal(`<h2>Gift received!</h2><p>${[r.seeds?`+${r.seeds} Seeds`:'',r.sap?`+${r.sap} Sap`:'',r.unit?(/potential/.test(r.unit)?`+${r.unit}`:`${r.unit} joined your Greenhouse!`):''].filter(Boolean).join(' and ')||'Code accepted'}</p>`,[['Thanks','',()=>{rec()}]])}};
  const c=document.createElement('button');c.className='btn ghost';c.textContent='Close';c.onclick=()=>$('#modal').classList.remove('on');b.append(go,c);
  const cp=$('#cpId');if(cp)cp.onclick=()=>{const done=()=>{cp.textContent='Copied'};try{navigator.clipboard.writeText(me).then(done,()=>{fallbackCopy(me);done()})}catch(e){fallbackCopy(me);done()}};$('#modal').classList.add('on')}
 function fallbackCopy(t){const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.append(ta);ta.select();try{document.execCommand('copy')}catch(e){}ta.remove()}
