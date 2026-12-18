@@ -99,6 +99,7 @@ select{font:inherit;font-size:16px;border-radius:6px;border:0;padding:6px;backgr
 .slot{position:relative;background:var(--card);border-radius:6px;padding:2px 2px 4px;display:flex;flex-direction:column;align-items:center;overflow:hidden;min-height:72px;box-shadow:var(--sh)}
 .slot img{width:100%;max-width:64px;aspect-ratio:1;flex:none}
 .slot b{font-size:13px;line-height:1;color:#1f78b8}
+.slot .nm{font-style:normal;font-size:10px;line-height:1.1;font-weight:600;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;opacity:.8}
 .slot .cd{position:absolute;left:0;right:0;bottom:0;height:0;background:rgba(80,60,30,.45)}
 .slot.no{filter:grayscale(.9) opacity(.6)}
 .slot:active{transform:translate(1px,2px);box-shadow:1px 1px 2px rgba(70,45,15,.3)}
@@ -185,22 +186,22 @@ const H={
  builder:{n:'Construction Worker',hp:620,atk:34,rng:26,spd:22,rate:1.6,bounty:80},
  blower:{n:'Landscaper',hp:230,atk:26,rng:130,spd:28,rate:2.4,area:1,proj:'#e6f2f2',bounty:70,small:1,ranged:1},
  dozer:{n:'Bulldozer',hp:4600,atk:100,rng:58,spd:13,rate:3,area:1,bounty:400,big:1},
- rider:{"n":"Delivery Rider","hp":160,"atk":16,"rng":22,"spd":110,"rate":0.9,"bounty":35,"small":1}, aunty:{"n":"Umbrella Aunty","hp":380,"atk":18,"rng":24,"spd":30,"rate":1.2,"bounty":55,"fx":{"blockRanged":{"every":4}}}, strimmer:{"n":"Grass Cutter","hp":420,"atk":22,"rng":40,"spd":26,"rate":1.4,"area":1,"bounty":75,"fx":{"bonusVsCost":{"maxCost":150,"pct":100}}}, fogger:{"n":"Pest Fogger","hp":300,"atk":10,"rng":110,"spd":24,"rate":2,"area":1,"ranged":1,"bounty":90,"fx":{"poison":{"dps":8,"dur":4}}}, arborist:{"n":"Tree Surgeon","hp":900,"atk":60,"rng":30,"spd":20,"rate":2.2,"bounty":180,"fx":{"bonusVsBig":100}}
+ rider:{"n":"Delivery Rider","hp":160,"atk":16,"rng":22,"spd":110,"rate":0.9,"bounty":35,"small":1}, aunty:{"n":"Umbrella Aunty","hp":380,"atk":18,"rng":24,"spd":30,"rate":1.2,"bounty":55,"fx":{"blockRanged":{"every":6,"singleTargetOnly":1}}}, strimmer:{"n":"Grass Cutter","hp":420,"atk":22,"rng":40,"spd":26,"rate":1.4,"area":1,"bounty":75,"fx":{"bonusVsCost":{"maxCost":150,"pct":100}}}, fogger:{"n":"Pest Fogger","hp":300,"atk":10,"rng":110,"spd":24,"rate":2,"area":1,"ranged":1,"bounty":90,"fx":{"poison":{"dps":8,"dur":4}}}, arborist:{"n":"Tree Surgeon","hp":900,"atk":60,"rng":30,"spd":20,"rate":2.2,"bounty":180,"fx":{"bonusVsBig":100}}
 };
-const STAGES=[{n:"Kampong Clearing",base:2400,m:1.0,seeds:150,w:[
+const STAGES=[{n:"Kampong Clearing",base:3200,m:1.0,seeds:150,w:[
  {e:'office',at:3,ev:6,max:6},{e:'jogger',at:16,ev:11,max:3},{e:'office',at:25,ev:5,max:6},
  {e:'builder',at:32,ev:28,max:2},{e:'blower',at:45,ev:24,max:2},
- {e:'jogger',hp:75,at:0,ev:2,n:4},{e:'builder',hp:50,at:6,ev:9,n:2},{e:'dozer',hp:50,at:2,n:1},
+ {e:'jogger',hp:85,at:0,ev:2,n:4},{e:'builder',hp:60,at:4,ev:8,n:2},{e:'dozer',hp:50,at:2,n:1},
  {e:'blower',hp:25,at:0,ev:6,n:2,max:3}]},
 {n:"Hawker Centre Car Park",base:4000,m:1.25,seeds:180,w:[
  {e:'office',at:3,ev:5,max:6},{e:'rider',at:14,ev:14,max:3},{e:'jogger',at:20,ev:10,max:3},
  {e:'builder',at:30,ev:24,max:2},{e:'blower',at:40,ev:22,max:3},
  {e:'rider',hp:75,at:0,ev:2,n:4},{e:'dozer',hp:50,at:2,n:1},{e:'builder',hp:50,at:6,ev:8,n:3},{e:'blower',hp:25,at:0,ev:6,n:3,max:3}]},
-{n:"Condo Showflat",base:5500,m:1.5,seeds:210,w:[
+{n:"Condo Showflat",base:5500,m:1.35,seeds:210,w:[
  {e:'office',at:3,ev:5,max:6},{e:'aunty',at:12,ev:18,max:3},{e:'rider',at:18,ev:13,max:3},
  {e:'builder',at:28,ev:22,max:3},{e:'blower',at:36,ev:20,max:3},
  {e:'aunty',hp:75,at:0,ev:3,n:3},{e:'dozer',hp:50,at:2,n:1},{e:'builder',hp:50,at:5,ev:7,n:3},{e:'rider',hp:25,at:0,ev:2,n:5}]},
-{n:"Park Connector",base:7000,m:1.8,seeds:240,w:[
+{n:"Park Connector",base:7000,m:1.6,seeds:240,w:[
  {e:'jogger',at:3,ev:4,max:6},{e:'strimmer',at:15,ev:20,max:2},{e:'aunty',at:22,ev:18,max:2},
  {e:'builder',at:30,ev:20,max:3},{e:'blower',at:35,ev:18,max:3},
  {e:'jogger',hp:75,at:0,ev:1.5,n:6},{e:'strimmer',hp:50,at:0,ev:5,n:2},{e:'dozer',hp:50,at:4,n:1},{e:'blower',hp:25,at:0,ev:5,n:3,max:3}]},
@@ -221,10 +222,15 @@ const STAGES=[{n:"Kampong Clearing",base:2400,m:1.0,seeds:150,w:[
  {e:'fogger',at:25,ev:20,max:2},{e:'aunty',at:20,ev:15,max:3},{e:'blower',at:30,ev:18,max:3},
  {e:'dozer',hp:75,at:2,n:1},{e:'arborist',hp:50,at:0,n:1},{e:'dozer',hp:50,at:6,n:1},
  {e:'dozer',hp:25,at:0,n:1},{e:'arborist',hp:25,at:3,n:1},{e:'rider',hp:25,at:0,ev:1.5,n:6}]}];
+const TYPEMAX={blower:3};
 let STAGE=STAGES[0];
 /* ---------- save ---------- */
 let S={snd:1,wins:0,losses:0,best:null,team:[],inv:{},seeds:500,sap:0,cleared:0,clr:{},lastGift:'',gacha:{sinceMythic:0,sinceEpic:0,spotlight:'angsana',guaranteed:false,history:[]}};
-try{Object.assign(S,JSON.parse(localStorage.getItem('rootbound')||'{}'))}catch(e){}
+const SKEY=(()=>{try{const inTg=/tgWebApp/.test(location.hash+location.search)||!!window.TelegramWebviewProxy;if(!inTg)return 'rootbound';
+ let d=new URLSearchParams(location.hash.slice(1)).get('tgWebAppData')||new URLSearchParams(location.search).get('tgWebAppData');
+ if(!d){try{d=JSON.parse(sessionStorage.getItem('__telegram__initParams')||'{}').tgWebAppData}catch(e){}}
+ const u=d&&new URLSearchParams(d).get('user'),id=u&&JSON.parse(u).id;return id?'rootbound_tg_'+id:'rootbound_tg_unknown'}catch(e){return 'rootbound_tg_unknown'}})();
+try{Object.assign(S,JSON.parse(localStorage.getItem(SKEY)||'{}'))}catch(e){}
 /* collection (Designer's gacha.md v1): inv keys are card ids; Mythic versions live under the base tree id */
 const TIERS={rare:{n:'Rare',c:'#4f9a3f',sap:5,glow:'#7ed957'},epic:{n:'Epic',c:'#8a4fc4',sap:25,glow:'#b98cf0'},mythic:{n:'Mythic',c:'#d9a21f',sap:150,glow:'#ffd447'}};
 const CARDS=UNITS.filter(u=>!u.summonOnly&&(!u.base||u.form==='normal')).map(u=>u.k);
@@ -234,15 +240,16 @@ for(const u of UNITS)if(u.starter&&!S.inv[u.k])S.inv[u.k]={copies:1,pot:0,got:Da
 const unitId=e=>e.form&&FORMS[e.k]?FORMS[e.k][e.form]:e.k;
 S.team=(S.team||[]).map(e=>typeof e==='string'?(P[e]&&P[e].base?{k:P[e].base,form:P[e].form}:{k:e}):e).filter(e=>P[unitId(e)]&&S.inv[e.k]).slice(0,TEAMMAX);
 if(!S.team.length)S.team=DEFTEAM.map(k=>({k}));
-const save=()=>{S.ts=Date.now();try{localStorage.setItem('rootbound',JSON.stringify(S))}catch(e){}if(window.TG)cloudSave()};
+const save=()=>{S.ts=Date.now();try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}if(window.TG&&SKEY!=='rootbound_tg_unknown')cloudSave()};
 /* Telegram: mirror the save to CloudStorage in 4000-char chunks (rootbound_0..N, count in rootbound_n) */
 let cloudT=0;function cloudSave(){clearTimeout(cloudT);cloudT=setTimeout(()=>{const cs=TG.CloudStorage;if(!cs)return;const j=JSON.stringify(S),n=Math.ceil(j.length/4000);
  for(let i=0;i<n;i++)cs.setItem('rootbound_'+i,j.slice(i*4000,(i+1)*4000),()=>{});cs.setItem('rootbound_n',String(n),()=>{})},1500)}
 tgReady.then(w=>{if(!w)return;window.TG=w;try{w.ready();w.expand();w.disableVerticalSwipes&&w.disableVerticalSwipes();w.setHeaderColor&&w.setHeaderColor('#e6d6b5');w.setBackgroundColor&&w.setBackgroundColor('#e6d6b5');w.setBottomBarColor&&w.setBottomBarColor('#e6d6b5')}catch(e){}
  const ins=()=>{const a=w.safeAreaInset||{},b=w.contentSafeAreaInset||{},r=document.documentElement.style;for(const [k,v] of[['T','top'],['R','right'],['B','bottom'],['L','left']])r.setProperty('--tg'+k,((a[v]||0)+(b[v]||0))+'px');try{if(B)fit()}catch(e){}};
  ins();try{w.onEvent('safeAreaChanged',ins);w.onEvent('contentSafeAreaChanged',ins);w.onEvent('viewportChanged',ins)}catch(e){}
+ const uid=w.initDataUnsafe&&w.initDataUnsafe.user&&w.initDataUnsafe.user.id;if(!uid||SKEY!=='rootbound_tg_'+uid){window.TG=null;return}
  const cs=w.CloudStorage;if(!cs)return;cs.getItem('rootbound_n',(e,nv)=>{const n=+nv||0;if(e||!n){cloudSave();return}const keys=[...Array(n)].map((_,i)=>'rootbound_'+i);
-  cs.getItems(keys,(e2,vals)=>{if(e2||!vals)return;try{const c=JSON.parse(keys.map(k=>vals[k]||'').join(''));if((c.ts||0)>(S.ts||0)){localStorage.setItem('rootbound',JSON.stringify(c));location.reload()}else if((S.ts||0)>(c.ts||0))cloudSave()}catch(x){}})})});
+  cs.getItems(keys,(e2,vals)=>{if(e2||!vals)return;try{const c=JSON.parse(keys.map(k=>vals[k]||'').join(''));if((c.ts||0)>(S.ts||0)){localStorage.setItem(SKEY,JSON.stringify(c));location.reload()}else if((S.ts||0)>(c.ts||0))cloudSave()}catch(x){}})})});
 /* ---------- sound ---------- */
 let AC=null;
 function sfx(f,d=.08,type='square',v=.05,slide=0){
@@ -966,9 +973,10 @@ banyanfig(t,w,a){const P=[],s=sway(t,1,1),k=Math.sin(t*8)*(w?4:0);
  const r=a;S(P,[[40,-76],[52+r*24,-50+r*10],[50+r*40,-4]],1.6,'#9a8a70',{on:3});return P},
 camphorTall(t,w,a){const P=[],s=sway(t,1,1.6),k=Math.sin(t*8)*(w?4:0);
  for(const [x0,x1] of[[-4,-14],[-1,-5],[1,5],[4,14]])S(P,[[x0,-10],[x1+(x0<0?k:-k),0]],4,'#8a7060',{keep:1});
- S(P,[[0,-3],[0,-130]],8,'#9a8070',{keep:1});
+ S(P,[[0,-3],[0,-130]],8,'#9a6450',{keep:1});
  [[-22,-128,0],[0,-142,1],[22,-128,2]].forEach(([x,y,br])=>{S(P,[[0,-124],[x*.5,y+6],[x,y]],3,'#9a8070',{br});
   for(let j=0;j<4;j++){const an=j/4*TAU;B(P,x+Math.cos(an)*9+s,y+Math.sin(an)*6,10,8,['#3a8a3a','#2e7a36','#46963e','#347e38'][j],{on:br})}});
+ for(const [x,y,r] of[[36,-94,12],[-34,-86,11]]){const sp=Math.sin(t*1.5+x)*.2;for(let j=0;j<5;j++)L(P,x,y,r*(j<2?1.5:.8),r*.28,-PI/2+sp+(j<2?(j?.35:-.35):PI/2+(j-3)*.6),j<2?'#c8703a':'#e0a070',null,1);B(P,x,y,r*.28,r*.28,'#6a4028',{fr:1})}
  for(let i=0;i<4;i++){const ph=(t*.3+i/4)%1,x=-30+i*20+Math.sin(t*2+i)*5,y=-120+ph*110,sp=t*6+i;for(let j=0;j<5;j++)L(P,x,y,5.5,1.4,sp+j/5*TAU,j<2?'#c8a06a':'#e0c090',null,1);B(P,x,y,1.4,1.4,'#7a5a3a',{fr:1})}
  return P},
 tualangTall(t,w,a){const P=[],s=sway(t,1,1.4),k=Math.sin(t*8)*(w?4:0);
@@ -976,8 +984,8 @@ tualangTall(t,w,a){const P=[],s=sway(t,1,1.4),k=Math.sin(t*8)*(w?4:0);
  S(P,[[0,-3],[0,-136]],11,'#e6dece',{keep:1});S(P,[[3,-6],[3,-130]],2.4,'#c8bfae',{keep:1});
  [[-48,-140,0],[-18,-150,1],[18,-150,2],[48,-140,3]].forEach(([x,y,br])=>{S(P,[[0,-132],[x*.6,y+4],[x,y]],4,'#d8d0c0',{br});B(P,x+s,y-6,22,9,'#2e7a36',{on:br});
   for(let j=0;j<4;j++)L(P,x+s+(j-1.5)*9,y-8,10,4,-PI/2+(j-1.5)*.5,G[j%3],br);
-  if(br!==1){const cx=x*.62,cy=y+6;P.push({k:'leaf',x:cx,y:cy,len:12,wid:5.2,ang:PI/2,col:'#5a3a1e',on:br,fr:1});B(P,cx,cy+3,2.6,1.6,'#8a5a2a',{on:br,fr:1})}});
- for(let i=0;i<5;i++){const x=-50+((t*20+i*29)%100),y=-118+Math.sin(t*5+i)*6;B(P,x,y,1.6,1.1,'#f2c21a',{fr:1});B(P,x-.6,y-1.4,1.2,.8,'#eaf4ff',{fr:1})}
+  if(br!==1){const cx=x*.62,cy=y+6;P.push({k:'leaf',x:cx,y:cy,len:19,wid:8,ang:PI/2,col:'#5a3a1e',on:br,fr:1});B(P,cx,cy+5,4,2.4,'#c88a2a',{on:br,fr:1});B(P,cx,cy+10,2.6,1.6,'#e8b84a',{on:br,fr:1})}});
+ for(let i=0;i<6;i++){const cx=(i%2?1:-1)*(i<4?29.8:11),x=cx+Math.sin(t*3+i*2)*9,y=-128+Math.cos(t*4+i)*6;B(P,x,y,1.6,1.1,'#f2c21a',{fr:1});B(P,x-.6,y-1.4,1.2,.8,'#eaf4ff',{fr:1})}
  return P}
 };
 /* Tualang squashed to ~120 tall so the crown and bees stay on screen (Tester build 3). */
@@ -1309,7 +1317,7 @@ function startBattle(si){if(si==null)si=B&&B.si||0;STAGE=STAGES[si];const m=STAG
  B={si,hdefs:Object.fromEntries(Object.keys(H).map(k=>[k,Object.assign({},H[k],{hp:Math.round(H[k].hp*m),atk:H[k].atk*(1+.6*(m-1)),bounty:Math.round(H[k].bounty*(1+.5*(m-1)))})])),lockT:0,locks:{},t:0,water:0,can:0,us:[],them:[],proj:[],fx:[],peels:[],zones:[],ovl:[],cds:{},storm:0,speed:1,over:0,shake:0,paused:0,kills:0,
   pb:{hp:2400,max:2400},eb:{hp:STAGE.base,max:STAGE.base},waves:STAGE.w.map(w=>({...w,on:w.hp==null,nx:w.hp==null?w.at:0,c:0})),cam:W};
  B.defs={};for(const e of S.team){const id=unitId(e);B.defs[id]=built(id)}
- $('#slots').innerHTML=Object.keys(B.defs).sort((a,b)=>B.defs[a].cost-B.defs[b].cost).map(k=>`<button class="slot" data-k="${k}" aria-label="${P[k].n}, ${B.defs[k].cost} water"><img alt="" src="${portrait(k)}"><b>${B.defs[k].cost}</b><div class="cd"></div></button>`).join(''); $('#storm')?.remove();document.querySelector('.r1').insertAdjacentHTML('beforeend',`<button class="slot" id="storm" aria-label="Monsoon"><span>☔</span>Monsoon<div class="cd"></div></button>`);
+ $('#slots').innerHTML=Object.keys(B.defs).sort((a,b)=>B.defs[a].cost-B.defs[b].cost).map(k=>`<button class="slot" data-k="${k}" aria-label="${P[k].n}, ${B.defs[k].cost} water"><img alt="" src="${portrait(k)}"><i class="nm">${P[k].n.split(/[ (]/)[0]}</i><b>${B.defs[k].cost}</b><div class="cd"></div></button>`).join(''); $('#storm')?.remove();document.querySelector('.r1').insertAdjacentHTML('beforeend',`<button class="slot" id="storm" aria-label="Monsoon"><span>☔</span>Monsoon<div class="cd"></div></button>`);
  document.querySelectorAll('.slot[data-k]').forEach(b=>b.onpointerdown=e=>{e.preventDefault();deploy(b.dataset.k)});
  $('#storm').onpointerdown=e=>{e.preventDefault();monsoon()};
  $('#speed').textContent='1x';show('battle');B.cam=clampCam(W);last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);
@@ -1328,7 +1336,7 @@ function monsoon(){if(!B||B.over||B.storm<1)return;B.storm=0;sfx(200,.6,'sawtoot
  B.them.forEach(h=>{if(h.x>PB-800){hit(h,70,null,{noKb:1});push(h,75)}});B.shake=.3}
 /* one hit of damage d from src to o. Plant-side and human-side modifiers from the Designer's fx list (roster.md) */
 function hit(o,d,src,opt={}){if(o.dead)return;const sf=src?src.fx:{};
- if(o.side&&o.fx.blockRanged&&opt.proj&&!(o.blkT>0)){o.blkT=o.fx.blockRanged.every;float(o.x,GY-70,'Blocked!','#7a5aa8');return}
+ if(o.side&&o.fx.blockRanged&&opt.proj&&(!o.fx.blockRanged.singleTargetOnly||opt.single)&&!(o.blkT>0)){o.blkT=o.fx.blockRanged.every;float(o.x,GY-70,'Blocked!','#7a5aa8');return}
  if(!o.side&&src&&src.side){if(sf.bonusVsCost&&(o.def.cost||0)<=sf.bonusVsCost.maxCost)d*=1+sf.bonusVsCost.pct/100;if(sf.bonusVsBig&&o.big)d*=1+sf.bonusVsBig/100;if(sf.poison){o.poisT=sf.poison.dur;o.poisD=sf.poison.dps}}
  if(!o.side){if(o.fx.dmgCutPct)d*=1-o.fx.dmgCutPct/100;if(o.guard)d*=1-o.guard/100;
   const fo=o.fx.foldOnHit;if(fo){if(o.fold>0)d*=1-fo.dmgCutPct/100;else if(o.foldCd<=0){o.fold=fo.dur;o.foldCd=fo.dur+fo.recharge;d*=1-fo.dmgCutPct/100}}
@@ -1396,7 +1404,7 @@ function strike(u,dir,inR,best,baseIn,base,bx,side){const f=u.fx,D=u.def;let dmg
  else if(u.area||f.pierce){targets=inR.slice().sort((a,b)=>(a.x-u.x)*dir-(b.x-u.x)*dir);if(f.maxTargets)targets=targets.slice(0,f.maxTargets)}
  else if(best)targets=[best];
  const hitBaseToo=baseIn&&(u.area||f.pierce||!best);
- const apply=()=>{targets.forEach(t=>hit(t,dmg,u,{proj:!!(D.proj)}));if(hitBaseToo)hitBase(base,dmg*(u.area?.5:1),side);
+ const single=!(u.area||f.pierce||f.splash);const apply=()=>{targets.forEach(t=>hit(t,dmg,u,{proj:!!(D.proj),single}));if(hitBaseToo)hitBase(base,dmg*(u.area?.5:1),side);
   if(f.chain&&best&&!best.dead){let cur=best,d2=dmg;const done=new Set([best]);for(let j=0;j<f.chain.jumps;j++){d2*=1-f.chain.falloffPct/100;const nx=B.them.filter(h=>!h.dead&&!done.has(h)&&Math.abs(h.x-cur.x)<90).sort((a,b)=>Math.abs(a.x-cur.x)-Math.abs(b.x-cur.x))[0];if(!nx)break;done.add(nx);const c0=cur;B.proj.push({x0:c0.x,x1:nx.x,y:GY-30,t:0,dur:.15,col:D.proj||D.lc,fn:()=>hit(nx,d2,u,{proj:1})});cur=nx}}
   if(D.petals)for(let i=0;i<10;i++)B.fx.push({leaf:1,x:u.x+dir*Math.random()*u.rng,y:GY-110-Math.random()*20,vx:dir*20,vy:10,life:1.6,col:i%2?'#ffd84a':'#f2b90f',rot:Math.random()*6})};
  const ranged=D.proj||(!side&&u.rng>=100);
@@ -1409,7 +1417,7 @@ function upd(dt){
  if(B.lockT>0)B.lockT-=dt;
  let alive=B.them.filter(h=>!h.dead).length;
  for(const w of B.waves){if(!w.on){if(ef<=w.hp){w.on=1;w.nx=B.t+w.at;if(w.e==='dozer')float(EB+60,GY-200,'Here comes the bulldozer!','#c48a00')}else continue}
-  if(B.t>=w.nx&&w.c<(w.n||1e9)&&alive<30&&(!w.max||B.them.filter(h=>h.w===w&&!h.dead).length<w.max)){const h=mk(B.hdefs[w.e],w.e,1,EB+40);h.w=w;B.them.push(h);alive++;w.c++;w.nx=B.t+(w.ev||999)}}
+  if(B.t>=w.nx&&w.c<(w.n||1e9)&&alive<30&&(!w.max||B.them.filter(h=>h.w===w&&!h.dead).length<w.max)&&(!TYPEMAX[w.e]||B.them.filter(h=>h.k===w.e&&!h.dead).length<TYPEMAX[w.e])){const h=mk(B.hdefs[w.e],w.e,1,EB+40);h.w=w;B.them.push(h);alive++;w.c++;w.nx=B.t+(w.ev||999)}}
  auras();
  for(const z of B.zones){z.t-=dt;for(const h of B.them)if(!h.dead&&h.x>=z.x0&&h.x<=z.x1){h.litAcc=(h.litAcc||0)+z.dps*dt;if(h.litAcc>=z.dps){h.litAcc-=z.dps;hit(h,z.dps,z.src,{noKb:1,noFx:1})}}}B.zones=B.zones.filter(z=>z.t>0);
  for(const side of[0,1]){const arr=side?B.them:B.us,foes=side?B.us:B.them,dir=side?1:-1,base=side?B.pb:B.eb,bx=side?PB-30:EB+50;
@@ -1436,7 +1444,7 @@ function upd(dt){
  B.shake=Math.max(0,B.shake-dt);
  if(B.eb.hp<=0)end(1);else if(B.pb.hp<=0)end(0);
 }
-function hitBase(b,d,side){if(!side){if(B.lockT>0)d*=.3;const f0=b.hp/b.max;const f1=Math.max(0,b.hp-d)/b.max;for(const th of[.75,.5,.25])if(f0>th&&f1<=th&&!B.locks[th]){B.locks[th]=1;B.lockT=4;float(EB+60,GY-170,'Lockdown!','#7a7a7a')}}b.hp=Math.max(0,b.hp-d);B.shake=.12;if(!side)B.ebFl=.12;else B.pbFl=.12}
+function hitBase(b,d,side){if(!side){if(B.lockT>0)d*=.2;const f0=b.hp/b.max;const f1=Math.max(0,b.hp-d)/b.max;for(const th of[.75,.5,.25])if(f0>th&&f1<=th&&!B.locks[th]){B.locks[th]=1;B.lockT=10;float(EB+60,GY-170,'Lockdown!','#7a7a7a')}}b.hp=Math.max(0,b.hp-d);B.shake=.12;if(!side)B.ebFl=.12;else B.pbFl=.12}
 function end(win){if(B.over)return;B.over=1;const secs=Math.round(B.t);let gain=0,first=false,tip='';if(win){first=!S.clr[B.si];gain=STAGE.seeds*(first?2:1);S.clr[B.si]=1;S.cleared=(S.cleared||0)+1;S.seeds+=gain;S.wins++;if(!S.best||secs<S.best)S.best=secs;sfx(523,.15,'triangle',.07);setTimeout(()=>sfx(784,.3,'triangle',.07),150)}else{S.losses++;if(!S.tipSpam){S.tipSpam=1;tip='<p class="sm"><b>Tip:</b> big trees need saved water. Hold off on cheap plants for a few seconds when you want a tree.</p>'}sfx(200,.4,'sawtooth',.05,80)}save();
  const nx=win&&B.si<STAGES.length-1?[['Next stage','',()=>startBattle(B.si+1)]]:[];
  setTimeout(()=>modal(win?`<h2>Site cleared!</h2><p>${STAGE.n}: the humans packed up and left in ${secs} seconds. You beat ${B.kills} of them.</p><p><b>+${gain} Seeds</b>${first?' (first clear bonus)':''}</p>`:`<h2>Uprooted…</h2><p>The humans reached your banyan. Try sending cheap herbs early to hold them back.</p>${tip}`,[...nx,['Play again',nx.length?'alt':'',()=>startBattle(B.si)],['Main menu','ghost',()=>show('home')]]),700)}
@@ -1485,7 +1493,7 @@ let slow=0;function frame(ts){const raw=(ts-last)/1000,dt=Math.min(.05,raw);last
  if(B){render();ui()}if($('#battle').classList.contains('on'))raf=requestAnimationFrame(frame)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&B&&!B.over&&!B.paused&&$('#battle').classList.contains('on'))$('#pause').click()});
 document.fonts&&document.fonts.ready.then(()=>{rec()});
-{const d=new Date(),today=`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;const big=!S.g500;if(big){S.g500=1;S.seeds+=50000;save()}
+{const d=new Date(),today=`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;const big=!S.g500&&SKEY==='rootbound'&&!/github\.io$/.test(location.hostname);if(big){S.g500=1;S.seeds+=50000;save()}
  if(S.lastGift!==today){const first=!S.lastGift;S.lastGift=today;S.seeds+=300;save();setTimeout(()=>modal(`<h2>${first?'Welcome!':'Daily gift'}</h2><p>+300 Seeds${big?', plus a gift of 50,000 Seeds (enough for 500 pulls)':''}. Spend Seeds on Seed Pods to grow new plants.</p>`,[['Thanks','',()=>{rec()}]]),400)}
  else if(big)setTimeout(()=>modal(`<h2>A gift for you</h2><p>+50,000 Seeds, enough for 500 pulls. Spend them on Seed Pods.</p>`,[['Thanks','',()=>{rec()}]]),400)}
 show('home');
