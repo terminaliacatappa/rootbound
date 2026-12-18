@@ -316,7 +316,7 @@ STAGES.push(...[
 {n:"Groundbreaking Day",world:3,boss:'dev',mods:['rush','gust','litter','drought'],base:31000,m:5.6,seeds:800,w:[
  {e:'rusher',at:2,ev:3.5,max:7},{e:'tourist',at:5,ev:6,max:4},{e:'rider',at:10,ev:8,max:3},{e:'trimmer',at:16,ev:12,max:3},{e:'caddy',at:22,ev:12,max:3},{e:'logger',at:40,ev:50,max:2},
  {e:'logger',hp:75,at:2,n:1},{e:'logger',hp:50,at:2,n:2},{e:'trimmer',hp:50,at:0,ev:4,n:4},{e:'logger',hp:25,at:0,n:2},{e:'caddy',hp:25,at:0,ev:3,n:4}]}]);
-for(const st of STAGES){if(st.world===2)st.m=+(st.m*1.2).toFixed(2);if(st.world===3)st.m=+(st.m*1.3).toFixed(2)}
+for(const st of STAGES){if(st.world===2)st.m=+(st.m*1.1).toFixed(2);if(st.world===3)st.m=+(st.m*1.2).toFixed(2)}
 STAGES[7].final='foremanX';STAGES[15].final='chairX';STAGES[23].final='devX';
 const TYPEMAX={blower:3,host:4,heir:4,caddy:4,tourist:6};
 const MODS={litter:['Litter','Thrown junk stays on the lawn and slows plants'],rush:['Rush hour','Humans move 20% faster'],fireworks:['Fireworks','Fireworks burst over your plants every 18 s'],drought:['Water rationing','Water fills 25% slower'],budget:['Budget cap','Plants above a water cost can\'t be sent'],gust:['Spring gusts','A gust blows your small plants back every 16 s'],sprinkler:['Sprinklers','Every 20 s the sprinklers soak your plants: 30% slower for 3 s, but +60 water'],mist:['Mountain mist','Every 20 s a cold mist rolls in: plants 30% slower for 3 s, but +60 water']};
