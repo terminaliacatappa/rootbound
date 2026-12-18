@@ -70,7 +70,7 @@ select{font:inherit;font-size:16px;border-radius:6px;border:0;padding:6px;backgr
 @media (prefers-reduced-motion:reduce){.gc.maxp::after{animation:none;opacity:.6}}
 .tbar{padding:0 14px 8px}.tbar .hint{margin:0 0 6px;padding:0}.tslots{display:grid;grid-template-columns:repeat(8,minmax(0,60px));gap:5px}
 .tslots>div{aspect-ratio:1;border-radius:6px;background:var(--card);box-shadow:var(--sh);position:relative;border:2px solid var(--tc,#0000)}.tslots>div.e{background:#0000;box-shadow:none;border:2px dashed #b9a882}
-.tslots img{width:100%;height:100%;border-radius:4px;background:var(--tb)}.tslots button{position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;background:#2d2a22;color:#fff;font-size:12px;line-height:20px;padding:0}
+.tslots img{width:100%;height:100%;border-radius:4px;background:var(--tb)}.tslots .tpot{position:absolute;left:2px;bottom:2px;background:#2d2a22e0;color:#fff;font-size:11px;font-weight:800;line-height:1;border-radius:5px;padding:2px 4px;pointer-events:none}.tslots .tpot.mx{background:linear-gradient(#ffd447,#e0a41c);color:#3a2a10}.tslots button{position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;background:#2d2a22;color:#fff;font-size:12px;line-height:20px;padding:0}
 .filters select{font:inherit;font-size:14px;border-radius:6px;padding:4px 6px;background:var(--card);border:0;box-shadow:var(--sh)}
 .rnote.lvl{color:#b57d00;font-size:13px}.rnote.unl{color:#c43a2a}
 .gc{background:var(--card);border-radius:6px;box-shadow:var(--sh);border:3px solid var(--tc,#ccc);padding:4px 4px 6px;display:flex;flex-direction:column;align-items:center;text-align:center;cursor:pointer;font-size:13px;line-height:1.15;min-height:44px}
@@ -1967,7 +1967,7 @@ async function tut11(){const B0=B,go=()=>B===B0&&!B.over;const tip=async(sel,txt
 function stats(u){return `${u.cost?`<span class="c">${u.cost} water</span>`:''}<span>HP ${u.hp}</span><span>Attack ${u.atk}${u.area?' (area)':''}</span><span>Reach ${u.rng}</span><span>Speed ${u.spd}</span>`}
 $('#goTeam').onclick=()=>{buildTeam();show('team')};$('#teamBack').onclick=()=>show('home');
 function buildTeam(msg){$('#teamHint').textContent=msg||`${S.team.length} of ${TEAMMAX} picked. Tap a plant to add or remove it. Hold a plant to see everything it does. One version of each Mythic.`;
- $('#teamBar').innerHTML=[...Array(TEAMMAX)].map((_,i)=>{const e=S.team[i];if(!e)return'<div class="e"></div>';const id=unitId(e),T=TIERS[P[id].tier];return`<div style="--tc:${T.c};--tb:${T.l}"><img alt="${P[id].n}" src="${portrait(id)}"><button data-rm="${i}" aria-label="Remove ${P[id].n}">✕</button></div>`}).join('');
+ $('#teamBar').innerHTML=[...Array(TEAMMAX)].map((_,i)=>{const e=S.team[i];if(!e)return'<div class="e"></div>';const id=unitId(e),T=TIERS[P[id].tier];return`<div style="--tc:${T.c};--tb:${T.l}"><img alt="${P[id].n}" src="${portrait(id)}">${(pt=>`<span class="tpot${pt>=7?' mx':''}" aria-label="Potential ${pt} of 7">${pt>=7?'MAX':'P'+pt}</span>`)((S.inv[e.k]||{}).pot||0)}<button data-rm="${i}" aria-label="Remove ${P[id].n}">✕</button></div>`}).join('');
  $('#teamBar').querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{if(S.team.length>1){S.team.splice(+b.dataset.rm,1);save();buildTeam()}else buildTeam('Keep at least one plant in your team.')});
  filterBar($('#tFilt'),FST.team,()=>buildTeam(),false);
  const owned=applyFilt(CARDS.filter(k=>S.inv[k]&&hasArt(k)),FST.team);
