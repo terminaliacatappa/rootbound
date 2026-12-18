@@ -285,8 +285,8 @@ STAGES.push(...[
 {n:"Members Only",world:2,boss:'chair',mods:['sprinkler','rush'],base:17000,m:3.5,seeds:520,w:[
  {e:'valet',at:3,ev:5,max:4},{e:'uncle',at:10,ev:14,max:3},{e:'heir',at:16,ev:10,max:3},{e:'host',at:28,ev:18,max:2},
  {e:'uncle',hp:75,at:0,ev:4,n:4},{e:'tycoon',hp:50,at:2,n:1},{e:'valet',hp:25,at:0,ev:1.5,n:6}]},
-{n:"Countdown Party",world:2,boss:'chair',mods:['fireworks','litter','drought'],base:19000,m:3.9,seeds:550,w:[
- {e:'taitai',at:3,ev:4,max:6},{e:'host',at:10,ev:14,max:3},{e:'heir',at:14,ev:10,max:3},{e:'uncle',at:22,ev:16,max:3},{e:'tycoon',at:60,ev:70,max:1},
+{n:"Countdown Party",world:2,boss:'chair',mods:['fireworks','litter','drought:10'],base:19000,m:3.9,seeds:550,w:[
+ {e:'taitai',at:5,ev:5,max:6},{e:'host',at:13,ev:14,max:3},{e:'heir',at:17,ev:10,max:3},{e:'uncle',at:25,ev:16,max:3},{e:'tycoon',at:60,ev:70,max:1},
  {e:'tycoon',hp:75,at:2,n:1},{e:'host',hp:50,at:0,ev:4,n:3},{e:'tycoon',hp:25,at:3,n:1},{e:'valet',hp:25,at:0,ev:1.5,n:6}]},
 {n:"Billionaire's Row",world:2,boss:'chair',mods:['rush','litter','fireworks','drought'],base:22000,m:4.4,seeds:600,w:[
  {e:'taitai',at:3,ev:4,max:6},{e:'valet',at:6,ev:8,max:3},{e:'heir',at:12,ev:9,max:3},{e:'uncle',at:18,ev:14,max:3},{e:'host',at:24,ev:14,max:3},{e:'tycoon',at:45,ev:60,max:1},
@@ -320,7 +320,7 @@ for(const st of STAGES){if(st.world===2)st.m=+(st.m*1.1).toFixed(2);if(st.world=
 STAGES[7].final='foremanX';STAGES[15].final='chairX';STAGES[23].final='devX';
 const TYPEMAX={blower:3,host:4,heir:4,caddy:4,tourist:6};
 const MODS={litter:['Litter','Thrown junk stays on the lawn and slows plants'],rush:['Rush hour','Humans move 20% faster'],fireworks:['Fireworks','Every 18 s fireworks set some plants burning. Healing plants or Monsoon put the fire out'],drought:['Water rationing','Water fills 25% slower'],budget:['Budget cap','Plants above a water cost can\'t be sent'],gust:['Spring gusts','A gust blows your small plants back every 16 s'],sprinkler:['Sprinklers','Every 20 s the sprinklers soak your plants: 30% slower for 3 s, but +60 water'],mist:['Mountain mist','Every 20 s a cold mist rolls in: plants 30% slower for 3 s, but +60 water']};
-const modInfo=m=>{const [k,v]=m.split(':');const d=MODS[k];return{k,v:+v||0,n:d[0]+(v?' '+v:''),d:k==='budget'?`Only plants costing ${v} water or less can be sent`:d[1]}};
+const modInfo=m=>{const [k,v]=m.split(':');const d=MODS[k];return{k,v:+v||0,n:d[0]+(v&&k!=='drought'?' '+v:''),d:k==='budget'?`Only plants costing ${v} water or less can be sent`:k==='drought'&&v?`Water fills ${v}% slower`:d[1]}};
 const stLabel=i=>`${STAGES[i].world||1}-${i%8+1}`;
 let STAGE=STAGES[0];
 /* ---------- save ---------- */
@@ -2136,7 +2136,7 @@ function fit(){DPR=Math.min(GQ()===0?1:2,devicePixelRatio||1);cw=cv.clientWidth;
 function setZoom(z,sx=cw/2){const wx=B?B.cam+(cw-sx)/sc:0;Z=Math.max(minZ,Math.min(1.6,z));sc=BASE*Z;vw=cw/sc;oy=ch-VH*sc;if(B)B.cam=clampCam(wx-(cw-sx)/sc);S.zoom=Z}
 addEventListener('resize',()=>{if($('#battle').classList.contains('on'))fit()});
 const clampCam=x=>Math.max(0,Math.min(W-vw,x));
-const maxW=()=>700+250*B.can,rate=()=>(22+11*B.can)*(B.rainT>0?2:1)*(B.mods&&B.mods.drought?.75:1),canCost=()=>80*(B.can+1);
+const maxW=()=>700+250*B.can,rate=()=>(22+11*B.can)*(B.rainT>0?2:1)*(B.mods&&B.mods.drought?1-(B.mods.drought>1?B.mods.drought:25)/100:1),canCost=()=>80*(B.can+1);
 function startBattle(si){if(si==null)si=B&&B.si||0;STAGE=STAGES[si];const m=STAGE.m;
  B={si,hdefs:Object.fromEntries(Object.keys(H).map(k=>[k,Object.assign({},H[k],{hp:Math.round(H[k].hp*m),atk:H[k].atk*(1+.6*(m-1)),bounty:Math.round(H[k].bounty*(1+.5*(m-1)))})])),lockT:0,locks:{},t:0,water:0,can:0,us:[],them:[],proj:[],fx:[],peels:[],zones:[],ovl:[],cds:{},storm:0,speed:1,over:0,shake:0,paused:0,kills:0,
   pb:{hp:2400,max:2400},eb:{hp:STAGE.base,max:STAGE.base},litter:[],fw:[],mods:Object.fromEntries((STAGE.mods||[]).map(m=>{const i=modInfo(m);return[i.k,i.v||1]})),waves:STAGE.w.map(w=>({...w,on:w.hp==null,nx:w.hp==null?w.at:0,c:0})),cam:W};
