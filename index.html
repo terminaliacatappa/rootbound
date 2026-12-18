@@ -295,16 +295,34 @@ for(const u of UNITS)if(u.starter&&!S.inv[u.k])S.inv[u.k]={copies:1,pot:0,got:Da
 const unitId=e=>e.form&&FORMS[e.k]?FORMS[e.k][e.form]:e.k;
 S.team=(S.team||[]).map(e=>typeof e==='string'?(P[e]&&P[e].base?{k:P[e].base,form:P[e].form}:{k:e}):e).filter(e=>P[unitId(e)]&&S.inv[e.k]).slice(0,TEAMMAX);
 if(!S.team.length)S.team=DEFTEAM.map(k=>({k}));
-const save=()=>{S.ts=Date.now();try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}if(window.TG&&SKEY!=='rootbound_tg_unknown')cloudSave()};
+let syncOK=false;const save=()=>{S.ts=Date.now();try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}if(window.TG&&syncOK&&SKEY!=='rootbound_tg_unknown')cloudSave()};
 /* Telegram: mirror the save to CloudStorage in 4000-char chunks (rootbound_0..N, count in rootbound_n) */
-let cloudT=0;function cloudSave(){clearTimeout(cloudT);cloudT=setTimeout(()=>{const cs=TG.CloudStorage;if(!cs)return;const j=JSON.stringify(S),n=Math.ceil(j.length/4000);
- for(let i=0;i<n;i++)cs.setItem('rootbound_'+i,j.slice(i*4000,(i+1)*4000),()=>{});cs.setItem('rootbound_n',String(n),()=>{})},1500)}
+const cloudPut=(pre,j,cb)=>{const cs=TG.CloudStorage,n=Math.ceil(j.length/4000);for(let i=0;i<n;i++)cs.setItem(pre+i,j.slice(i*4000,(i+1)*4000),()=>{});cs.setItem(pre+'n',String(n),()=>cb&&cb())};
+let cloudT=0;const cloudNow=()=>{if(!TG||!TG.CloudStorage)return;S.syncTs=S.ts;try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}cloudPut('rootbound_',JSON.stringify(S))};function cloudSave(now){clearTimeout(cloudT);if(now)cloudNow();else cloudT=setTimeout(cloudNow,1500)}
+addEventListener('pagehide',()=>{if(cloudT&&syncOK){clearTimeout(cloudT);cloudT=0;cloudNow()}});document.addEventListener('visibilitychange',()=>{if(document.hidden&&cloudT&&syncOK){clearTimeout(cloudT);cloudT=0;cloudNow()}});
+/* sync rules: S.syncTs = ts both sides last agreed on. A device that never synced takes the cloud save if it has no progress of its own;
+   if both sides changed (or an unsynced device has its own progress), the player picks. The losing side is always backed up. */
+const saveSum=x=>{const d=x.ts?new Date(x.ts):null;return `<b>${x.seeds||0}</b> Seeds · <b>${Object.keys(x.inv||{}).length}</b> plants · <b>${x.wins||0}</b> wins · <b>${Object.keys(x.clr||{}).length}</b> stages cleared<br><span class="sm">Last played: ${d?d.toLocaleDateString(undefined,{day:'numeric',month:'short'})+' '+d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}):'never'}</span>`};
+function takeCloud(c,raw){try{localStorage.setItem(SKEY+'_bak',JSON.stringify(S))}catch(e){}c.syncTs=c.ts;try{localStorage.setItem(SKEY,JSON.stringify(c))}catch(e){}location.reload()}
+function keepLocal(c,raw){if(raw)cloudPut('rootbound_bak_',raw);syncOK=true;cloudSave(1)}
+function syncCheck(w,done){const cs=w.CloudStorage;if(!cs){done();return}
+ cs.getItem('rootbound_n',(e,nv)=>{const n=+nv||0;if(e){done();return}if(!n){syncOK=true;if(S.ts)cloudSave(1);done();return}
+  const keys=[...Array(n)].map((_,i)=>'rootbound_'+i);
+  cs.getItems(keys,(e2,vals)=>{if(e2||!vals){done();return}const raw=keys.map(k=>vals[k]||'').join('');let c;try{c=JSON.parse(raw)}catch(x){keepLocal(null,raw);done();return}
+   const L=S,lt=L.ts||0,ct=c.ts||0;
+   if(lt===ct){syncOK=true;if(L.syncTs!==lt){L.syncTs=lt;try{localStorage.setItem(SKEY,JSON.stringify(L))}catch(x){}}done();return}
+   if(!lt){takeCloud(c,raw);return}
+   const st=L.syncTs||0,lc=!st||lt>st,cc=!st||ct>st;
+   if(lc&&!cc){keepLocal(null,null);done();return}
+   if(cc&&!lc){takeCloud(c,raw);return}
+   modal(`<h2>Which save do you want to keep?</h2><p class="sm">This device and your Telegram cloud save have different progress. The one you don't pick is kept as a backup.</p><h3>This device</h3><p>${saveSum(L)}</p><h3>Telegram cloud</h3><p>${saveSum(c)}</p>`,
+    [['Keep this device','',()=>{keepLocal(c,raw);done()}],['Keep cloud save','ghost',()=>takeCloud(c,raw)]])})})}
+
 tgReady.then(w=>{if(!w)return;window.TG=w;try{w.ready();w.expand();w.disableVerticalSwipes&&w.disableVerticalSwipes();w.setHeaderColor&&w.setHeaderColor('#e6d6b5');w.setBackgroundColor&&w.setBackgroundColor('#e6d6b5');w.setBottomBarColor&&w.setBottomBarColor('#e6d6b5')}catch(e){}
  const ins=()=>{const a=w.safeAreaInset||{},b=w.contentSafeAreaInset||{},r=document.documentElement.style;for(const [k,v] of[['T','top'],['R','right'],['B','bottom'],['L','left']])r.setProperty('--tg'+k,((a[v]||0)+(b[v]||0))+'px');try{if(B)fit()}catch(e){}};
  ins();try{w.onEvent('safeAreaChanged',ins);w.onEvent('contentSafeAreaChanged',ins);w.onEvent('viewportChanged',ins)}catch(e){}
- const uid=w.initDataUnsafe&&w.initDataUnsafe.user&&w.initDataUnsafe.user.id;if(!uid||SKEY!=='rootbound_tg_'+uid){window.TG=null;return}
- const cs=w.CloudStorage;if(!cs)return;cs.getItem('rootbound_n',(e,nv)=>{const n=+nv||0;if(e||!n){cloudSave();return}const keys=[...Array(n)].map((_,i)=>'rootbound_'+i);
-  cs.getItems(keys,(e2,vals)=>{if(e2||!vals)return;try{const c=JSON.parse(keys.map(k=>vals[k]||'').join(''));if((c.ts||0)>(S.ts||0)){localStorage.setItem(SKEY,JSON.stringify(c));location.reload()}else if((S.ts||0)>(c.ts||0))cloudSave()}catch(x){}})})});
+ const uid=w.initDataUnsafe&&w.initDataUnsafe.user&&w.initDataUnsafe.user.id;if(!uid||SKEY!=='rootbound_tg_'+uid){window.TG=null;window.__syncDone&&window.__syncDone();return}
+ syncCheck(w,()=>window.__syncDone&&window.__syncDone())});
 /* ---------- sound ---------- */
 let AC=null;
 function sfx(f,d=.08,type='square',v=.05,slide=0){
@@ -1877,9 +1895,10 @@ let slow=0;function frame(ts){const raw=(ts-last)/1000,dt=Math.min(.05,raw);last
  if(B){render();ui()}if($('#battle').classList.contains('on'))raf=requestAnimationFrame(frame)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&B&&!B.over&&!B.paused&&$('#battle').classList.contains('on'))$('#pause').click()});
 document.fonts&&document.fonts.ready.then(()=>{rec()});
-{const d=new Date(),today=`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;const big=!S.g500&&SKEY==='rootbound'&&!/github\.io$/.test(location.hostname);if(big){S.g500=1;S.seeds+=50000;save()}
+function dailyGift(){if(dailyGift.ran)return;dailyGift.ran=1;const d=new Date(),today=`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;const big=!S.g500&&SKEY==='rootbound'&&!/github\.io$/.test(location.hostname);if(big){S.g500=1;S.seeds+=50000;save()}
  if(S.lastGift!==today){const first=!S.lastGift;S.lastGift=today;S.seeds+=300;save();setTimeout(()=>modal(`<h2>${first?'Welcome!':'Daily gift'}</h2><p>+300 Seeds${big?', plus a gift of 50,000 Seeds (enough for 500 pulls)':''}. Spend Seeds on Seed Pods to grow new plants.</p>`,[['Thanks','',()=>{rec()}]]),400)}
  else if(big)setTimeout(()=>modal(`<h2>A gift for you</h2><p>+50,000 Seeds, enough for 500 pulls. Spend them on Seed Pods.</p>`,[['Thanks','',()=>{rec()}]]),400)}
+if(SKEY==='rootbound')dailyGift();else{window.__syncDone=dailyGift;tgReady.then(w=>{if(!w)dailyGift()});setTimeout(()=>{if(!dailyGift.ran){dailyGift()}},4000)}
 show('home');
 }
 </script>
