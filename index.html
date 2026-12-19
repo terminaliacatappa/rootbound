@@ -3259,28 +3259,31 @@ campion(t,w,a){const P=[],s=Math.sin(t*1.2)*1.5;
  for(let i=0;i<12;i++){const ph=(t*.4+H(i))%1;Bb(P,-70+H(i+3)*140,-90+ph*70,2*(1-ph)+1,2*(1-ph)+1,'#e8faff',null)}
  Bb(P,-50,-72,14,4,'#e8f4fc',null);Bb(P,20,-86,12,3.6,'#e8f4fc',null);Bb(P,60,-52,12,3.4,'#e8f4fc',null);return P},
 /* Plant T-Rex: a hulking T-rex built from tree fern trunk and cycad fronds: moss-green hide, fern spine, fern-frond crest, tiny leafy arms, huge jaw */
-trex(t,w,a,o){const P=[],st=w?Math.sin(t*9):0,sp=Math.sin(t*1.5)*1.2;const bite=a>0?Math.sin(a*PI)*18:0;
- const col=['#4a7a3a','#3f6a32','#5a8a44'];
+trex(t,w,a,o){const P=[],st=w?Math.sin(t*9):0,sp=Math.sin(t*1.5)*1.2,e=(o&&o.eat)||0;
+ let bite=a>0?Math.sin(a*PI)*15:0,tl=0,sw=0;
+ if(e>0){if(e<.3)bite=Math.abs(Math.sin(e/.3*PI))*20;else if(e<.85){const q=(e-.3)/.55;tl=Math.sin(q*PI);bite=q<.5?12*tl:4*tl;sw=q}}
+ const col=['#3d5a32','#334c2a','#4a6a3a'],ang=-.75*tl,cs=Math.cos(ang),sn=Math.sin(ang),px=34,py=-122;
+ const R=(x,y)=>[px+(x-px)*cs-(y-py)*sn,py+(x-px)*sn+(y-py)*cs];
+ const hb=(x,y,rx,ry,c)=>{const q=R(x,y);Bb(P,q[0],q[1],rx,ry,c,1)};
  /* tail */
- bz(P,[-34,-70],[-70,-60+sp],[-100,-34-st*4],18,col[1],{br:1},7);bz(P,[-90,-42],[-110,-36],[-124,-24-st*4],8,col[1],{br:1},4);
- /* back leg far */
- S(P,[[-4,-62],[-8+st*12,-34],[-4+st*18,-6]],12,col[1],{br:2});Bb(P,2+st*18,-3,14,5,'#5a4a2a',null);
- /* body */
- Bb(P,-6,-78,40,32,col[0],1);Bb(P,12,-92,24,22,col[2],1);Bb(P,-14,-62,30,18,'#9ab070',1);
+ bz(P,[-34,-70],[-72,-62+sp],[-104,-32-st*4],21,col[1],{br:1},7);bz(P,[-94,-42],[-116,-34],[-132,-22-st*4],9,col[1],{br:1},4);
+ /* far leg */
+ S(P,[[-4,-62],[-10+st*12,-34],[-4+st*18,-6]],14,col[1],{br:2});Bb(P,2+st*18,-3,15,5,'#4a3a22',null);
+ /* body, thick thigh, belly */
+ Bb(P,-6,-78,42,34,col[0],1);Bb(P,12,-92,25,23,col[2],1);Bb(P,-14,-62,32,20,'#8a9a62',1);Bb(P,-18,-70,22,24,col[2],1);
+ for(const [x,y,r] of[[-20,-100,7],[-2,-104,6],[10,-98,5],[-30,-84,6]])Bb(P,x,y,r,r*.6,'#5a7a3a',1);
  /* near leg */
- S(P,[[-14,-62],[-22-st*12,-34],[-14-st*18,-6]],14,col[0],{br:3});Bb(P,-10-st*18,-3,16,6,'#5a4a2a',null);for(const dx of[0,7,14])L(P,-10-st*18+dx,-3,8,3,-.2,'#e8e0c8',3);
- /* spine of fern crest */
- for(let i=0;i<9;i++){const x=-30+i*7,y=-100-Math.sin(i*.4+.3)*14;L(P,x,y,16+H(i)*5,5,-PI/2+(i-4)*.12+sp*.05,'#2f7a3a',1)}
- /* neck and head */
- bz(P,[18,-96],[34,-118],[40,-134],20,col[0],{br:1},5);
- Bb(P,52,-142,28,17,col[2],1);Bb(P,64,-136,22,10,col[0],1);
- /* lower jaw opens when attacking */
- Bb(P,56,-126+bite,22,7,col[1],1);for(let i=0;i<6;i++){L(P,42+i*6,-134,5,2,PI/2,'#f4f0e0',1);L(P,42+i*6,-128+bite,5,2,-PI/2,'#f4f0e0',1)}
- Bb(P,66,-152,5,3,'#f0a030',1);Bb(P,38,-152,6,4,'#d8302a',1);
- /* tiny arms */
- S(P,[[22,-84],[34,-76],[40,-84]],5,col[0],{br:1});for(const x of[40,44])L(P,x,-82,6,2,.5,'#e8e0c8',1);
- /* flowers growing on back */
- F(P,-6,-110,6,'#e84a6a','#ffe040',1);F(P,14,-114,5,'#f0a030','#fff',1);return P}};
+ S(P,[[-14,-62],[-22-st*12,-34],[-14-st*18,-6]],17,col[0],{br:3});Bb(P,-10-st*18,-3,17,6,'#4a3a22',null);for(const dx of[0,7,14])L(P,-10-st*18+dx,-3,9,3,-.2,'#d8d0b8',3);
+ /* dark fern crest along the spine */
+ for(let i=0;i<10;i++){const x=-34+i*7,y=-100-Math.sin(i*.4+.3)*14;L(P,x,y,17+H(i)*5,5,-PI/2+(i-4)*.12+sp*.05,'#25562c',1)}
+ /* neck */
+ bz(P,[16,-94],[30,-110],[px,py],22,col[0],{br:1},5);
+ /* head: skull, snout, brow ridge, jaw, teeth */
+ hb(52,-134,26,16,col[2]);hb(74,-130,17,9,col[2]);hb(62,-143,10,3.2,'#2a3d22');hb(60,-120+bite,22,6,col[1]);hb(40,-121+bite*.45,11,7,col[1]);hb(74,-121+bite*.8,13,4,col[1]);hb(88,-134,2,2,'#1c2618');
+ for(let i=0;i<5;i++){let q=R(50+i*6.5,-126);L(P,q[0],q[1],6.5,2.2,PI/2+ang,'#eee8d4',1);q=R(48+i*6.5,-124+bite*.9);L(P,q[0],q[1],5.5,2,-PI/2+ang,'#eee8d4',1)}
+ if(sw>0){const f=sw,k=Math.sin(f*PI);Bb(P,44-26*f,-124+30*f,9*k,9*k,'#a8c070',1)}
+ /* small arms */
+ S(P,[[22,-84],[34,-76],[40,-84]],6,col[0],{br:1});for(const x of[40,44])L(P,x,-82,7,2,.5,'#d8d0b8',1);return P}};
 return{PL}})();
 
 
@@ -3559,7 +3562,7 @@ function detail(k,form='normal'){const it=S.inv[k];if(!it){modal(`<h2>Not grown 
  document.querySelectorAll('#dbox .vtabs button').forEach(bt=>bt.onclick=()=>detail(k,bt.dataset.v));$('#detail').classList.add('on')}
 /* ---------- Seed Pods ---------- */
 
-const BUILD='26.4';
+const BUILD='26.5';
 if(/github\.io$/.test(location.hostname)){fetch(location.pathname,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=/const BUILD='([^']+)'/.exec(t);if(m&&m[1]!==BUILD&&!sessionStorage.getItem('rbReload')){sessionStorage.setItem('rbReload','1');location.replace(location.pathname+'?v='+Date.now()+location.hash)}}).catch(()=>{})}
 /* free secret plant picker (one per player, after clearing World 6) */
 const SECINFO={
@@ -3863,7 +3866,7 @@ function hit(o,d,src,opt={}){if(o.dead)return;const sf=src?src.fx:{};if(d>0)play
  if(!opt.noKb&&before>.5&&o.hp/o.max<=.5&&!o.kbDone){o.kbDone=1;push(o,60)}}
 function float(x,y,txt,col){B.fx.push({x,y,vx:0,vy:-40,life:1,txt,col})}
 const hstate=u=>({block:u.fx.blockRanged&&u.blkT>0?Math.min(1,Math.max(0,(u.blkT-u.fx.blockRanged.every+.6)/.3)):0,fog:u.fx.poison&&u.a>0?Math.min(1,u.a*2):0});
-const stateOf=u=>{const f=u.fx;return{ci:u.ci||0,fold:u.fold>0?Math.min(1,u.fold*3):0,shut:u.trapV?1:0,seg:f.grow?Math.round(5+(u.rng-u.def.rng)/30):5,pulse:f.fearAura?Math.max(0,1-(u.tm.fear||0)/1.2):0,regrow:u.revived?1:0,monsoon:u.k==='mire'&&B.thunderT>0?Math.round(Math.min(1,(4-B.thunderT)/4)*40)/40:0}};
+const stateOf=u=>{const f=u.fx;return{ci:u.ci||0,eat:u.eatT>0?Math.round((1-u.eatT/1.8)*30)/30:0,fold:u.fold>0?Math.min(1,u.fold*3):0,shut:u.trapV?1:0,seg:f.grow?Math.round(5+(u.rng-u.def.rng)/30):5,pulse:f.fearAura?Math.max(0,1-(u.tm.fear||0)/1.2):0,regrow:u.revived?1:0,monsoon:u.k==='mire'&&B.thunderT>0?Math.round(Math.min(1,(4-B.thunderT)/4)*40)/40:0}};
 const ready=(u,key,every,dt,go)=>{u.tm[key]=Math.min(every,(u.tm[key]||0)+dt);if(u.tm[key]>=every&&go()){u.tm[key]=0}};
 /* auras are recomputed every frame */
 function auras(){for(const h of B.them){h.aSlow=0;h.gag=0;h.aWeak=0}if(B.defs.campion){const cs=B.carp?40:20;for(const h of B.them)h.aSlow=cs}for(const q of B.us){q.boost=0;q.guard=0}
@@ -3881,7 +3884,7 @@ function abilities(u,dt){const f=u.fx,foes=B.them,near=r=>foes.filter(h=>!h.dead
  if(f.healAura)ready(u,'heal',f.healAura.every,dt,()=>{for(const q of B.us)if(!q.dead&&!(f.healAura.noSelf&&q===u)&&Math.abs(q.x-u.x)<f.healAura.r&&q.hp<q.max&&!(q.lastHeal>B.t-f.healAura.every*.9)){q.lastHeal=B.t;healFx(q,f.healAura.amt*2+q.max*(f.healAura.pm==null?.05:f.healAura.pm))}B.fx.push({ring:1,x:u.x,y:GY-6,vx:0,vy:0,life:.7,r:f.healAura.r,col:'90,220,110'});return true});
  if(f.mast)ready(u,'mast',f.mast.every,dt,()=>{const t=near(f.mast.r);if(!t.length)return false;t.forEach(h=>hit(h,u.atk*f.mast.dmgMul,u,{noKb:1,noFx:1}));for(let i=0;i<30;i++)B.fx.push({leaf:1,x:u.x-Math.random()*f.mast.r,y:GY-230-Math.random()*60,vx:-30,vy:60,life:1.6,col:i%2?'#d8b060':'#a87a30',rot:Math.random()*6});const own=B.us.filter(q=>q.owner===u&&!q.dead).length;for(let i=0;i<f.mast.n&&own+i<18;i++)if(ucount()<60){const q=mk(Object.assign({},P.serayaSapling,{hp:Math.round(u.max*.2),atk:Math.round(u.atk*.2)}),'serayaSapling',0,u.x-70-i*24);q.owner=u;B.us.push(q)}float(u.x,GY-300,'Mast fruiting!','#a87a30');return true});
  if(f.toxAura)ready(u,'tox',.5,dt,()=>{const t=near(f.toxAura.r);if(!t.length)return false;t.forEach(h=>hit(h,f.toxAura.dps*.5*(h.def.boss?.5:1),u,{noKb:1,noFx:1}));for(let i=0;i<4;i++)B.fx.push({x:u.x-Math.random()*f.toxAura.r,y:GY-20-Math.random()*60,vx:-6,vy:-14,life:1.2,col:i%2?'#b8d84a':'#7ab83a',r:2.4,up:1});return true});
- if(f.devour){u.dvC=Math.max(0,(u.dvC||0)-dt);if(u.hp<u.max*f.devour.hpPct/100&&u.dvC<=0){let v=null,bd=1e9;for(const q of B.us)if(q!==u&&!q.dead&&!q.def.comp){const d=Math.abs(q.x-u.x);if(d<bd){bd=d;v=q}}if(v){u.dvC=2.5;u.dvN=(u.dvN||0)+1;v.revived=1;v.nRise=9;v.rose=1;v.split=1;hit(v,1e12,null,{noKb:1,noFx:1});if(u.dvN<=f.devour.max){u.atk0=u.atk0||u.atk;u.atk=Math.round(u.atk0*(1+.1*u.dvN));u.rate0=u.rate0||u.rate;u.rate=u.rate0/(1+.1*u.dvN);u.scl=1+.3*Math.pow(u.dvN/f.devour.max,1.5)}u.hp=u.max;u.a=1;healFx(u,1);B.shake=.3;B.fx.push({ring:1,x:u.x,y:GY-6,vx:0,vy:0,life:.6,r:70,col:'230,70,50'});float(u.x,GY-(u.def.hb||100)-20,u.dvN<=f.devour.max?'CHOMP! Stronger ('+u.dvN+'/'+f.devour.max+')':'CHOMP!','#d8402a')}}}
+ if(f.devour){u.dvC=Math.max(0,(u.dvC||0)-dt);u.eatT=Math.max(0,(u.eatT||0)-dt);if(u.hp<u.max*f.devour.hpPct/100&&u.dvC<=0){let v=null,bd=1e9;for(const q of B.us)if(q!==u&&!q.dead&&!q.def.comp){const d=Math.abs(q.x-u.x);if(d<bd){bd=d;v=q}}if(v){u.dvC=2.5;u.eatT=1.8;u.dvN=(u.dvN||0)+1;v.revived=1;v.nRise=9;v.rose=1;v.split=1;hit(v,1e12,null,{noKb:1,noFx:1});if(u.dvN<=f.devour.max){u.atk0=u.atk0||u.atk;u.atk=Math.round(u.atk0*(1+.1*u.dvN));u.rate0=u.rate0||u.rate;u.rate=u.rate0/(1+.1*u.dvN);u.scl=1+.3*Math.pow(u.dvN/f.devour.max,1.5)}u.hp=u.max;u.a=1;healFx(u,1);B.shake=.3;B.fx.push({ring:1,x:u.x,y:GY-6,vx:0,vy:0,life:.6,r:70,col:'230,70,50'});float(u.x,GY-(u.def.hb||100)-20,u.dvN<=f.devour.max?'CHOMP! Stronger ('+u.dvN+'/'+f.devour.max+')':'CHOMP!','#d8402a')}}}
  if(f.rockfall)ready(u,'rock',f.rockfall.every,dt,()=>{const t=near(f.rockfall.r);if(!t.length)return false;t.forEach((h,ix)=>{B.proj.push({x0:u.x-10,x1:h.x,y:GY-210,t:-ix*.05,dur:.75+Math.random()*.15,rock:1,rs:.8+Math.random()*.7,fn:()=>{if(h.dead)return;hit(h,f.rockfall.dmg,u,{noKb:1,noFx:1});h.stun=Math.max(h.stun||0,f.rockfall.stun*(h.def.boss?f.rockfall.bossPct/100:1));B.shake=Math.max(B.shake||0,.15);for(let q=0;q<8;q++)B.fx.push({x:h.x,y:GY-4,vx:(Math.random()-.5)*160,vy:-60-Math.random()*80,life:.5,col:q%2?'#b8b0a0':'#8a8678',r:2.5+Math.random()*2})}})});B.fx.push({ring:1,x:u.x,y:GY-6,vx:0,vy:0,life:.8,r:f.rockfall.r,col:'180,170,150'});B.shake=.3;float(u.x,GY-300,'Rockfall!','#8a8678');play('rockA');return true});
  if(f.mistVeil&&B.us.includes(u))ready(u,'down',25,dt,()=>{let n=0;for(const q of B.us)if(!q.dead){q.burn=0;q.slowT=0;q.poisT=0;if(q.hp<q.max){healFx(q,q.max-q.hp);n++}}for(let i=0;i<70;i++)B.fx.push({x:B.cam+Math.random()*900,y:-20,vx:-30,vy:460,life:1.4,col:'#9fd8ff',r:1.6,rain:1});float(u.x,GY-320,'Downpour!','#6aa8d8');play('downA');return true});
  if(f.pushAura)ready(u,'push',f.pushAura.every,dt,()=>{const t=near(f.pushAura.r);if(!t.length)return false;t.forEach(h=>{hit(h,f.pushAura.dmg,u,{noKb:1,noFx:1});push(h,f.pushAura.dist*(h.big?f.pushAura.bigDistPct/100:1))});B.fx.push({ring:1,x:u.x,y:GY-50,vx:0,vy:0,life:.7,r:f.pushAura.r});play('kb',300);return true});
