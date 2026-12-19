@@ -3267,13 +3267,16 @@ trex(t,w,a,o){const P=[],st=w?Math.sin(t*9):0,sp=Math.sin(t*1.5)*1.2,e=(o&&o.eat
  const hb=(x,y,rx,ry,c)=>{const q=R(x,y);Bb(P,q[0],q[1],rx,ry,c,1)};
  /* tail */
  bz(P,[-34,-70],[-72,-62+sp],[-104,-32-st*4],21,col[1],{br:1},7);bz(P,[-94,-42],[-116,-34],[-132,-22-st*4],9,col[1],{br:1},4);
- /* far leg */
- S(P,[[-4,-62],[-10+st*12,-34],[-4+st*18,-6]],14,col[1],{br:2});Bb(P,2+st*18,-3,15,5,'#4a3a22',null);
+ /* far legs: a bundle of braided root-vines that creep forward in turn */
+ for(let k=0;k<4;k++){const ph=st*(k%2?1:-1),sx=-4+(k-1.5)*5;bz(P,[sx,-66],[sx-6+ph*12+(k-1.5)*5,-36],[sx+(k-1.5)*7+ph*18,-4],6.5-k*.5,k%2?'#2f4426':'#3a5030',{br:2},6)}
+ Bb(P,2+st*18,-3,16,4.5,'#3a2c1a',null);
  /* body, thick thigh, belly */
  Bb(P,-6,-78,42,34,col[0],1);Bb(P,12,-92,25,23,col[2],1);Bb(P,-14,-62,32,20,'#8a9a62',1);Bb(P,-18,-70,22,24,col[2],1);
  for(const [x,y,r] of[[-20,-100,7],[-2,-104,6],[10,-98,5],[-30,-84,6]])Bb(P,x,y,r,r*.6,'#5a7a3a',1);
- /* near leg */
- S(P,[[-14,-62],[-22-st*12,-34],[-14-st*18,-6]],17,col[0],{br:3});Bb(P,-10-st*18,-3,17,6,'#4a3a22',null);for(const dx of[0,7,14])L(P,-10-st*18+dx,-3,9,3,-.2,'#d8d0b8',3);
+ /* near legs: thick root-vines twisting down and splaying into rootlets at the ground */
+ for(let k=0;k<5;k++){const ph=st*(k%2?-1:1),sx=-14+(k-2)*4.5;bz(P,[sx,-66],[sx-9-ph*12+(k-2)*3,-36],[sx-8+(k-2)*8-ph*18,-4],8.5-Math.abs(k-2)*1.2,['#4a6a3a','#3d5a32','#557a40','#3d5a32','#4a6a3a'][k],{br:3},6);
+  for(const d of[-1,1])S(P,[[sx-8+(k-2)*8-ph*18,-4],[sx-8+(k-2)*8-ph*18+d*9,-1]],2.2,'#6a5030',{keep:1})}
+ Bb(P,-12-st*18,-3,22,5,'#3a2c1a',null);
  /* dark fern crest along the spine */
  for(let i=0;i<10;i++){const x=-34+i*7,y=-100-Math.sin(i*.4+.3)*14;L(P,x,y,17+H(i)*5,5,-PI/2+(i-4)*.12+sp*.05,'#25562c',1)}
  /* neck */
@@ -3282,6 +3285,7 @@ trex(t,w,a,o){const P=[],st=w?Math.sin(t*9):0,sp=Math.sin(t*1.5)*1.2,e=(o&&o.eat
  hb(52,-134,26,16,col[2]);hb(74,-130,17,9,col[2]);hb(62,-143,10,3.2,'#2a3d22');hb(60,-120+bite,22,6,col[1]);hb(40,-121+bite*.45,11,7,col[1]);hb(74,-121+bite*.8,13,4,col[1]);hb(88,-134,2,2,'#1c2618');
  for(let i=0;i<5;i++){let q=R(50+i*6.5,-126);L(P,q[0],q[1],6.5,2.2,PI/2+ang,'#eee8d4',1);q=R(48+i*6.5,-124+bite*.9);L(P,q[0],q[1],5.5,2,-PI/2+ang,'#eee8d4',1)}
  if(sw>0){const f=sw,k=Math.sin(f*PI);Bb(P,44-26*f,-124+30*f,9*k,9*k,'#a8c070',1)}
+ for(const [x,y,an] of[[8,-108,-.9],[22,-112,-.6],[-8,-96,-1.2]])L(P,x,y,22,6,an+sp*.04,'#3a8a40',1);bz(P,[-20,-60],[0,-96],[24,-86],3.2,'#6a8a3a',{br:1},5);bz(P,[-30,-88],[-8,-70],[14,-64],3,'#5a7a30',{br:1},5);
  /* small arms */
  S(P,[[22,-84],[34,-76],[40,-84]],6,col[0],{br:1});for(const x of[40,44])L(P,x,-82,7,2,.5,'#d8d0b8',1);return P}};
 return{PL}})();
@@ -3562,7 +3566,7 @@ function detail(k,form='normal'){const it=S.inv[k];if(!it){modal(`<h2>Not grown 
  document.querySelectorAll('#dbox .vtabs button').forEach(bt=>bt.onclick=()=>detail(k,bt.dataset.v));$('#detail').classList.add('on')}
 /* ---------- Seed Pods ---------- */
 
-const BUILD='26.5';
+const BUILD='26.6';
 if(/github\.io$/.test(location.hostname)){fetch(location.pathname,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=/const BUILD='([^']+)'/.exec(t);if(m&&m[1]!==BUILD&&!sessionStorage.getItem('rbReload')){sessionStorage.setItem('rbReload','1');location.replace(location.pathname+'?v='+Date.now()+location.hash)}}).catch(()=>{})}
 /* free secret plant picker (one per player, after clearing World 6) */
 const SECINFO={
