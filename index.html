@@ -3312,7 +3312,7 @@ function detail(k,form='normal'){const it=S.inv[k];if(!it){modal(`<h2>Not grown 
  const txt=POT_TXT[u.k==='rimba'?'secret':u.tier==='secret'?'rare':u.tier];
  $('#dbox').innerHTML=`<div class="dhead"><img alt="" src="${cardArt(id)}"><div><h2>${u.n}</h2><p class="sm"><i>${u.sci||''}</i></p><span class="tierTag" style="background:${T.c}">${T.n}</span> ${pips(it.pot)}</div></div>
   ${f&&Object.keys(f).length>1?`<div class="vtabs">${['normal','flowering','fruiting'].filter(v=>f[v]).map(v=>`<button data-v="${v}" aria-pressed="${v===form}">${FORM_NAME[v]}${it.pot<FORM_UNLOCK[v]?' (locked)':''}</button>`).join('')}</div>`:''}
-  <p>${u.d}</p>${tagsHtml(b)}
+  <p>${u.d}</p>${typeof SECINFO!=='undefined'&&SECINFO[k]?`<p class="sm"><b>In your team:</b> ${SECINFO[k].pas}</p><p class="sm"><b>Awakened (on the field):</b> ${SECINFO[k].awk}</p>`:''}${tagsHtml(b)}
   <div class="dstats"><span>Water ${b.cost}</span><span>HP ${b.hp}</span><span>Atk ${b.atk}</span><span>Reach ${u.rng}</span><span>Speed ${u.spd}</span><span>Cooldown ${b.cd}s</span></div>
   <p class="sm">Copies: ${it.copies}. ${it.pot>=7?'Max potential reached. More copies turn into Sap.':`${1} more cop${''}y for the next level.`}</p>
   <h3 style="margin:4px 0">Potential</h3><ol class="plist">${txt.map((t,i)=>`<li class="${it.pot>i?'ok':''}">Level ${i+1}: ${t}</li>`).join('')}</ol>
@@ -3321,7 +3321,7 @@ function detail(k,form='normal'){const it=S.inv[k];if(!it){modal(`<h2>Not grown 
  document.querySelectorAll('#dbox .vtabs button').forEach(bt=>bt.onclick=()=>detail(k,bt.dataset.v));$('#detail').classList.add('on')}
 /* ---------- Seed Pods ---------- */
 
-const BUILD='24.5';
+const BUILD='24.6';
 if(/github\.io$/.test(location.hostname)){fetch(location.pathname,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=/const BUILD='([^']+)'/.exec(t);if(m&&m[1]!==BUILD&&!sessionStorage.getItem('rbReload')){sessionStorage.setItem('rbReload','1');location.replace(location.pathname+'?v='+Date.now()+location.hash)}}).catch(()=>{})}
 /* free secret plant picker (one per player, after clearing World 6) */
 const SECINFO={
