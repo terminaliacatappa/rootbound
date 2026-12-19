@@ -63,7 +63,7 @@ select{font:inherit;font-size:16px;border-radius:6px;border:0;padding:6px;backgr
 #rDone{position:sticky;bottom:10px;z-index:2;box-shadow:0 4px 16px #0008}
 .gc{--tb:#f3ead6}.gc img{background:var(--tb);border-radius:4px}
 .tags{display:flex;gap:3px;flex-wrap:wrap;justify-content:center;margin:2px 0}.tags span{font-size:10px;line-height:1.3;color:#fff;border-radius:3px;padding:0 4px;font-weight:600}#dbox .does{display:block;font-size:14px;text-align:center;-webkit-line-clamp:unset;margin:4px 0}.does{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:10px;line-height:1.2;color:#5a4a36;margin:1px 2px 2px;min-height:2.4em}
-.gc.in{box-shadow:0 0 0 3px #2d2a22,var(--sh)}.gc.in::before{content:'✓';position:absolute;top:2px;left:4px;font-weight:700;color:#2d2a22;z-index:2}.gc{position:relative}
+.gc.in{box-shadow:0 0 0 3px #2d2a22,var(--sh)}.gc.in::before{content:'✓';position:absolute;top:2px;left:4px;font-weight:700;color:#2d2a22;z-index:2}@keyframes secShake{0%,60%,100%{transform:rotate(-1deg)}65%{transform:rotate(-5deg) translateX(-3px)}70%{transform:rotate(5deg) translateX(3px)}75%{transform:rotate(-5deg) translateX(-3px)}80%{transform:rotate(4deg)}85%{transform:rotate(-2deg)}}.gc{position:relative}
 .gc .fr{display:flex;gap:2px;margin-top:3px}.gc .fr button{font-size:10px;padding:2px 5px;border-radius:4px;background:#efe4cc}.gc .fr button[aria-pressed=true]{background:#2d2a22;color:#fff}.gc .fr button:disabled{opacity:.4}
 .gc.maxp{box-shadow:0 0 10px 2px var(--tc),var(--sh)}.gc.maxp::after{content:'';position:absolute;inset:0;pointer-events:none;border-radius:6px;background:radial-gradient(circle at 18% 22%,#fff 0 1.6px,#0000 2.6px),radial-gradient(circle at 78% 14%,#fff 0 1.3px,#0000 2.3px),radial-gradient(circle at 64% 58%,#fff 0 1.6px,#0000 2.6px),radial-gradient(circle at 30% 70%,#fff 0 1.1px,#0000 2px);animation:spark 1.8s ease-in-out infinite}
 .gc.maxp.alt::after{animation-delay:.9s}@keyframes spark{0%,100%{opacity:.15}50%{opacity:1}}
@@ -140,7 +140,7 @@ select{font:inherit;font-size:16px;border-radius:6px;border:0;padding:6px;backgr
    <h1>Rootbound</h1>
    <p>The plants are pushing back.</p>
    <div class="row"><button class="btn" id="goBattle">Battle</button><button class="btn alt" id="goTeam">Team</button></div>
-   <div class="row" id="secRow" style="display:none"><button class="btn alt" id="secBtn">🎁 Pick a free secret plant</button></div>
+   <div class="row" id="secRow" style="display:none"><button class="btn" id="secBtn" style="background:#d9302a;color:#fff;animation:secShake 1.4s infinite"><b style="display:inline-block;background:#fff;color:#d9302a;border-radius:50%;width:26px;height:26px;line-height:26px;margin-right:8px">!</b>Pick a free secret plant</button></div>
    <div class="row"><button class="btn pod" id="goPods">Seed Pods</button><button class="btn ghost" id="goGreen">Greenhouse</button></div>
    <div class="row"><button class="btn ghost small" id="snd">Settings</button><button class="btn ghost small" id="goCode">Redeem code</button></div>
    <div class="stat" id="record">No battles yet</div>
