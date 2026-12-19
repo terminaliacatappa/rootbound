@@ -443,7 +443,7 @@ STAGES.push(...[
 const mo7=[[],['fog'],['mist'],['fog','litter'],['mist','rush'],['fog','fireworks'],['fog','mist','rush'],['fog','mist','litter']],mo8=[['dark'],['dark','litter'],['dark','mist'],['dark','rush'],['dark','fireworks'],['dark','mist','litter'],['dark','rush','fireworks'],['dark','mist','rush']];
 const m7=[5.4,5.6,5.8,6.1,6.4,6.7,7.1,7.6],m8=[6,6.2,6.5,6.8,7.1,7.5,8,8.6],b7=[58000,60500,63000,66000,69000,72000,75000,78000],b8=[80000,83000,86500,90000,94000,98000,101000,104000];
 for(const W of[7,8]){for(let i=0;i<8;i++){const src=STAGES[40+i];let alt=0;const mp=e=>W===7?(e==='netter'?'hiker':e==='angler'?(alt++%2?'droner':'selfie'):e==='gaffer'||e==='skipper'?'porter':'runner'):(e==='netter'?'spelunker':e==='angler'?'blaster':e==='gaffer'||e==='skipper'?'quarryman':'scrambler');
- STAGES.push({n:(W===7?n7:n8)[i],world:W,boss:W===7?'guidechief':'cementbaron',mods:(W===7?mo7:mo8)[i].slice(),base:(W===7?b7:b8)[i],m:(W===7?m7:m8)[i],seeds:(W===7?1520:1720)+i*(W===7?25:25),w:src.w.map(w=>Object.assign({},w,{e:mp(w.e)}))})}}})();
+ STAGES.push({n:(W===7?n7:n8)[i],world:W,boss:W===7?'guidechief':'cementbaron',mods:(W===7?mo7:mo8)[i].slice(),base:Math.round((W===7?b7:b8)[i]*1.15),m:+((W===7?m7:m8)[i]*1.25).toFixed(2),seeds:(W===7?1520:1720)+i*(W===7?25:25),w:src.w.map(w=>Object.assign({},w,{e:mp(w.e)},w.ev?{ev:+(w.ev*.88).toFixed(2)}:{}))})}}})();
 for(const st of STAGES){if(st.world>=5)st.m=+(st.m*1.3).toFixed(2);if(st.world===4)st.m=+(st.m*1.25).toFixed(2);if(st.world===2)st.m=+(st.m*1.1).toFixed(2);if(st.world===3)st.m=+(st.m*1.2).toFixed(2)}
 STAGES.forEach((st,i)=>{if(i<14)return;st.m=+(st.m*(i<16?.92:.85)).toFixed(2);for(const w of st.w)if(w.hp==null&&w.ev)w.ev=+(w.ev*1.15).toFixed(1)});
 STAGES[7].final='foremanX';STAGES[15].final='chairX';STAGES[23].final='devX';STAGES[31].final='baronX';STAGES[39].final='kingX';STAGES[47].final='fleetX';STAGES[55].final='summitX';STAGES[63].final='emperorX';
@@ -3321,7 +3321,7 @@ function detail(k,form='normal'){const it=S.inv[k];if(!it){modal(`<h2>Not grown 
  document.querySelectorAll('#dbox .vtabs button').forEach(bt=>bt.onclick=()=>detail(k,bt.dataset.v));$('#detail').classList.add('on')}
 /* ---------- Seed Pods ---------- */
 
-const BUILD='24.6';
+const BUILD='24.7';
 if(/github\.io$/.test(location.hostname)){fetch(location.pathname,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=/const BUILD='([^']+)'/.exec(t);if(m&&m[1]!==BUILD&&!sessionStorage.getItem('rbReload')){sessionStorage.setItem('rbReload','1');location.replace(location.pathname+'?v='+Date.now()+location.hash)}}).catch(()=>{})}
 /* free secret plant picker (one per player, after clearing World 6) */
 const SECINFO={
