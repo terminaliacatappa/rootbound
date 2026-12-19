@@ -3331,7 +3331,7 @@ const SECINFO={
  cloudweaver:{pas:'<b>Mist veil:</b> 10% of human attacks miss while it is in your team.',awk:'On the field: <b>40% of attacks miss</b>, and every 25 s a downpour heals every plant to full.',ex:'Surviving big hits and long fights.',wk:'Slow and gentle: little damage of its own. Costs 1900 water.'},
  livingmtn:{pas:'<b>Stone roots:</b> your base tree has +15% HP and takes 15% less damage.',awk:'On the field: <b>+30% HP and 30% less damage</b> for the base, and a rockfall every 10 s stuns the humans around it.',ex:'Defence: protecting the base tree. Humans barely scratch it.',wk:'Crawls very slowly, and costs 2000 water.'}};
 const SECK=['rimba','catsugi','oasis','gaia','mire','cloudweaver','livingmtn'];
-function secEligible(){return !!S.clr[47]&&!S.secretPick}
+function secEligible(){return !!S.clr[0]&&!S.secretPick}
 function secChip(){const r=$('#secRow');if(r)r.style.display=secEligible()?'':'none'}
 function secretPicker(){if(!secEligible())return;
  const spd=u=>u.spd>=40?'fast':u.spd>=16?'medium':u.spd>=8?'slow':'very slow';
@@ -3339,7 +3339,7 @@ function secretPicker(){if(!secEligible())return;
  <p class="sm" style="margin:6px 0">${u.d||''}</p><p class="sm" style="margin:4px 0"><b>Stats:</b> HP ${u.hp.toLocaleString()} · Attack ${u.atk}${u.atk<1?' (none)':''} · Range ${u.rng} · Speed ${spd(u)}</p>
  <p class="sm" style="margin:4px 0"><b>In your team:</b> ${i.pas}</p><p class="sm" style="margin:4px 0"><b>Awakened:</b> ${i.awk}</p>
  <p class="sm" style="margin:4px 0;color:#2f7a3a"><b>Excels at:</b> ${i.ex}</p><p class="sm" style="margin:4px 0;color:#a8402a"><b>Weak at:</b> ${i.wk}</p><button class="btn small secPick" data-k="${k}">Choose ${u.n}</button></div>`};
- modal(`<h2>Pick a free secret plant</h2><p class="sm">You cleared World 6! Choose <b>one</b> secret plant for free. It starts at potential 0 and can still grow from duplicates. Each secret plant has a <b>team power</b> that works whenever it is in your team, and a stronger <b>awakened</b> power while it stands on the field.</p><div style="max-height:56vh;overflow:auto">${SECK.filter(k=>P[k]&&hasArt(k)).map(card).join('')}</div>`,[['Decide later','ghost',()=>{}]]);
+ modal(`<h2>Pick a free secret plant</h2><p class="sm">Nice work clearing your first stage! Choose <b>one</b> secret plant for free. It starts at potential 0 and can still grow from duplicates. Each secret plant has a <b>team power</b> that works whenever it is in your team, and a stronger <b>awakened</b> power while it stands on the field.</p><div style="max-height:56vh;overflow:auto">${SECK.filter(k=>P[k]&&hasArt(k)).map(card).join('')}</div>`,[['Decide later','ghost',()=>{}]]);
  document.querySelectorAll('#mbox .secPick').forEach(b=>b.onclick=()=>{const k=b.dataset.k;modal(`<h2>Take ${P[k].n}?</h2><p>You only get one free secret plant, so choose carefully.</p>`,[['Yes, it\'s mine','',()=>{const it=S.inv[k]||(S.inv[k]={copies:0,pot:0,got:Date.now()});it.copies=Math.min(8,it.copies+1);it.pot=Math.min(7,it.copies-1);S.secretPick=k;save();secChip();modal(`<h2>${P[k].n} is yours!</h2><p>Find it in the Team screen. Put it in your team to get its team power.</p>`,[['Great','',()=>{}]])}],['Back','ghost',()=>secretPicker()]])})}
 $('#secBtn').onclick=secretPicker;
 setInterval(()=>{try{secChip();if(!window.__secAsk&&secEligible()&&document.getElementById('home').classList.contains('on')&&!$('#modal').classList.contains('on')){window.__secAsk=1;secretPicker()}}catch(e){}},2000);
