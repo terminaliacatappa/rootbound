@@ -3321,6 +3321,8 @@ function detail(k,form='normal'){const it=S.inv[k];if(!it){modal(`<h2>Not grown 
  document.querySelectorAll('#dbox .vtabs button').forEach(bt=>bt.onclick=()=>detail(k,bt.dataset.v));$('#detail').classList.add('on')}
 /* ---------- Seed Pods ---------- */
 
+const BUILD='24.4';
+if(/github\.io$/.test(location.hostname)){fetch(location.pathname,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=/const BUILD='([^']+)'/.exec(t);if(m&&m[1]!==BUILD&&!sessionStorage.getItem('rbReload')){sessionStorage.setItem('rbReload','1');location.replace(location.pathname+'?v='+Date.now()+location.hash)}}).catch(()=>{})}
 /* free secret plant picker (one per player, after clearing World 6) */
 const SECINFO={
  rimba:{pas:'<b>Second bloom:</b> while it is in your team, every plant that dies rises once at half HP.',awk:'On the field: plants rise at <b>full HP, twice each</b>, and gain +30% attack.',ex:'Never staying dead. Great for late waves and bosses.',wk:'Costs a full Rain (2200 water) and only arrives after 2 minutes.'},
