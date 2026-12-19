@@ -518,7 +518,12 @@ const TR=[
  lead:{duty:.125,vol:.07,vib:1,oct:0},arp:{duty:.5,vol:.035,pat:'0..1..2.3..2..1.',oct:12},bass:'r.......r.o.....',pad:{vol:.035},
  kick:'x.......x.......',snare:'........x.......',hat:'..x...x...x...x.',tek:true,
  chords:[ch('D2','D4','F4','A4','C5'),ch('Bb1','Bb3','D4','F4','A4'),ch('G2','G3','Bb3','D4','F4'),ch('A2','A3','C#4','E4','G4'),ch('D2','D4','F4','A4','C5'),ch('Bb1','Bb3','D4','F4','A4'),ch('G2','G3','Bb3','D4','F4'),ch('A2','A3','C#4','E4','G4')],
- melody:'A5:6 D6:2 F6:4 E6:4  D6:6 F6:2 D6:4 Bb5:4  Bb5:4 D6:4 G6:4 F6:2 D6:2  C#6:6 E6:2 A6:4 G6:2 E6:2  F6:4 A6:4 G6:4 F6:2 E6:2  D6:4 F6:2 D6:2 Bb5:8  D6:4 G6:4 Bb6:4 A6:2 G6:2  A6:6 G6:2 F6:2 E6:2 D6:4'}
+ melody:'A5:6 D6:2 F6:4 E6:4  D6:6 F6:2 D6:4 Bb5:4  Bb5:4 D6:4 G6:4 F6:2 D6:2  C#6:6 E6:2 A6:4 G6:2 E6:2  F6:4 A6:4 G6:4 F6:2 E6:2  D6:4 F6:2 D6:2 Bb5:8  D6:4 G6:4 Bb6:4 A6:2 G6:2  A6:6 G6:2 F6:2 E6:2 D6:4'},
+{id:'w6i',introOf:'w6',next:'w6',loops:2,name:'World 6 intro: Drowned bell',desc:'Slow D minor, a lone low lantern-bell melody with long silences, deep drone, almost no drums',bpm:66,sw:.04,
+ lead:{duty:.125,vol:.06,vib:1,oct:-12},arp:{duty:.5,vol:.022,pat:'0...1...2...1...',oct:0},bass:'r.......r.......',pad:{vol:.055},
+ kick:'x...............',snare:'................',hat:'................',tek:true,
+ chords:[ch('D2','D3','F3','A3','C4'),ch('Bb1','Bb2','D3','F3','A3'),ch('G2','G2','Bb2','D3','F3'),ch('A2','A2','C#3','E3','G3'),ch('D2','D3','F3','A3','C4'),ch('Bb1','Bb2','D3','F3','A3'),ch('G2','G2','Bb2','D3','F3'),ch('A2','A2','C#3','E3','G3')],
+ melody:'D6:6 -:2 F6:4 E6:4  D6:8 -:4 Bb5:4  Bb5:6 -:2 D6:4 C6:4  C#6:12 -:4  D6:6 -:2 F6:4 G6:4  F6:8 D6:4 Bb5:4  G6:6 -:2 Bb6:4 A6:4  E6:8 C#6:4 -:4'}
 ];
 for(const t of TR){t.ev={};let p=0;for(const tok of t.melody.trim().split(/\s+/)){const [n,l]=tok.split(':');const len=+l;if(n!=='-')t.ev[p]={m:midi(n),len};p+=len}t.steps=p;if(p!==128)0}
 
@@ -539,11 +544,11 @@ function playStep(T,n){const sd=60/T.bpm/4,b=Math.floor(n/16)%8,s=n%16,C=T.chord
  if(T.kick[s]==='x')kick(t,T.tek?.2:.26,T.tek?95:150,T.tek?55:45,T.tek?.2:.14);
  if(T.snare[s]==='x'){if(T.tek){noise(t,.05,.1,3500,2);tone('triangle',hz(88),t,.06,.05,0,0)}else{noise(t,.13,.11,1500);tone('triangle',hz(52),t,.08,.07,0,0)}}
  const h=T.hat[s];if(h==='x')noise(t,.035,T.tek?.03:.045,7000);else if(h==='o')noise(t,.14,.05,6000)}
-function sched(){const T=cur;if(!T||!AC)return;if(AC.state!=='running'){nextT=AC.currentTime+.1;return}const sd=60/T.bpm/4;if(nextT<AC.currentTime)nextT=AC.currentTime+.05;while(nextT<AC.currentTime+.2){playStep(T,step);nextT+=sd;step++}}
+function sched(){let T=cur;if(!T||!AC)return;if(AC.state!=='running'){nextT=AC.currentTime+.1;return}if(nextT<AC.currentTime)nextT=AC.currentTime+.05;while(nextT<AC.currentTime+.2){const sd=60/T.bpm/4;playStep(T,step);nextT+=sd;step++;if(T.next&&step>=128*T.loops){T=cur=TR.find(x=>x.id===T.next);step=0}}}
 function stopNow(fade=.4){clearInterval(timer);timer=null;cur=null;if(master&&AC){const g=master;master=null;try{g.gain.cancelScheduledValues(AC.currentTime);g.gain.setValueAtTime(g.gain.value,AC.currentTime);g.gain.linearRampToValueAtTime(0,AC.currentTime+fade);setTimeout(()=>{try{g.disconnect()}catch(e){}},fade*1000+200)}catch(e){}}}
 function start(T){stopNow(.3);try{ctx();if(!noiseBuf){noiseBuf=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
  master=AC.createGain();master.gain.setValueAtTime(0,AC.currentTime);master.gain.linearRampToValueAtTime(.42*(S.vMus==null?.7:S.vMus)/.7,AC.currentTime+.5);master.connect(AC.destination);cur=T;step=0;nextT=AC.currentTime+.08;if(AC.state!=='running')AC.resume();sched();timer=setInterval(sched,25)}catch(e){cur=null}}
-function apply(){if(!S.snd||S.mus===0||document.hidden||!want){stopNow(want?.2:.8);return}if(cur&&cur.id===want)return;const T=TR.find(x=>x.id===want);if(T)start(T)}
+function apply(){if(!S.snd||S.mus===0||document.hidden||!want){stopNow(want?.2:.8);return}if(cur&&(cur.id===want||cur.introOf===want))return;const T=TR.find(x=>x.introOf===want)||TR.find(x=>x.id===want);if(T)start(T)}
 const api={want(id){want=id;apply()},apply,vol(){if(master&&AC)master.gain.value=.42*(S.vMus==null?.7:S.vMus)/.7}};
 addEventListener('pointerdown',()=>{if(AC&&AC.state!=='running')AC.resume();if(want&&!cur)apply()},true);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopNow(.1);else apply()});
@@ -3082,8 +3087,31 @@ function healFx(q,amt){play('heal',700);if(q.burn>0){q.burn=0;float(q.x,GY-(q.de
 function strikeFx(u,dir){if(GQ()<3)return;const g=agr(u);if(!g||g==='vine'||g==='carn'||B.fx.length>260)return;const h=u.def.hb||54,n=g==='tree'?7:g==='palm'?3:2;
  for(let i=0;i<n;i++)B.fx.push({leaf:1,x:u.x+dir*h*.2,y:GY-h*(.5+Math.random()*.4),vx:dir*(50+Math.random()*90),vy:-30-Math.random()*50,life:1,col:u.def.lc||'#4caf35',rot:Math.random()*6});
  if(g==='tree'||g==='shrub')for(let i=0;i<(g==='tree'?4:2);i++)B.fx.push({x:u.x+dir*(10+Math.random()*25),y:GY-3,vx:dir*(20+Math.random()*50),vy:-8-Math.random()*15,life:.5,col:'#d8c8a0',r:3.5})}
+/* World 6 gloomier background options. gloom(c,cam,sc,cw,ch,oy,t,v,GY): draw AFTER the current bg+ground (it tints and adds fog, dead trees, wisps). v=1 overcast, 2 dead trees and fog, 3 night. */
+function w6gloom(c,cam,sc,cw,ch,oy,t,v,GY){const H=x=>{const q=Math.sin(x*12.9898+3.7)*43758.5453;return q-Math.floor(q)};
+ const gy=oy+GY*sc;
+ c.save();c.globalCompositeOperation='multiply';
+ const g=c.createLinearGradient(0,oy,0,gy+40*sc);
+ if(v===3){g.addColorStop(0,'#27425a');g.addColorStop(.6,'#3a5a66');g.addColorStop(1,'#3a4a3a')}
+ else if(v===2){g.addColorStop(0,'#6a7e7a');g.addColorStop(.6,'#84998c');g.addColorStop(1,'#6a7458')}
+ else{g.addColorStop(0,'#7d9490');g.addColorStop(.6,'#9aae9f');g.addColorStop(1,'#7a8664')}
+ c.fillStyle=g;c.fillRect(0,0,cw,ch);c.restore();
+ const X3=x=>(x-cam*.3)*sc,Y=y=>oy+y*sc;
+ if(v===3){const mx=cw*.2,my=oy+70*sc;c.fillStyle='rgba(120,160,190,.25)';c.beginPath();c.arc(mx,my,52*sc,0,7);c.fill();c.fillStyle='#d8e8f0';c.beginPath();c.arc(mx,my,22*sc,0,7);c.fill();c.fillStyle='#b8ccd8';c.beginPath();c.arc(mx-6*sc,my-4*sc,5*sc,0,7);c.arc(mx+7*sc,my+6*sc,3.4*sc,0,7);c.fill()}
+ else{c.fillStyle='rgba(200,215,205,.45)';c.beginPath();c.arc(cw*.2,oy+70*sc,34*sc,0,7);c.fill()}
+ if(v>=2){const col=v===3?'#16222a':'#2b3a2f';c.strokeStyle=col;c.lineCap='round';
+  for(const [x,s] of[[40,1],[250,1.25],[520,.9],[790,1.3],[1060,1],[1330,1.2],[1560,.95]]){const bx=X3(x),by=Y(GY-26);c.lineWidth=6*s*sc;c.beginPath();c.moveTo(bx,by);c.quadraticCurveTo(bx+8*s*sc,Y(GY-70*s),bx-4*s*sc,Y(GY-120*s));c.stroke();
+   for(let b=0;b<5;b++){const d=b%2?1:-1,y0=GY-60*s-b*14*s,ln=(34-b*3)*s;c.lineWidth=(3.4-b*.4)*s*sc;c.beginPath();c.moveTo(bx,Y(y0));c.quadraticCurveTo(bx+d*ln*.5*sc,Y(y0-12*s),bx+d*ln*sc,Y(y0-8*s-b*6*s));c.stroke();
+    c.lineWidth=1.3*sc;for(let m=0;m<3;m++){const mxx=bx+d*(ln*(.3+m*.25))*sc,sw=Math.sin(t*.9+b+m+x)*2.2;c.beginPath();c.moveTo(mxx,Y(y0-8*s));c.quadraticCurveTo(mxx+sw*sc,Y(y0+4*s),mxx+sw*1.5*sc,Y(y0+(14+H(b+m+x)*12)*s));c.stroke()}}}}
+ const fog=(y,h,a,sp,ph)=>{const x0=((t*sp+ph*300)%(cw+400))-400;for(let i=0;i<3;i++){const x=x0+i*(cw+400)/1.4;const gg=c.createRadialGradient(x+300,y,10,x+300,y,260*sc);gg.addColorStop(0,'rgba('+(v===3?'150,180,200':'205,220,210')+','+a+')');gg.addColorStop(1,'rgba(200,215,205,0)');c.save();c.translate(0,y);c.scale(1,h/260);c.translate(0,-y);c.fillStyle=gg;c.fillRect(x+300-262*sc,y-262*sc,524*sc,524*sc);c.restore()}};
+ const fa=v===1?.22:v===2?.34:.26;
+ fog(Y(GY-30),70*sc,fa,14,0);fog(Y(GY-70),90*sc,fa*.8,9,1);fog(Y(GY-8),50*sc,fa*1.1,19,2);
+ if(v===3){for(let i=0;i<9;i++){const x=((i*173+40)%cw),y=Y(GY-20-(i*37%70))+Math.sin(t*.8+i)*5*sc,r=(2.2+H(i)*1.6)*sc;const gg=c.createRadialGradient(x,y,0,x,y,r*7);gg.addColorStop(0,'rgba(190,255,170,.85)');gg.addColorStop(.3,'rgba(120,230,140,.35)');gg.addColorStop(1,'rgba(120,230,140,0)');c.fillStyle=gg;c.fillRect(x-r*7,y-r*7,r*14,r*14);c.fillStyle='#eaffd8';c.beginPath();c.arc(x,y,r,0,7);c.fill()}}
+ /* edge vignette */
+ const vg=c.createRadialGradient(cw/2,oy+GY*sc*.55,cw*.25,cw/2,oy+GY*sc*.55,cw*.75);vg.addColorStop(0,'rgba(10,20,15,0)');vg.addColorStop(1,'rgba(10,20,15,'+(v===3?.45:.32)+')');c.fillStyle=vg;c.fillRect(0,0,cw,ch)}
+
 function drawBg(c,cam,sc,cw,ch,oy,t,k,night){
- if(night===6){W6ART.bg(c,cam,sc,cw,ch,oy,t,k,GY,W,wave);const gy=oy+GY*sc;wave(c,-200,W+200,GY,1.2,'#5e8a68',sc,cam,1,oy,ch);ART.ground(c,cam,sc,ch,oy,gy,W);return}
+ if(night===6){W6ART.bg(c,cam,sc,cw,ch,oy,t,k,GY,W,wave);const gy=oy+GY*sc;wave(c,-200,W+200,GY,1.2,'#5e8a68',sc,cam,1,oy,ch);ART.ground(c,cam,sc,ch,oy,gy,W);w6gloom(c,cam,sc,cw,ch,oy,t,3,GY);return}
  if(night===5){W5ART.bg(c,cam,sc,cw,ch,oy,t,k,GY,W,wave);const gy=oy+GY*sc;wave(c,-200,W+200,GY,1.2,'#7fae5a',sc,cam,1,oy,ch);ART.ground(c,cam,sc,ch,oy,gy,W);return}
  if(night===4){W4ART.bg(c,cam,sc,cw,ch,oy,t,k,GY,W,wave);const gy=oy+GY*sc;wave(c,-200,W+200,GY,1.2,'#e4c88e',sc,cam,1,oy,ch);ART.ground(c,cam,sc,ch,oy,gy,W);return}
  if(night===3){W3ART.bg(c,cam,sc,cw,ch,oy,t,k,GY,W,wave);const gy=oy+GY*sc;wave(c,-200,W+200,GY,1.2,'#c8b48e',sc,cam,1,oy,ch);ART.ground(c,cam,sc,ch,oy,gy,W);return}
