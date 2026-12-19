@@ -3321,7 +3321,7 @@ function detail(k,form='normal'){const it=S.inv[k];if(!it){modal(`<h2>Not grown 
  document.querySelectorAll('#dbox .vtabs button').forEach(bt=>bt.onclick=()=>detail(k,bt.dataset.v));$('#detail').classList.add('on')}
 /* ---------- Seed Pods ---------- */
 
-const BUILD='24.4';
+const BUILD='24.5';
 if(/github\.io$/.test(location.hostname)){fetch(location.pathname,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=/const BUILD='([^']+)'/.exec(t);if(m&&m[1]!==BUILD&&!sessionStorage.getItem('rbReload')){sessionStorage.setItem('rbReload','1');location.replace(location.pathname+'?v='+Date.now()+location.hash)}}).catch(()=>{})}
 /* free secret plant picker (one per player, after clearing World 6) */
 const SECINFO={
@@ -3556,7 +3556,7 @@ function startBattle2(si,auto){STAGE=STAGES[si];S.lastStage=si;MUS.want(['w1','w
 function buyRain(){if(!B||B.over||B.can>=6)return false;const c=canCost();if(B.water<c){play('poor',250);return false}B.water-=c;B.can++;play('confirm');float(PB-60,GY-170,'Rain up!','#5fd0ff');if(!B.auto)B.rec.push([B.t,'#r']);return true}
 $('#can').onpointerdown=e=>{e.preventDefault();buyRain()};
 const recEnc=r=>r.map(e=>(+e[0].toFixed(1))+':'+e[1]).join(';'),recDec=s=>s?s.split(';').map(x=>{const i=x.indexOf(':');return[+x.slice(0,i),x.slice(i+1)]}):[];
-function autoToggle(){if(!B||B.over)return;const r=(S.recs||{})[B.si]||{team:[],ev:''};if(!(S.recs||{})[B.si]&&!S.clr[B.si])return;B.auto^=1;$('#autoB').classList.toggle('on',!!B.auto);$('#autoB').textContent=B.auto?'Auto: on':'Auto';if(!B.auto){B.speed=B.spd0||1;$('#speed').textContent=B.speed+'x';return}B.spd0=B.speed;B.speed=3;$('#speed').textContent='3x';B.usedAuto=1;
+function autoToggle(){if(!B||B.over)return;const r=(S.recs||{})[B.si]||{team:[],ev:''};if(!(S.recs||{})[B.si]&&!S.clr[B.si])return;B.auto^=1;$('#autoB').classList.toggle('on',!!B.auto);$('#autoB').textContent=B.auto?'Auto: on':'Auto';if(!B.auto){B.speed=B.spd0||1;$('#speed').textContent=B.speed+'x';return}B.spd0=B.speed;B.speed=4;$('#speed').textContent='4x';B.usedAuto=1;
  const same=r.team.slice().sort().join()===Object.keys(B.defs).sort().join();B.autoSimple=!same||!r.ev;B.aev=recDec(r.ev);B.ai=B.aev.findIndex(e=>e[0]>=B.t-.05);if(B.ai<0)B.ai=B.aev.length;B.rT=B.aev.filter(e=>e[1]==='#r').map(e=>e[0]);
  float((EB+PB)/2,GY-200,same&&r.ev?'Auto: replaying your winning run':'Simple Auto (no matching saved run)','#ffd447')}
 function autoStep(dt){if(!B.auto||B.over)return;
@@ -3574,7 +3574,7 @@ function autoStep(dt){if(!B.auto||B.over)return;
  const u=B.defs[e[1]];if(!u||(B.mods.budget&&u.cost>B.mods.budget)){B.ai++;return}
  if(B.water>=u.cost&&!(B.cds[e[1]]>0)&&B.us.length<60){deploy(e[1]);B.ai++}}
 
-$('#speed').onclick=()=>{B.speed=B.speed%3+1;$('#speed').textContent=B.speed+'x'};
+$('#speed').onclick=()=>{B.speed=B.speed%(B.auto?4:3)+1;$('#speed').textContent=B.speed+'x'};
 $('#pause').onclick=()=>{if(!B||B.over)return;B.paused=1;modal('<h2>Paused</h2>',[['Resume','',()=>{B.paused=0;last=performance.now()}],['Give up','ghost',()=>end(0)]])};
 const ucount=()=>{let n=0;for(const q of B.us)if(!q.def.comp)n++;return n};
 function deploy(k){if(!B||B.over||B.paused)return;const u=B.defs[k];if(B.mods.budget&&u.cost>B.mods.budget){play('poor',250);float(PB-80,GY-150,'Over budget!','#c43a2a');return}if(B.water<u.cost||(B.cds[k]||0)>0||ucount()>=60){play('poor',250);return}
