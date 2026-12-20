@@ -3576,7 +3576,7 @@ function detail(k,form='normal'){const it=S.inv[k];if(!it){modal(`<h2>Not grown 
  document.querySelectorAll('#dbox .vtabs button').forEach(bt=>bt.onclick=()=>detail(k,bt.dataset.v));$('#detail').classList.add('on')}
 /* ---------- Seed Pods ---------- */
 
-const BUILD='27.7';
+const BUILD='27.8';
 if(/github\.io$/.test(location.hostname)){fetch(location.pathname,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=/const BUILD='([^']+)'/.exec(t);if(m&&m[1]!==BUILD&&!sessionStorage.getItem('rbReload')){sessionStorage.setItem('rbReload','1');location.replace(location.pathname+'?v='+Date.now()+location.hash)}}).catch(()=>{})}
 /* free secret plant picker (one per player, after clearing World 6) */
 const SECINFO={
@@ -4091,7 +4091,7 @@ function render(){
 let shown={};
 function ui(){const w=Math.floor(B.water),m=maxW();$('#wFill').style.width=(B.water/m*100)+'%';const wt=w+' / '+m;if(shown.w!==wt){$('#wTxt').textContent='💧 '+wt;shown.w=wt}
  const cc=B.can>=6?'Max':canCost();if(shown.cc!==cc){$('#canCost').textContent=cc==='Max'?'Max':cc+' water';shown.cc=cc}$('#can').disabled=B.can>=6||B.water<canCost();
- document.querySelectorAll('.slot[data-k]').forEach(b=>{const k=b.dataset.k,cd=B.cds[k]||0;const cost=B.defs[k].cost;b.classList.toggle('no',B.water<cost||cd>0);const need=Math.max(0,Math.ceil((cost-700)/250));let rt=b.querySelector('.rt');if(need>B.can){if(!rt){rt=document.createElement('span');rt.className='rt';b.prepend(rt)}rt.textContent='Rain '+need}else if(rt)rt.remove();const sv=cd<=0&&B.water<cost&&need<=B.can;b.classList.toggle('sv',sv);if(sv)b.style.setProperty('--sv',(B.water/cost*100).toFixed(1)+'%');b.lastElementChild.style.height=(cd/B.defs[k].cd*100)+'%'});
+ document.querySelectorAll('.slot[data-k]').forEach(b=>{const k=b.dataset.k,cd=B.cds[k]||0;const cost=B.defs[k].cost;const lk=k==='trex'&&B.us.some(q=>q.k==='trex'&&!q.dead);b.classList.toggle('ban',lk);const lm=b.querySelector('.lim');if(lm)lm.textContent=lk?'In play':'Limited: 1';b.classList.toggle('no',B.water<cost||cd>0||lk);const need=Math.max(0,Math.ceil((cost-700)/250));let rt=b.querySelector('.rt');if(need>B.can){if(!rt){rt=document.createElement('span');rt.className='rt';b.prepend(rt)}rt.textContent='Rain '+need}else if(rt)rt.remove();const sv=cd<=0&&B.water<cost&&need<=B.can;b.classList.toggle('sv',sv);if(sv)b.style.setProperty('--sv',(B.water/cost*100).toFixed(1)+'%');b.lastElementChild.style.height=(cd/B.defs[k].cd*100)+'%'});
  const st=$('#storm');st.disabled=B.storm<1;st.lastElementChild.style.height=((1-B.storm)*100)+'%'}
 let slow=0;function frame(ts){const raw=(ts-last)/1000,dt=Math.min(.05,raw);last=ts;if(raw>.028&&raw<.5){if(++slow>40){slow=0;if(SHD.blur)SHD.blur=0;else if(S.gfx==null&&GQ()>1){AUTOQ=1;if(B)float((EB+PB)/2,GY-200,'Graphics set to Medium for smoother play (Settings)','#fff')}}}else slow=Math.max(0,slow-1);
  if(B&&!B.paused&&!B.over){if(B.hs>0)B.hs-=dt;else for(let i=0;i<B.speed;i++)upd(dt)}else if(B&&B.over){B.fx=B.fx.filter(f=>(f.life-=dt)>0)}
