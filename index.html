@@ -511,7 +511,8 @@ const SKEY=(()=>{try{const inTg=/tgWebApp/.test(location.hash+location.search)||
  let d=new URLSearchParams(location.hash.slice(1)).get('tgWebAppData')||new URLSearchParams(location.search).get('tgWebAppData');
  if(!d){try{d=JSON.parse(sessionStorage.getItem('__telegram__initParams')||'{}').tgWebAppData}catch(e){}}
  const u=d&&new URLSearchParams(d).get('user'),id=u&&JSON.parse(u).id;return id?'rootbound_tg_'+id:'rootbound_tg_unknown'}catch(e){return 'rootbound_tg_unknown'}})();
-try{Object.assign(S,JSON.parse(localStorage.getItem(SKEY)||'{}'))}catch(e){}
+const SLOT=(()=>{try{const v=localStorage.getItem(SKEY+'_slot');return v==='2'||v==='3'?v:'1'}catch(e){return '1'}})();const KEY=SLOT==='1'?SKEY:SKEY+'_s'+SLOT,CPRE=SLOT==='1'?'rootbound_':'rootbound_s'+SLOT+'_',slotKey=n=>n==='1'?SKEY:SKEY+'_s'+n,slotPre=n=>n==='1'?'rootbound_':'rootbound_s'+n+'_';let wiping=false;
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 /* collection (Designer's gacha.md v1): inv keys are card ids; Mythic versions live under the base tree id */
 const TIERS={rare:{n:'Rare',c:'#4f9a3f',sap:5,glow:'#7ed957',l:'#e1f1d2'},epic:{n:'Epic',c:'#8a4fc4',sap:25,glow:'#b98cf0',l:'#ece0f8'},mythic:{n:'Mythic',c:'#d9a21f',sap:150,glow:'#ffd447',l:'#fbefc4'},secret:{n:'Secret',c:'#c43a2a',sap:300,glow:'#ff6a4a',l:'#f8d8d0'}};
 const CARDS=UNITS.filter(u=>!u.summonOnly&&(!u.base||u.form==='normal')).map(u=>u.k);
@@ -521,22 +522,22 @@ for(const u of UNITS)if(u.starter&&!S.inv[u.k])S.inv[u.k]={copies:1,pot:0,got:Da
 const unitId=e=>e.form&&FORMS[e.k]?FORMS[e.k][e.form]:e.k;
 S.team=(S.team||[]).map(e=>typeof e==='string'?(P[e]&&P[e].base?{k:P[e].base,form:P[e].form}:{k:e}):e).filter(e=>P[unitId(e)]&&S.inv[e.k]).slice(0,TEAMMAX);
 if(!S.team.length)S.team=DEFTEAM.map(k=>({k}));
-let syncOK=false;const save=()=>{S.ts=Date.now();try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}if(window.TG&&syncOK&&SKEY!=='rootbound_tg_unknown')cloudSave()};
+let syncOK=false;const save=()=>{if(wiping)return;S.ts=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(window.TG&&syncOK&&SKEY!=='rootbound_tg_unknown')cloudSave()};
 /* Telegram: mirror the save to CloudStorage in 4000-char chunks (rootbound_0..N, count in rootbound_n) */
 const cloudPut=(pre,j,cb)=>{const cs=TG.CloudStorage,n=Math.ceil(j.length/4000);for(let i=0;i<n;i++)cs.setItem(pre+i,j.slice(i*4000,(i+1)*4000),()=>{});cs.setItem(pre+'n',String(n),()=>cb&&cb())};
-let cloudT=0;const cloudNow=()=>{if(!TG||!TG.CloudStorage)return;S.syncTs=S.ts;try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}cloudPut('rootbound_',JSON.stringify(S))};function cloudSave(now){clearTimeout(cloudT);if(now)cloudNow();else cloudT=setTimeout(cloudNow,1500)}
+let cloudT=0;const cloudNow=()=>{if(!TG||!TG.CloudStorage)return;if(wiping)return;S.syncTs=S.ts;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}cloudPut(CPRE,JSON.stringify(S))};function cloudSave(now){clearTimeout(cloudT);if(now)cloudNow();else cloudT=setTimeout(cloudNow,1500)}
 addEventListener('pagehide',()=>{if(cloudT&&syncOK){clearTimeout(cloudT);cloudT=0;cloudNow()}});document.addEventListener('visibilitychange',()=>{if(document.hidden&&cloudT&&syncOK){clearTimeout(cloudT);cloudT=0;cloudNow()}});
 /* sync rules: S.syncTs = ts both sides last agreed on. A device that never synced takes the cloud save if it has no progress of its own;
    if both sides changed (or an unsynced device has its own progress), the player picks. The losing side is always backed up. */
 const saveSum=x=>{const d=x.ts?new Date(x.ts):null;return `<b>${x.seeds||0}</b> Seeds · <b>${Object.keys(x.inv||{}).length}</b> plants · <b>${x.wins||0}</b> wins · <b>${Object.keys(x.clr||{}).length}</b> stages cleared<br><span class="sm">Last played: ${d?d.toLocaleDateString(undefined,{day:'numeric',month:'short'})+' '+d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}):'never'}</span>`};
-function takeCloud(c,raw){try{localStorage.setItem(SKEY+'_bak',JSON.stringify(S))}catch(e){}c.syncTs=c.ts;try{localStorage.setItem(SKEY,JSON.stringify(c))}catch(e){}location.reload()}
-function keepLocal(c,raw){if(raw)cloudPut('rootbound_bak_',raw);syncOK=true;cloudSave(1)}
+function takeCloud(c,raw){try{localStorage.setItem(KEY+'_bak',JSON.stringify(S))}catch(e){}c.syncTs=c.ts;try{localStorage.setItem(KEY,JSON.stringify(c))}catch(e){}location.reload()}
+function keepLocal(c,raw){if(raw)cloudPut(CPRE+'bak_',raw);syncOK=true;cloudSave(1)}
 function syncCheck(w,done){const cs=w.CloudStorage;if(!cs){done();return}
- cs.getItem('rootbound_n',(e,nv)=>{const n=+nv||0;if(e){done();return}if(!n){syncOK=true;if(S.ts)cloudSave(1);done();return}
-  const keys=[...Array(n)].map((_,i)=>'rootbound_'+i);
+ cs.getItem(CPRE+'n',(e,nv)=>{const n=+nv||0;if(e){done();return}if(!n){syncOK=true;if(S.ts)cloudSave(1);done();return}
+  const keys=[...Array(n)].map((_,i)=>CPRE+i);
   cs.getItems(keys,(e2,vals)=>{if(e2||!vals){done();return}const raw=keys.map(k=>vals[k]||'').join('');let c;try{c=JSON.parse(raw)}catch(x){keepLocal(null,raw);done();return}
    const L=S,lt=L.ts||0,ct=c.ts||0;
-   if(lt===ct){syncOK=true;if(L.syncTs!==lt){L.syncTs=lt;try{localStorage.setItem(SKEY,JSON.stringify(L))}catch(x){}}done();return}
+   if(lt===ct){syncOK=true;if(L.syncTs!==lt){L.syncTs=lt;try{localStorage.setItem(KEY,JSON.stringify(L))}catch(x){}}done();return}
    if(!lt){takeCloud(c,raw);return}
    const st=L.syncTs||0,lc=!st||lt>st,cc=!st||ct>st;
    if(lc&&!cc){keepLocal(null,null);done();return}
@@ -549,6 +550,18 @@ tgReady.then(w=>{if(!w)return;window.TG=w;try{w.ready();w.expand();w.disableVert
  ins();try{w.onEvent('safeAreaChanged',ins);w.onEvent('contentSafeAreaChanged',ins);w.onEvent('viewportChanged',ins)}catch(e){}
  const uid=w.initDataUnsafe&&w.initDataUnsafe.user&&w.initDataUnsafe.user.id;if(!uid||SKEY!=='rootbound_tg_'+uid){window.TG=null;window.__syncDone&&window.__syncDone();return}
  syncCheck(w,()=>window.__syncDone&&window.__syncDone())});
+
+/* ---------- save slots (slot 1 = the original keys, so existing saves need no migration) ---------- */
+function slotPeek(n){if(n===SLOT)return S;try{return JSON.parse(localStorage.getItem(slotKey(n))||'null')}catch(e){return null}}
+function slotsUI(){const rows=['1','2','3'].map(n=>{const x=slotPeek(n),has=x&&(x.ts||x.wins||Object.keys(x.clr||{}).length);return `<div class="slotRow" style="border:2px solid ${n===SLOT?'#2e7a32':'#b9a77a'};border-radius:10px;padding:8px 10px;margin:8px 0;background:${n===SLOT?'#e8f4dc':'#fffaf0'}"><b>Slot ${n}${n===SLOT?' (playing)':''}</b><p style="margin:4px 0">${has?saveSum(x):'<span class="sm">Empty (starts a new game)</span>'}</p><div class="setL" style="justify-content:flex-start">${n===SLOT?'':`<button class="btn small" data-sw="${n}">${has?'Switch':'Start new game'}</button>`}${has||n!==SLOT?`<button class="btn ghost small" data-del="${n}">Delete</button>`:''}</div></div>`}).join('');
+ modal(`<h2>Save slots</h2><p class="sm">Each slot is a separate game. Your original save is Slot 1.</p>${rows}`,[['Close','ghost',()=>{}]]);
+ document.querySelectorAll('#mbox [data-sw]').forEach(b=>b.onclick=()=>{const n=b.dataset.sw;$('#modal').classList.remove('on');slotSwitch(n)});
+ document.querySelectorAll('#mbox [data-del]').forEach(b=>b.onclick=()=>{slotDelAsk(b.dataset.del)})}
+function slotSwitch(n){try{if(window.TG&&syncOK&&cloudT){clearTimeout(cloudT);cloudT=0;cloudNow()}}catch(e){}try{S.ts=Date.now();localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(SKEY+'_slot',n)}catch(e){modal('<h2>Could not switch</h2><p class="sm">Storage is full or blocked.</p>',[['OK','',()=>{}]]);return}wiping=true;setTimeout(()=>location.reload(),600)}
+function slotDelAsk(n,err){const x=slotPeek(n);modal(`<h2>Delete Slot ${n}?</h2><p>${x?saveSum(x):'<span class="sm">Empty</span>'}</p><p class="sm">This permanently deletes the save on this device${window.TG?' and in your Telegram cloud':''}. It cannot be undone. Type <b>DELETE</b> to confirm.</p>${err?'<p style="color:#a83a2a"><b>That did not match, nothing was deleted.</b></p>':''}<input id="delIn" type="text" autocomplete="off" autocapitalize="characters" style="width:100%;font-size:16px;padding:8px;box-sizing:border-box">`,[['Delete forever','',()=>{const v=($('#delIn').value||'').trim();if(v!=='DELETE'){slotDelAsk(n,1);return}slotWipe(n)}],['Cancel','ghost',()=>slotsUI()]])}
+function slotWipe(n){const act=n===SLOT;if(act){wiping=true;clearTimeout(cloudT);cloudT=0}const fin=()=>{try{localStorage.removeItem(slotKey(n));localStorage.removeItem(slotKey(n)+'_bak')}catch(e){}if(act)setTimeout(()=>location.reload(),300);else slotsUI()};
+ const cs=window.TG&&window.TG.CloudStorage;if(!cs){fin();return}const pre=slotPre(n);
+ cs.getKeys((e,ks)=>{if(e||!ks){modal('<h2>Could not delete</h2><p class="sm">The cloud did not answer. Nothing was deleted. Try again later.</p>',[['OK','',()=>{wiping=false}]]);return}const mine=ks.filter(k=>k.startsWith(pre)&&(n!=='1'||/^rootbound_(\d+|n|bak_\d+|bak_n)$/.test(k)));if(!mine.length){fin();return}cs.removeItems(mine,e2=>{if(e2){modal('<h2>Could not delete</h2><p class="sm">The cloud did not confirm. Nothing was deleted locally.</p>',[['OK','',()=>{wiping=false}]]);return}fin()})})}
 /* ---------- sound ---------- */
 let AC=null;
 
@@ -3500,8 +3513,9 @@ function stagePick(){const b=$('#mbox');const row=i=>{const st=STAGES[i],open=i=
 $('#goPods').onclick=()=>{buildPods();show('pods')};$('#podsBack').onclick=()=>show('home');
 $('#goGreen').onclick=()=>{buildGreen();show('green')};$('#greenBack').onclick=()=>show('home');
 function settings(){const sw=(k,n,on)=>`<button class="btn ${on?'':'ghost'} small setT" data-k="${k}" aria-pressed="${!!on}">${n}: ${on?'on':'off'}</button>`;
- modal(`<h2>Settings</h2><div class="setL">${sw('snd','Sound',S.snd)}${sw('mus','Music',S.mus!==0)}${sw('legacy','Legacy sounds',!!S.legacy)}${sw('shake','Screen shake',S.shake!==0)}${sw('hstop','Hit pause',S.hstop!==0)}</div><div class="vsl"><label>Music <input type="range" id="vMus" min="0" max="100" value="${Math.round((S.vMus==null?.7:S.vMus)*100)}"></label><label>Sound effects <input type="range" id="vSfx" min="0" max="100" value="${Math.round((S.vSfx==null?.7:S.vSfx)*100)}"></label></div><p class="sm" style="margin:8px 0 2px"><b>Graphics</b></p><div class="setL">${['Lowest','Medium','High','Highest'].map((n,i)=>`<button class="btn ${GQ()===i?'':'ghost'} small gqB" data-q="${i}" aria-pressed="${GQ()===i}">${n}</button>`).join('')}</div><p class="sm">${['Lowest: no attack animations or shadows. Smoothest.','Medium: simple attack animations.','High: full animations, no particle effects.','Highest: full animations and particle effects.'][GQ()]} Lower settings run smoother on PC browsers and Telegram Web.</p><p class="sm">Hit pause is the tiny freeze on big hits.</p><div class="setL"><button class="btn ghost small" id="tutMenu">Replay menu tour</button><button class="btn ghost small" id="tut11">Replay 1-1 tutorial</button><button class="btn ghost small" id="restBak">Restore previous save</button></div>`,[['Done','',()=>{}]]);
- {const rb=document.getElementById('restBak');if(rb)rb.onclick=()=>{let b=null;try{b=JSON.parse(localStorage.getItem(SKEY+'_bak')||'null')}catch(e){}if(!b||!b.ts){modal('<h2>No backup found</h2><p class="sm">This device has no earlier save stored.</p>',[['OK','',()=>{}]]);return}modal(`<h2>Restore the previous save?</h2><p class="sm">Backup:</p><p>${saveSum(b)}</p><p class="sm">Current:</p><p>${saveSum(S)}</p><p class="sm">Your current save becomes the backup, so you can switch back.</p>`,[['Restore','',()=>{const cur=JSON.parse(JSON.stringify(S));try{localStorage.setItem(SKEY+'_bak',JSON.stringify(cur))}catch(e){}b.ts=Date.now();b.syncTs=b.ts;try{localStorage.setItem(SKEY,JSON.stringify(b))}catch(e){}Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,b);if(window.TG&&syncOK)cloudSave(1);setTimeout(()=>location.reload(),700)}],['Cancel','ghost',()=>{}]])}}
+ modal(`<h2>Settings</h2><div class="setL">${sw('snd','Sound',S.snd)}${sw('mus','Music',S.mus!==0)}${sw('legacy','Legacy sounds',!!S.legacy)}${sw('shake','Screen shake',S.shake!==0)}${sw('hstop','Hit pause',S.hstop!==0)}</div><div class="vsl"><label>Music <input type="range" id="vMus" min="0" max="100" value="${Math.round((S.vMus==null?.7:S.vMus)*100)}"></label><label>Sound effects <input type="range" id="vSfx" min="0" max="100" value="${Math.round((S.vSfx==null?.7:S.vSfx)*100)}"></label></div><p class="sm" style="margin:8px 0 2px"><b>Graphics</b></p><div class="setL">${['Lowest','Medium','High','Highest'].map((n,i)=>`<button class="btn ${GQ()===i?'':'ghost'} small gqB" data-q="${i}" aria-pressed="${GQ()===i}">${n}</button>`).join('')}</div><p class="sm">${['Lowest: no attack animations or shadows. Smoothest.','Medium: simple attack animations.','High: full animations, no particle effects.','Highest: full animations and particle effects.'][GQ()]} Lower settings run smoother on PC browsers and Telegram Web.</p><p class="sm">Hit pause is the tiny freeze on big hits.</p><div class="setL"><button class="btn ghost small" id="tutMenu">Replay menu tour</button><button class="btn ghost small" id="tut11">Replay 1-1 tutorial</button><button class="btn ghost small" id="restBak">Restore previous save</button><button class="btn small" id="slotsB">Save slots (current: ${SLOT})</button></div>`,[['Done','',()=>{}]]);
+ {const sb=document.getElementById('slotsB');if(sb)sb.onclick=()=>slotsUI()}
+ {const rb=document.getElementById('restBak');if(rb)rb.onclick=()=>{let b=null;try{b=JSON.parse(localStorage.getItem(KEY+'_bak')||'null')}catch(e){}if(!b||!b.ts){modal('<h2>No backup found</h2><p class="sm">This device has no earlier save stored.</p>',[['OK','',()=>{}]]);return}modal(`<h2>Restore the previous save?</h2><p class="sm">Backup:</p><p>${saveSum(b)}</p><p class="sm">Current:</p><p>${saveSum(S)}</p><p class="sm">Your current save becomes the backup, so you can switch back.</p>`,[['Restore','',()=>{const cur=JSON.parse(JSON.stringify(S));try{localStorage.setItem(KEY+'_bak',JSON.stringify(cur))}catch(e){}b.ts=Date.now();b.syncTs=b.ts;try{localStorage.setItem(KEY,JSON.stringify(b))}catch(e){}Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,b);if(window.TG&&syncOK)cloudSave(1);setTimeout(()=>location.reload(),700)}],['Cancel','ghost',()=>{}]])}}
  document.querySelectorAll('.gqB').forEach(b=>b.onclick=()=>{S.gfx=+b.dataset.q;save();try{fit()}catch(e){}settings()});document.querySelectorAll('.setT').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(k==='snd')S.snd^=1;else if(k==='legacy')S.legacy=S.legacy?0:1;else S[k]=S[k]===0?1:0;save();settings();MUS.apply();if(k==='snd')play('confirm')});
  $('#vMus').oninput=e=>{S.vMus=e.target.value/100;MUS.vol()};$('#vMus').onchange=save;$('#vSfx').oninput=e=>{S.vSfx=e.target.value/100};$('#vSfx').onchange=e=>{save();play('tap')};
  $('#tutMenu').onclick=()=>{$('#modal').classList.remove('on');S.tutHome=0;save();menuTour()};
@@ -3576,7 +3590,7 @@ function detail(k,form='normal'){const it=S.inv[k];if(!it){modal(`<h2>Not grown 
  document.querySelectorAll('#dbox .vtabs button').forEach(bt=>bt.onclick=()=>detail(k,bt.dataset.v));$('#detail').classList.add('on')}
 /* ---------- Seed Pods ---------- */
 
-const BUILD='27.10';
+const BUILD='28';
 if(/github\.io$/.test(location.hostname)){fetch(location.pathname,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=/const BUILD='([^']+)'/.exec(t);if(m&&m[1]!==BUILD&&!sessionStorage.getItem('rbReload')){sessionStorage.setItem('rbReload','1');location.replace(location.pathname+'?v='+Date.now()+location.hash)}}).catch(()=>{})}
 /* free secret plant picker (one per player, after clearing World 6) */
 const SECINFO={
