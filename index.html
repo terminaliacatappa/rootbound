@@ -3567,7 +3567,7 @@ function detail(k,form='normal'){const it=S.inv[k];if(!it){modal(`<h2>Not grown 
  document.querySelectorAll('#dbox .vtabs button').forEach(bt=>bt.onclick=()=>detail(k,bt.dataset.v));$('#detail').classList.add('on')}
 /* ---------- Seed Pods ---------- */
 
-const BUILD='26.7';
+const BUILD='26.8';
 if(/github\.io$/.test(location.hostname)){fetch(location.pathname,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=/const BUILD='([^']+)'/.exec(t);if(m&&m[1]!==BUILD&&!sessionStorage.getItem('rbReload')){sessionStorage.setItem('rbReload','1');location.replace(location.pathname+'?v='+Date.now()+location.hash)}}).catch(()=>{})}
 /* free secret plant picker (one per player, after clearing World 6) */
 const SECINFO={
@@ -3828,7 +3828,7 @@ function autoStep(dt){if(!B.auto||B.over)return;
 
 $('#speed').onclick=()=>{B.speed=B.speed%(B.auto?4:3)+1;$('#speed').textContent=B.speed+'x'};
 $('#pause').onclick=()=>{if(!B||B.over)return;B.paused=1;modal('<h2>Paused</h2>',[['Resume','',()=>{B.paused=0;last=performance.now()}],['Give up','ghost',()=>end(0)]])};
-const ucount=()=>{let n=0;for(const q of B.us)if(!q.def.comp)n++;return n};
+const ucount=()=>{let n=0;for(const q of B.us)if(!q.def.comp&&!q.def.summonOnly&&!q.owner)n++;return n};
 function deploy(k){if(!B||B.over||B.paused)return;const u=B.defs[k];if(B.mods.budget&&u.cost>B.mods.budget){play('poor',250);float(PB-80,GY-150,'Over budget!','#c43a2a');return}if(B.water<u.cost||(B.cds[k]||0)>0||ucount()>=60){play('poor',250);return}
  B.water-=u.cost;B.cds[k]=u.cd;B.us.push(mk(u,k,0,PB-40));play('seed',60);if(k==='livingmtn'&&!B.lmA){B.lmA=1;const add=Math.round(B.pb.max/1.15*.15);B.pb.max+=add;B.pb.hp+=add;float(PB-100,GY-200,'The mountain stands with you!','#a8a494')}if(B.defs.catsugi&&k!=='catsugi'){const aw=B.us.some(q=>q.k==='catsugi'&&!q.dead),nc=Math.min(aw?12:6,(1+Math.floor(u.cost/250))*(aw?2:1)),cd0=P.catling;for(let i=0;i<nc;i++){const q=mk(Object.assign({},cd0,{hp:Math.round(cd0.hp*wbuff()*(aw?1.5:1)),atk:Math.round((cd0.atk+u.cost/40)*wbuff()*(aw?1.5:1))}),'catling',0,PB-40+(Math.random()-.5)*50);q.ci=Math.random()*7|0;B.us.push(q)}if(nc>2)play('catL',400)}{const sk={rimba:'nxA',catsugi:'catA',oasis:'oasA',gaia:'gaiaA',mire:'mireA',cloudweaver:'cwA',livingmtn:'lmA',campion:'mistA',trex:'lmA'}[k];if(sk)setTimeout(()=>play(sk),150)}if(!B.auto)B.rec.push([B.t,k]);return true}
 function mk(u,k,side,x){return{def:u,fx:u.fx||{},k,side,x,y:(Math.random()*16-8),hp:u.hp,max:u.hp,atk:u.atk,rng:u.rng,spd:u.spd,rate:u.rate,area:u.area,big:u.big,bounty:u.bounty||0,
