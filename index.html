@@ -3576,7 +3576,7 @@ function detail(k,form='normal'){const it=S.inv[k];if(!it){modal(`<h2>Not grown 
  document.querySelectorAll('#dbox .vtabs button').forEach(bt=>bt.onclick=()=>detail(k,bt.dataset.v));$('#detail').classList.add('on')}
 /* ---------- Seed Pods ---------- */
 
-const BUILD='27.9';
+const BUILD='27.10';
 if(/github\.io$/.test(location.hostname)){fetch(location.pathname,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=/const BUILD='([^']+)'/.exec(t);if(m&&m[1]!==BUILD&&!sessionStorage.getItem('rbReload')){sessionStorage.setItem('rbReload','1');location.replace(location.pathname+'?v='+Date.now()+location.hash)}}).catch(()=>{})}
 /* free secret plant picker (one per player, after clearing World 6) */
 const SECINFO={
@@ -3847,7 +3847,7 @@ const spot=k=>B&&B.defs&&B.defs[k]?(B.defs[k].pot||0):0,SSm=k=>{const p=spot(k);
 const ucount=()=>{let n=0;for(const q of B.us)if(!q.def.comp&&!q.def.summonOnly&&!q.owner)n++;return n};
 function deploy(k){if(!B||B.over||B.paused)return;const u=B.defs[k];if(B.mods.budget&&u.cost>B.mods.budget){play('poor',250);float(PB-80,GY-150,'Over budget!','#c43a2a');return}if(k==='trex'&&B.us.some(q=>q.k==='trex'&&!q.dead)){play('poor',250);float(PB-80,GY-150,'Limited: only 1 Dendrosaurus','#a83a2a');return}
  if(B.water<u.cost||(B.cds[k]||0)>0||ucount()>=60){play('poor',250);return}
- B.water-=u.cost;B.cds[k]=u.cd;B.us.push(mk(u,k,0,PB-40));play('seed',60);if(k==='livingmtn'&&!B.lmA){B.lmA=1;const add=Math.round(B.pb.max/(1+.15*SSm('livingmtn'))*.15*AAm('livingmtn'));B.pb.max+=add;B.pb.hp+=add;float(PB-100,GY-200,'The mountain stands with you!','#a8a494')}if(B.defs.catsugi&&k!=='catsugi'){const aw=B.us.some(q=>q.k==='catsugi'&&!q.dead),m0=aw?AAm('catsugi'):SSm('catsugi'),cm=1+(m0-1)*.5,nc=Math.min(Math.round((aw?12:6)*m0),Math.round((1+Math.floor(u.cost/250))*(aw?2:1)*m0)),cd0=P.catling;for(let i=0;i<nc;i++){const q=mk(Object.assign({},cd0,{hp:Math.round(cd0.hp*wbuff()*(aw?1.5:1)*cm),atk:Math.round((cd0.atk+u.cost/40)*wbuff()*(aw?1.5:1)*cm)}),'catling',0,PB-40+(Math.random()-.5)*50);q.ci=Math.random()*7|0;B.us.push(q)}if(nc>2)play('catL',400)}{const sk={rimba:'nxA',catsugi:'catA',oasis:'oasA',gaia:'gaiaA',mire:'mireA',cloudweaver:'cwA',livingmtn:'lmA',campion:'mistA',trex:'lmA'}[k];if(sk)setTimeout(()=>play(sk),150)}if(!B.auto)B.rec.push([B.t,k]);return true}
+ B.water-=u.cost;B.cds[k]=u.cd;B.us.push(mk(u,k,0,PB-40));play('seed',60);if(k==='livingmtn'&&!B.lmA){B.lmA=1;const add=Math.round(B.pb.max/(1+.15*SSm('livingmtn'))*.15*AAm('livingmtn'));B.pb.max+=add;B.pb.hp+=add;float(PB-100,GY-200,'The mountain stands with you!','#a8a494')}if(B.defs.catsugi&&k!=='catsugi'){const aw=B.us.some(q=>q.k==='catsugi'&&!q.dead),m0=aw?AAm('catsugi'):SSm('catsugi'),cm=1+(m0-1)*.5,nc=Math.min(Math.round((aw?12:6)*m0),Math.round((1+Math.floor(u.cost/250))*(aw?2:1)*m0)),cd0=P.catling;for(let i=0;i<nc;i++){const q=mk(Object.assign({},cd0,{hp:Math.round(cd0.hp*wbuff()*(aw?1.5:1)*cm),atk:Math.round(B.defs.catsugi.atk*2*(aw?1.5:1)*cm)}),'catling',0,PB-40+(Math.random()-.5)*50);q.ci=Math.random()*7|0;q.lives=9;B.us.push(q)}if(nc>2)play('catL',400)}{const sk={rimba:'nxA',catsugi:'catA',oasis:'oasA',gaia:'gaiaA',mire:'mireA',cloudweaver:'cwA',livingmtn:'lmA',campion:'mistA',trex:'lmA'}[k];if(sk)setTimeout(()=>play(sk),150)}if(!B.auto)B.rec.push([B.t,k]);return true}
 function mk(u,k,side,x){return{def:u,fx:u.fx||{},k,side,x,y:(Math.random()*16-8),hp:u.hp,max:u.hp,atk:u.atk,rng:u.rng,spd:u.spd,rate:u.rate,area:u.area,big:u.big,bounty:u.bounty||0,
  cool:.3,a:0,kb:0,kbDone:0,fl:0,t:Math.random()*5,age:0,walk:1,dead:0,tm:{},stun:0,held:0,fear:0,slowT:0,slowPct:0,weakT:0,weakPct:0,vulnT:0,vulnPct:0,fold:0,foldCd:0,aSlow:0,gag:0,boost:0,guard:0}}
 const PUSH=150;
@@ -3859,7 +3859,7 @@ function monsoon(){if(!B||B.over||B.storm<1)return;B.storm=0;if(!B.auto)B.rec.pu
  for(let i=0;i<120;i++)B.fx.push({x:PB-Math.random()*800,y:-Math.random()*200,vx:-40,vy:420+Math.random()*200,life:1.4,col:'#5fd0ff',r:2,rain:1});
  B.them.forEach(h=>{if(h.x>PB-800){hit(h,70,null,{noKb:1});push(h,75)}});B.shake=.3;B.rainT=8;if(B.defs.mire){play('mireT');B.thunderT=4;B.shake=.5;for(let i=0;i<160;i++)B.fx.push({x:PB-Math.random()*1000,y:-Math.random()*240,vx:-120,vy:520+Math.random()*260,life:1.4,col:'#9fe0ff',r:2.4,rain:1})}let ex=0;for(const q of B.us)if(q.burn>0){q.burn=0;ex=1}float(PB-300,GY-190,'Monsoon! Water x2 for 8 s'+(ex?' · fires out':''),'#2f7fb0')}
 /* one hit of damage d from src to o. Plant-side and human-side modifiers from the Designer's fx list (roster.md) */
-function hit(o,d,src,opt={}){if(o.dead)return;const sf=src?src.fx:{};if(d>0)play(d>=90?'hit2':'hit',70);
+function hit(o,d,src,opt={}){if(o.dead)return;if(o.lives>0&&d>0&&Math.random()<.95){o.lives--;float(o.x,GY-60,'Dodge!','#fff');return}const sf=src?src.fx:{};if(d>0)play(d>=90?'hit2':'hit',70);
  if(o.side&&o.fx.blockRanged&&opt.proj&&(!o.fx.blockRanged.singleTargetOnly||opt.single)&&!(o.blkT>0)){o.blkT=o.fx.blockRanged.every;float(o.x,GY-70,'Blocked!','#7a5aa8');return}
  if(!o.side&&src&&src.side){if(sf.bonusVsCost&&(o.def.cost||0)<=sf.bonusVsCost.maxCost)d*=1+sf.bonusVsCost.pct/100;if(sf.bonusVsBig&&o.big)d*=1+sf.bonusVsBig/100;if(sf.poison){o.poisT=sf.poison.dur;o.poisD=sf.poison.dps}}
  if(!o.side&&src&&src.side&&B.missP&&Math.random()<B.missP){float(o.x,GY-(o.def.hb||54)-10,'Miss','#bcd0dc');return}
