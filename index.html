@@ -251,79 +251,79 @@ const P={};for(const u of UNITS)P[u.k]=Object.assign({fx:{}},u,AMETA[u.k]||{});
 let ALL=[];
 const DEFTEAM=['basil','lemon','pandan','bougain','ketapang'];
 const H={
- foremanX:{n:'Mega Bulldozer',hp:8000,atk:105,rng:70,spd:12,rate:2.8,area:1,bounty:1200,fx:{shove:130},drawAs:'dozer',scale:3.4,hb:285,boss:1,final:1,big:1},
- chairX:{n:'Chairman of the Board',hp:9000,atk:120,rng:70,spd:14,rate:2.6,area:1,bounty:1500,fx:{shove:140},drawAs:'uncle',scale:3.7,boss:1,final:1,big:1},
- devX:{n:'Resort Empire CEO',hp:11000,atk:135,rng:70,spd:14,rate:2.6,area:1,bounty:1800,fx:{shove:150},drawAs:'dev',scale:4.6,boss:1,final:1,big:1},
+ foremanX:{n:'Mega Bulldozer',hp:8000,atk:131,rng:70,spd:12,rate:2.8,area:1,bounty:1200,fx:{shove:130},drawAs:'dozer',scale:3.4,hb:285,boss:1,final:1,big:1},
+ chairX:{n:'Chairman of the Board',hp:9000,atk:150,rng:70,spd:14,rate:2.6,area:1,bounty:1500,fx:{shove:140},drawAs:'uncle',scale:3.7,boss:1,final:1,big:1},
+ devX:{n:'Resort Empire CEO',hp:11000,atk:169,rng:70,spd:14,rate:2.6,area:1,bounty:1800,fx:{shove:150},drawAs:'dev',scale:4.6,boss:1,final:1,big:1},
  wanderer:{n:'Dune Wanderer',hp:200,atk:21,rng:22,spd:44,rate:1,bounty:35,small:1},
  camelrider:{n:'Camel Courier',hp:300,atk:22,rng:26,spd:110,rate:.95,bounty:45},
  slinger:{n:'Date Slinger',hp:260,atk:30,rng:165,spd:30,rate:2.2,bounty:70,small:1,ranged:1,proj:'#fff',junk:['pot','date']},
  guard:{n:'Caravan Guard',hp:1000,atk:52,rng:44,spd:19,rate:1.9,area:1,bounty:115},
  hawker:{n:'Water Hawker',hp:300,atk:34,rng:130,spd:30,rate:2.3,bounty:85,small:1,ranged:1,proj:'#fff',junk:['skin']},
  master:{n:'Caravan Master',hp:5400,atk:135,rng:190,spd:11,rate:3.6,area:1,bounty:540,big:1,ranged:1,proj:'#fff',junk:['jar'],scale:1.3,hb:90},
- baron:{n:'Water Baron',hp:2900,atk:105,rng:36,spd:22,rate:2.2,bounty:480,fx:{shove:90},scale:1.5,boss:1},
- baronX:{n:'Aquifer Tycoon',hp:13000,atk:140,rng:70,spd:14,rate:2.6,area:1,bounty:2200,fx:{shove:160},drawAs:'baron',scale:4.6,boss:1,final:1,big:1},
+ baron:{n:'Water Baron',hp:2900,atk:142,rng:36,spd:22,rate:2.2,bounty:480,fx:{shove:90},scale:1.5,boss:1},
+ baronX:{n:'Aquifer Tycoon',hp:13000,atk:175,rng:70,spd:14,rate:2.6,area:1,bounty:2200,fx:{shove:160},drawAs:'baron',scale:4.6,boss:1,final:1,big:1},
  cutter:{n:'Illegal Logger',hp:240,atk:26,rng:22,spd:46,rate:1,bounty:38,small:1},
  biker:{n:'Jungle Biker',hp:340,atk:26,rng:28,spd:120,rate:.95,bounty:50},
  smuggler:{n:'Contraband Smuggler',hp:290,atk:34,rng:170,spd:30,rate:2.2,bounty:75,small:1,ranged:1,proj:'#fff',junk:['crate']},
  enforcer:{n:'Cartel Enforcer',hp:1250,atk:60,rng:46,spd:19,rate:1.9,area:1,bounty:125},
  poacher:{n:'Poacher',hp:340,atk:38,rng:135,spd:30,rate:2.3,bounty:90,small:1,ranged:1,proj:'#fff',junk:['trap']},
  capo:{n:'Plantation Boss',hp:6400,atk:150,rng:195,spd:11,rate:3.6,area:1,bounty:580,big:1,ranged:1,proj:'#fff',junk:['log'],scale:1.3,hb:90},
- jefe:{n:'Cartel Jefe',hp:3400,atk:118,rng:36,spd:22,rate:2.2,bounty:520,fx:{shove:100},scale:1.5,boss:1},
- kingX:{n:'Timber Kingpin',hp:15000,atk:155,rng:70,spd:14,rate:2.6,area:1,bounty:2400,fx:{shove:170},drawAs:'jefe',scale:4.6,boss:1,final:1,big:1},
+ jefe:{n:'Cartel Jefe',hp:3400,atk:159,rng:36,spd:22,rate:2.2,bounty:520,fx:{shove:100},scale:1.5,boss:1},
+ kingX:{n:'Timber Kingpin',hp:15000,atk:194,rng:70,spd:14,rate:2.6,area:1,bounty:2400,fx:{shove:170},drawAs:'jefe',scale:4.6,boss:1,final:1,big:1},
  netter:{n:'Net Fisherman',hp:270,atk:28,rng:22,spd:46,rate:1,bounty:40,small:1},
  angler:{n:'Angler',hp:320,atk:40,rng:140,spd:30,rate:2.3,bounty:90,small:1,ranged:1,proj:'#fff',junk:['fish']},
  gaffer:{n:'Gaffer',hp:1400,atk:66,rng:46,spd:19,rate:1.9,area:1,bounty:135},
  sampan:{n:'Sampan Rower',hp:380,atk:30,rng:28,spd:115,rate:1,bounty:55},
  longtail:{n:'Longtail Boat',hp:620,atk:36,rng:30,spd:145,rate:.9,bounty:85},
  skipper:{n:'Trawler Skipper',hp:7200,atk:165,rng:200,spd:11,rate:3.6,area:1,bounty:620,big:1,ranged:1,proj:'#fff',junk:['buoy'],scale:1.3,hb:90},
- harbourmaster:{n:'Harbour Master',hp:3900,atk:130,rng:36,spd:22,rate:2.2,bounty:560,fx:{shove:110},scale:1.5,boss:1},
+ harbourmaster:{n:'Harbour Master',hp:3900,atk:176,rng:36,spd:22,rate:2.2,bounty:560,fx:{shove:110},scale:1.5,boss:1},
  hiker:{n:'Day Hiker',hp:300,atk:30,rng:22,spd:46,rate:1,bounty:45,small:1},
  selfie:{n:'Selfie Tourist',hp:300,atk:36,rng:150,spd:30,rate:2.3,bounty:90,small:1,ranged:1,proj:'#fff',junk:['cup']},
  runner:{n:'Trail Runner',hp:420,atk:34,rng:26,spd:130,rate:.9,bounty:70},
  porter:{n:'Summit Porter',hp:2300,atk:80,rng:46,spd:18,rate:1.9,area:1,bounty:150},
  droner:{n:'Drone Pilot',hp:330,atk:44,rng:165,spd:28,rate:2.4,bounty:100,small:1,ranged:1,proj:'#fff',junk:['tin']},
- guidechief:{n:'Summit Guide Chief',hp:4400,atk:145,rng:38,spd:21,rate:2.2,bounty:600,fx:{shove:120},scale:1.5,boss:1},
- summitX:{n:'Summit Tycoon',hp:19000,atk:175,rng:72,spd:14,rate:2.6,area:1,bounty:3000,fx:{shove:190},drawAs:'guidechief',scale:4.6,boss:1,final:1,big:1},
+ guidechief:{n:'Summit Guide Chief',hp:4400,atk:196,rng:38,spd:21,rate:2.2,bounty:600,fx:{shove:120},scale:1.5,boss:1},
+ summitX:{n:'Summit Tycoon',hp:19000,atk:219,rng:72,spd:14,rate:2.6,area:1,bounty:3000,fx:{shove:190},drawAs:'guidechief',scale:4.6,boss:1,final:1,big:1},
  spelunker:{n:'Cave Explorer',hp:340,atk:34,rng:22,spd:44,rate:1,bounty:50,small:1},
  scrambler:{n:'Wall Scrambler',hp:440,atk:38,rng:26,spd:135,rate:.9,bounty:75},
  quarryman:{n:'Quarryman',hp:2500,atk:92,rng:46,spd:18,rate:1.9,area:1,bounty:165},
  blaster:{n:'Blaster',hp:360,atk:50,rng:160,spd:28,rate:2.4,bounty:105,small:1,ranged:1,proj:'#fff',junk:['crate']},
- cementbaron:{n:'Cement Baron',hp:4900,atk:160,rng:40,spd:20,rate:2.2,bounty:680,fx:{shove:130},scale:1.5,boss:1},
+ cementbaron:{n:'Cement Baron',hp:4900,atk:216,rng:40,spd:20,rate:2.2,bounty:680,fx:{shove:130},scale:1.5,boss:1},
  trekker:{n:'Selfie Trekker',hp:360,atk:38,rng:22,spd:44,rate:1,bounty:55,small:1},
  snowmobile:{n:'Snowmobiler',hp:480,atk:42,rng:28,spd:138,rate:.9,bounty:80},
  photog:{n:'Wildlife Photographer',hp:340,atk:52,rng:160,spd:28,rate:2.4,bounty:110,small:1,ranged:1,proj:'#fff',junk:['tin']},
  vlogger:{n:'Vlogger',hp:380,atk:56,rng:170,spd:28,rate:2.4,bounty:115,small:1,ranged:1,proj:'#fff',junk:['cup']},
  luggage:{n:'Luggage Porter',hp:2800,atk:100,rng:46,spd:17,rate:1.9,area:1,bounty:170},
- tourlead:{n:'Tour Group Leader',hp:5400,atk:175,rng:38,spd:21,rate:2.2,bounty:700,fx:{shove:130},scale:1.5,boss:1},
- cruiseX:{n:'Polar Cruise Magnate',hp:23000,atk:205,rng:76,spd:13,rate:2.6,area:1,bounty:3800,fx:{shove:210},drawAs:'tourlead',scale:4.6,boss:1,final:1,big:1},
+ tourlead:{n:'Tour Group Leader',hp:5400,atk:236,rng:38,spd:21,rate:2.2,bounty:700,fx:{shove:130},scale:1.5,boss:1},
+ cruiseX:{n:'Polar Cruise Magnate',hp:23000,atk:256,rng:76,spd:13,rate:2.6,area:1,bounty:3800,fx:{shove:210},drawAs:'tourlead',scale:4.6,boss:1,final:1,big:1},
  hunter:{n:'Park Hunter',hp:400,atk:42,rng:22,spd:44,rate:1,bounty:60,small:1},
  jeep:{n:'Safari Jeep',hp:520,atk:46,rng:28,spd:140,rate:.9,bounty:85},
  gunner:{n:'Tranq Gunner',hp:380,atk:58,rng:165,spd:28,rate:2.4,bounty:120,small:1,ranged:1,proj:'#e83a8a',junk:['crate']},
  wrangler:{n:'Wrangler',hp:3100,atk:108,rng:46,spd:17,rate:1.9,area:1,bounty:185},
- chiefhunter:{n:'Chief Hunter',hp:5900,atk:190,rng:40,spd:20,rate:2.2,bounty:760,fx:{shove:140},scale:1.5,boss:1},
- tycoonX:{n:'Park Tycoon',hp:25000,atk:220,rng:78,spd:12,rate:2.6,area:1,bounty:4200,fx:{shove:220},drawAs:'chiefhunter',scale:4.6,boss:1,final:1,big:1},
- emperorX:{n:'Karst Emperor',hp:21000,atk:190,rng:74,spd:13,rate:2.6,area:1,bounty:3400,fx:{shove:200},drawAs:'cementbaron',scale:4.6,boss:1,final:1,big:1},
- fleetX:{n:'Fleet Tycoon',hp:17000,atk:165,rng:70,spd:14,rate:2.6,area:1,bounty:2600,fx:{shove:180},drawAs:'harbourmaster',scale:4.6,boss:1,final:1,big:1},
+ chiefhunter:{n:'Chief Hunter',hp:5900,atk:256,rng:40,spd:20,rate:2.2,bounty:760,fx:{shove:140},scale:1.5,boss:1},
+ tycoonX:{n:'Park Tycoon',hp:25000,atk:275,rng:78,spd:12,rate:2.6,area:1,bounty:4200,fx:{shove:220},drawAs:'chiefhunter',scale:4.6,boss:1,final:1,big:1},
+ emperorX:{n:'Karst Emperor',hp:21000,atk:238,rng:74,spd:13,rate:2.6,area:1,bounty:3400,fx:{shove:200},drawAs:'cementbaron',scale:4.6,boss:1,final:1,big:1},
+ fleetX:{n:'Fleet Tycoon',hp:17000,atk:206,rng:70,spd:14,rate:2.6,area:1,bounty:2600,fx:{shove:180},drawAs:'harbourmaster',scale:4.6,boss:1,final:1,big:1},
  rusher:{n:'Rush-hour Commuter',hp:190,atk:20,rng:22,spd:46,rate:1,bounty:35,small:1},
  tourist:{n:'Selfie Tourist',hp:230,atk:22,rng:44,spd:32,rate:1.3,bounty:40,small:1,junk:['cup','tin']},
  rider:{n:'Delivery Rider',hp:240,atk:20,rng:22,spd:115,rate:.9,bounty:40,small:1},
  trimmer:{n:'Hedge Trimmer',hp:900,atk:48,rng:34,spd:20,rate:1.8,area:1,bounty:110},
  caddy:{n:'Golf Caddy',hp:320,atk:36,rng:170,spd:28,rate:2.4,bounty:85,small:1,ranged:1,proj:'#fff',junk:['ball']},
  logger:{n:'Timber Boss',hp:5200,atk:130,rng:190,spd:11,rate:3.6,area:1,bounty:520,big:1,ranged:1,proj:'#fff',junk:['log'],scale:1.3,hb:90},
- dev:{n:'Resort Developer',hp:2600,atk:100,rng:36,spd:22,rate:2.2,bounty:450,fx:{shove:80},scale:1.5,boss:1},
+ dev:{n:'Resort Developer',hp:2600,atk:135,rng:36,spd:22,rate:2.2,bounty:450,fx:{shove:80},scale:1.5,boss:1},
  taitai:{n:'Tai-tai',hp:150,atk:18,rng:24,spd:36,rate:1.1,bounty:30,small:1},
  heir:{n:'Litterbug Heir',hp:140,atk:15,rng:125,spd:34,rate:1.3,bounty:35,small:1,ranged:1,proj:'#fff',junk:['can','wrap']},
  uncle:{n:'Old-money Uncle',hp:520,atk:34,rng:34,spd:20,rate:1.7,bounty:80,fx:{shove:25}},
  host:{n:'Party Host',hp:360,atk:30,rng:150,spd:26,rate:2.4,area:1,bounty:75,small:1,ranged:1,proj:'#fff',junk:['bottle','box']},
  valet:{n:'Valet',hp:170,atk:16,rng:22,spd:105,rate:.9,bounty:35,small:1},
  tycoon:{n:'Renovation Tycoon',hp:3800,atk:105,rng:180,spd:12,rate:3.4,area:1,bounty:420,big:1,ranged:1,proj:'#fff',junk:['sofa','fridge'],scale:1.3,hb:86},
- chair:{n:'Estate Chairman',hp:2000,atk:85,rng:36,spd:22,rate:2.2,bounty:350,fx:{shove:70},drawAs:'uncle',scale:1.5,boss:1},
+ chair:{n:'Estate Chairman',hp:2000,atk:115,rng:36,spd:22,rate:2.2,bounty:350,fx:{shove:70},drawAs:'uncle',scale:1.5,boss:1},
  office:{n:'Office Worker',hp:70,atk:8,rng:22,spd:40,rate:1,bounty:15,small:1},
  jogger:{n:'Jogger',hp:110,atk:13,rng:20,spd:82,rate:.8,bounty:25,small:1},
  builder:{n:'Construction Worker',hp:620,atk:34,rng:26,spd:22,rate:1.6,bounty:80},
  blower:{n:'Landscaper',hp:230,atk:26,rng:130,spd:28,rate:2.4,area:1,proj:'#e6f2f2',bounty:70,small:1,ranged:1},
  dozer:{n:'Bulldozer',hp:4600,atk:100,rng:58,spd:13,rate:3,area:1,bounty:400,big:1},
- foreman:{n:'Site Foreman',hp:1600,atk:75,rng:32,spd:22,rate:2.2,bounty:300,fx:{shove:60},drawAs:'builder',scale:1.45,boss:1},
+ foreman:{n:'Site Foreman',hp:1600,atk:101,rng:32,spd:22,rate:2.2,bounty:300,fx:{shove:60},drawAs:'builder',scale:1.45,boss:1},
  rider:{"n":"Delivery Rider","hp":160,"atk":16,"rng":22,"spd":110,"rate":0.9,"bounty":35,"small":1}, aunty:{"n":"Umbrella Aunty","hp":380,"atk":18,"rng":24,"spd":30,"rate":1.2,"bounty":55,"fx":{"blockRanged":{"every":6,"singleTargetOnly":1}}}, strimmer:{"n":"Grass Cutter","hp":420,"atk":22,"rng":40,"spd":26,"rate":1.4,"area":1,"bounty":75,"fx":{"bonusVsCost":{"maxCost":150,"pct":100}}}, fogger:{"n":"Pest Fogger","hp":300,"atk":10,"rng":110,"spd":24,"rate":2,"area":1,"ranged":1,"bounty":90,"fx":{"poison":{"dps":8,"dur":4}}}, arborist:{"n":"Tree Surgeon","hp":900,"atk":60,"rng":30,"spd":20,"rate":2.2,"bounty":180,"fx":{"bonusVsBig":100}}
 };
 const STAGES=[{n:"Kampong Clearing",base:3200,m:1.0,seeds:150,w:[
@@ -3576,7 +3576,7 @@ function detail(k,form='normal'){const it=S.inv[k];if(!it){modal(`<h2>Not grown 
  document.querySelectorAll('#dbox .vtabs button').forEach(bt=>bt.onclick=()=>detail(k,bt.dataset.v));$('#detail').classList.add('on')}
 /* ---------- Seed Pods ---------- */
 
-const BUILD='27.6';
+const BUILD='27.7';
 if(/github\.io$/.test(location.hostname)){fetch(location.pathname,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=/const BUILD='([^']+)'/.exec(t);if(m&&m[1]!==BUILD&&!sessionStorage.getItem('rbReload')){sessionStorage.setItem('rbReload','1');location.replace(location.pathname+'?v='+Date.now()+location.hash)}}).catch(()=>{})}
 /* free secret plant picker (one per player, after clearing World 6) */
 const SECINFO={
@@ -3967,7 +3967,7 @@ function upd(dt){
  const ef=B.eb.hp/B.eb.max*100;
  if(B.lockT>0)B.lockT-=dt;
  if(B.finalQ){B.finalQ=0;const fk=STAGE.final;B.them.push(mk(B.hdefs[fk],fk,1,EB+40));for(const u of B.us)if(!u.dead){u.x=Math.min(PB-20,u.x+330);u.kb=0}B.shake=.6;B.hs=.25;for(let i=0;i<6;i++)B.fx.push({ring:1,x:EB+60+i*200,y:GY-6,vx:0,vy:0,life:.7,r:120,col:'200,60,60'});float((EB+PB)/2,GY-230,'BOSS: '+H[fk].n+'!','#ff4a3a');float((EB+PB)/2,GY-200,'A shockwave pushes your plants back!','#fff');play('boss');setTimeout(()=>play('boom'),350)}
- if(B.bossQ>0){B.bossQ--;const bk=STAGE.boss||'foreman';B.them.push(mk(B.hdefs[bk],bk,1,EB+40));float(EB+80,GY-210,'Mini boss: '+H[bk].n+'!','#c43a2a');play('mini')}
+ if(B.bossQ>0){B.bossQ--;const bk=STAGE.boss||'foreman';B.them.push(mk(B.hdefs[bk],bk,1,EB+40));float(EB+80,GY-210,'Mini boss: '+H[bk].n+'!','#c43a2a');play('mini');for(const u of B.us)if(!u.dead){u.x=Math.min(PB-20,u.x+130);u.kb=0;hit(u,Math.max(20,H[bk].atk*1.2),null)}B.shake=.35;for(let i=0;i<3;i++)B.fx.push({ring:1,x:EB+60+i*160,y:GY-6,vx:0,vy:0,life:.6,r:90,col:'200,60,60'});float((EB+PB)/2,GY-180,'Shockwave!','#fff')}
  let alive=B.them.filter(h=>!h.dead).length;
  for(const w of B.waves){if(!w.on){if(ef<=w.hp){w.on=1;w.nx=B.t+w.at;if(w.e==='dozer')float(EB+60,GY-200,'Here comes the bulldozer!','#c48a00')}else continue}
   if(B.t>=w.nx&&w.c<(w.n||1e9)&&alive<30&&(!w.max||B.them.filter(h=>h.w===w&&!h.dead).length<w.max)&&(!TYPEMAX[w.e]||B.them.filter(h=>h.k===w.e&&!h.dead).length<TYPEMAX[w.e])){const h=mk(B.hdefs[w.e],w.e,1,EB+40);h.w=w;B.them.push(h);alive++;w.c++;w.nx=B.t+(w.ev||999)}}
