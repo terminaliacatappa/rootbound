@@ -6503,6 +6503,7 @@ function gHabGround(c,cls){const L=gHabFull(cls);if(!L.length)return;const s=G.s
  // strength T is the strongest soft edge; shares follow how deep inside each habitat a point sits
  const wAt=x=>{const f=L.map(h=>gHabW(h,x)),dep=L.map(h=>Math.max(0,Math.min(x-h.a,h.b-x)));const T=Math.max(...f),sd=dep.reduce((p,q)=>p+q,0)||1;return dep.map(d=>T*d/sd)};
  const xs=[],T=[],al=L.map(()=>[]);for(let x=Math.floor(xa/ST)*ST;x<=xb+ST;x+=ST)xs.push(x);
+ if(!xs.length)return; // camera past the end of the Grove: nothing to paint (an empty list made the gradient coordinates NaN)
  for(const x of xs){const f=L.map(h=>gHabW(h,x)),dep=L.map(h=>Math.max(0,Math.min(x-h.a,h.b-x))),sd=dep.reduce((p,q)=>p+q,0);T.push(Math.max(...f));let rem=1;
   for(let i=L.length-1;i>=0;i--){const sh=sd?dep[i]/sd:0;al[i].push(rem>1e-4?Math.min(1,sh/rem):0);rem-=sh}}
  // every habitat is painted opaque, mixed by share, then the whole mix gets the soft ends and the fade into the subsoil
