@@ -11,7 +11,7 @@
 (function(root){
 'use strict';
 root.GROVEX=function(host){
- const MAXLOAD=2,sheets=new Map(),tint=new Map(); // tint: recoloured copies for cultivars and morphs (small, capped) // gid -> {st:'load'|'ok'|'bad', d, imgs, use}
+ const MAXLOAD=3,sheets=new Map(),tint=new Map(); // tint: recoloured copies for cultivars and morphs (small, capped) // gid -> {st:'load'|'ok'|'bad', d, imgs, use}
  let idx=null,idxP=null,tick=0,dead=false;
  const SV='4'; // bump when sheets change, so cached sheets are not reused
  const url=f=>host.base+f+'?v='+(host.v||'')+'.'+SV;
@@ -31,12 +31,18 @@ root.GROVEX=function(host){
     s.st='ok';s.t=stamp();evict();host.dirty()}catch(e){s.st='bad';s.err=1}})();
   return s.p}
  /* the half-size file ships next to the full one (about a quarter of the memory, small download) */
- const hl=new Map();
- function loadHalf(gid){let p=hl.get(gid);if(p)return p;
-  p=(async()=>{try{const d=await (await fetch(url(gid+'.json'))).json();const hs=[];
-    for(let i=0;i<d.pages.length;i++){const bl=await (await fetch(url(gid+'h'+i+'.webp'))).blob();hs.push(await createImageBitmap(bl))}
-    if(dead){hs.forEach(i=>i.close&&i.close());return}
-    halves.set(gid,{d,imgs:hs});host.dirty()}catch(e){halves.set(gid,{bad:1})}})();hl.set(gid,p);return p}
+ /* half-size files download two at a time, the habitat nearest the camera first */
+ const hl=new Map(),waitH=new Map();let runH=0;
+ const pendH=()=>runH+waitH.size;
+ function nearest(){const cx=host.cam?host.cam():0,best={};if(host.keys)for(const [k,x] of host.keys()){const g=idx&&idx.plants[k];if(g&&waitH.has(g)){const d=Math.abs(x-cx);if(!(g in best)||d<best[g])best[g]=d}}
+  let pick=null,pd=1e18;for(const g of waitH.keys()){const d=g in best?best[g]:1e17;if(d<pd){pd=d;pick=g}}return pick}
+ function pump(){while(runH<2&&waitH.size&&!dead){const g=nearest(),res=waitH.get(g);waitH.delete(g);runH++;
+   (async()=>{try{const d=await (await fetch(url(g+'.json'))).json();const hs=[];
+     for(let i=0;i<d.pages.length;i++){const bl=await (await fetch(url(g+'h'+i+'.webp'))).blob();hs.push(await createImageBitmap(bl))}
+     if(dead){hs.forEach(i=>i.close&&i.close());return}
+     halves.set(g,{d,imgs:hs});host.dirty()}catch(e){halves.set(g,{bad:1})}
+    runH--;res();pump()})()}}
+ function loadHalf(gid,hold){let p=hl.get(gid);if(p)return p;p=new Promise(r=>{waitH.set(gid,r)});hl.set(gid,p);if(!hold)pump();return p}
  /* the sheet to draw from: the full one when it is loaded, else the half-size copy; null only before the first load */
  function get(gid){stamp();if(sheets.size>MAXLOAD)evict();const s=sheets.get(gid);
   if(s&&s.st==='ok'){s.t=now;return{d:s.d,imgs:s.imgs,k:1}}
@@ -46,12 +52,11 @@ root.GROVEX=function(host){
   return{d:h.d,imgs:h.imgs,k:.5}}
  /* background: make the half-size copy of every habitat the Grove uses, one at a time, so scrolling never meets paper */
  let pre=false;
- async function preload(){if(pre||!idx||!host.keys)return;pre=true;const ids=[];for(const k of host.keys()){const g=idx.plants[k];if(g&&!ids.includes(g))ids.push(g)}
-  for(const g of ids){if(dead)return;await loadHalf(g)}}
+ function preload(){if(pre||!idx||!host.keys)return;pre=true;for(const [k] of host.keys()){const g=idx.plants[k];if(g)loadHalf(g,true)}pump();host.dirty()}
  /* secret sprites: one small atlas per secret (frames in a row), loaded only when that secret is drawn */
  const sec=new Map();let sidx=null,sidxP=null,sbad=false;
- const sready=()=>{if(sidx)return true;if(sbad)return false;if(!sidxP)sidxP=fetch(url('sec/sec.json')).then(r=>r.json()).then(j=>{sidx=j;if(host.keys)for(const k of host.keys())sget(k);host.dirty()}).catch(()=>{sbad=true});return false};
- function sload(k){let e=sec.get(k);if(e)return e.st==='ok'?e:null;e={st:'load'};sec.set(k,e);
+ const sready=()=>{if(sidx)return true;if(sbad)return false;if(!sidxP)sidxP=fetch(url('sec/sec.json')).then(r=>r.json()).then(j=>{sidx=j;if(host.keys)for(const [k] of host.keys())sget(k);host.dirty()}).catch(()=>{sbad=true});return false};
+ function sload(k){let e=sec.get(k);if(e)return e.st==='ok'?e:null;if(!pre||pendH()>0)return null;e={st:'load'};sec.set(k,e);
   (async()=>{try{const bl=await (await fetch(url('sec/'+k+'.webp'))).blob();const im=await createImageBitmap(bl);if(dead){im.close&&im.close();return}e.im=im;e.m=sidx[k];e.st='ok';host.dirty()}catch(x){e.st='bad'}})();return null}
  /* returns the secret's sprite entry when it exists and is loaded; null means use the paper art */
  function sget(k){if(!sready()||!sidx[k])return null;return sload(k)}
@@ -69,7 +74,7 @@ root.GROVEX=function(host){
    const moving=ps.w>0,fi=m.n>1?(m.loop?Math.floor(a.t*8)%m.n:(moving?Math.floor(a.t*8)%m.n:0)):0;
    const br=m.n>1&&!m.loop&&!moving?1+.012*Math.sin(a.t*1.6):1;
    return(c,X,Y)=>{const lift=m.fl*m.h*f*(1+.18*Math.sin(a.t*1.3));c.save();if(br!==1){c.translate(X,Y);c.scale(1,br);c.translate(-X,-Y)}sdraw(e,fi,c,X,Y,f,lift,a.dir<0?-1:1);c.restore()}},
-  plant(k,u,bb,dk,cv){if(!ready())return null;const key=idx.plants[dk]?dk:k,gid=idx.plants[key];if(!gid)return null;const s=get(gid);if(!s)return null;const r=s.d.plants[key];if(!r)return null;
+  plant(k,u,bb,dk,cv){if(!ready())return null;const key=idx.plants[dk]?dk:k,gid=idx.plants[key];if(!gid)return null;const s=get(gid);if(!s)return null;if(host.stat)host.stat(s.k);const r=s.d.plants[key];if(!r)return null;
    const K=s.k,im=s.imgs[r.pg],H=-bb.y0*u;if(!(H>0))return null;const f=H/r.oy;let src=im,sx=r.x*K,sy=r.y*K,sw=r.w*K,sh=r.h*K;
    if(cv){const ck=key+'#'+cv+'#'+K;let t=tint.get(ck);if(!t){if(!host.cult)return null;const c2=document.createElement('canvas');c2.width=sw;c2.height=sh;c2.getContext('2d').drawImage(im,sx,sy,sw,sh,0,0,sw,sh);host.cult(c2,cv);t=c2;tint.set(ck,t);if(tint.size>40)tint.delete(tint.keys().next().value)}src=t;sx=0;sy=0}
    return(c,X,Y)=>{c.drawImage(src,sx,sy,sw,sh,X-r.ox*f,Y-r.oy*f,r.w*f,r.h*f)}},
