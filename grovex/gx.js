@@ -12,8 +12,9 @@
 root.GROVEX=function(host){
  const MAXLOAD=3,sheets=new Map(); // gid -> {st:'load'|'ok'|'bad', d, imgs, use}
  let idx=null,idxP=null,tick=0,dead=false;
- const url=f=>host.base+f+(host.v?'?v='+host.v:'');
- const ready=()=>{if(idx)return true;if(!idxP)idxP=fetch(url('index.json')).then(r=>r.json()).then(j=>{idx=j;host.dirty()}).catch(()=>{idx={plants:{},groups:[]}});return false};
+ const SV='2'; // bump when sheets change, so cached sheets are not reused
+ const url=f=>host.base+f+'?v='+(host.v||'')+'.'+SV;
+ const ready=()=>{if(idx)return true;if(!idxP)idxP=fetch(url('index.json'),{cache:'no-cache'}).then(r=>r.json()).then(j=>{idx=j;host.dirty()}).catch(()=>{idx={plants:{},groups:[]}});return false};
  function evict(){let ok=[...sheets].filter(([k,s])=>s.st==='ok');while(ok.length>MAXLOAD){ok.sort((a,b)=>a[1].use-b[1].use);const [k,s]=ok.shift();s.imgs.forEach(i=>i.close&&i.close());sheets.delete(k)}}
  function load(gid){let s=sheets.get(gid);if(s){s.use=++tick;return s.st==='ok'?s:null}
   s={st:'load',use:++tick};sheets.set(gid,s);
