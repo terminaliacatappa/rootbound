@@ -84,15 +84,20 @@ root.GROVEX=function(host){
   bg(w,c,cam,sc,cw,ch,oy){if(!bgm){if(!bgmP)bgmP=fetch(url('bg/bg.json')).then(r=>r.json()).then(j=>{bgm=j;host.dirty()}).catch(()=>{bgm={}});return false}
    const m=bgm[w];if(!m)return false;let e=bgs.get(w);
    if(!e){bgs.forEach((o,k)=>{if(o.ims)o.ims.forEach(i=>i.close&&i.close());bgs.delete(k)});e={st:'load'};bgs.set(w,e);
-    (async()=>{try{const ims=[];for(const n of['sky','far','near']){const bl=await (await fetch(url('bg/'+w+'-'+n+'.webp'))).blob();ims.push(await createImageBitmap(bl))}if(dead||bgs.get(w)!==e){ims.forEach(i=>i.close&&i.close());return}e.ims=ims;e.st='ok';host.dirty()}catch(x){e.st='bad'}})()}
+    (async()=>{try{const ims=[];for(const n of['sky','far','near','ground']){const bl=await (await fetch(url('bg/'+w+'-'+n+'.webp'))).blob();ims.push(await createImageBitmap(bl))}if(dead||bgs.get(w)!==e){ims.forEach(i=>i.close&&i.close());return}e.ims=ims;e.m=m;e.st='ok';host.dirty()}catch(x){e.st='bad'}})()}
    if(e.st!=='ok')return false;
-   const vw=cw/sc,[sk,fa,ne]=e.ims,U=1.6,top=oy,bt=oy+250*sc;
-   c.fillStyle=m.top;c.fillRect(0,0,cw,Math.max(0,top+2));
-   c.drawImage(sk,cam*.05,0,vw,250,0,top,cw,250*sc);
+   /* layers are drawn 40 units higher than they were painted, so the near ground (painted separately) meets the skyline */
+   const vw=cw/sc,[sk,fa,ne]=e.ims,U=1.6,top=oy-40*sc,kx=sk.width/1500,ky=sk.height/520;
+   c.fillStyle=m.top;c.fillRect(0,0,cw,Math.max(0,top+(250-520)*sc+2));
+   c.drawImage(sk,cam*.05*kx,0,vw*kx,sk.height,0,top+(250-520)*sc,cw,520*sc);
    c.drawImage(fa,cam*.25*U,0,vw*U,fa.height,0,top,cw,fa.height/U*sc);
    c.drawImage(ne,cam*.45*U,0,vw*U,ne.height,0,top,cw,ne.height/U*sc);
-   if(bt<ch){c.fillStyle=m.bot;c.fillRect(0,bt-1,cw,ch-bt+1)}
+   const bt=top+250*sc;if(bt<ch){c.fillStyle=m.bot;c.fillRect(0,bt-1,cw,ch-bt+1)}
    return true},
+  /* painted near ground (tileable strip: meadow, lip, soil with stones and roots). X0/Y0 = screen position of world x 0 and of unit 206 */
+  gnd(w,c,sc,cw,ch,X0,Y0){const e=bgs.get(w);if(!e||e.st!=='ok')return false;const gi=e.ims[3],Tw=640*sc,Hh=170*sc;
+   for(let x=X0+Math.floor((0-X0)/Tw)*Tw;x<cw;x+=Tw)c.drawImage(gi,x-.5,Y0,Tw+1,Hh);
+   if(Y0+Hh<ch){c.fillStyle=e.m.bot2||'#241810';c.fillRect(0,Y0+Hh-1,cw,ch-Y0-Hh+2)}return true},
   close(){dead=true;bgs.forEach(o=>o.ims&&o.ims.forEach(i=>i.close&&i.close()));bgs.clear();tint.clear();sheets.forEach(s=>s.imgs&&s.imgs.forEach(i=>i.close&&i.close()));sheets.clear();halves.forEach(h=>h.imgs.forEach(i=>i.close&&i.close()));halves.clear()}};
 };
 })(window);

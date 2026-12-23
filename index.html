@@ -6660,13 +6660,13 @@ function gFossil2(c,cx,yb,s,z=1){if(gY(yb-640*z)>G.ch)return;const F=gFossilSpri
  c.restore()}
 
 function gLayer(){const c=G.lay.getContext('2d'),g=gst(),{cw,ch,s,dpr}=G,Wd=GWID();c.setTransform(dpr,0,0,dpr,0,0);const oy=-G.camY*s,vw=cw/s,bgc=Wd>vw?G.camX/(Wd-vw)*Math.max(0,W-vw):0;
- c.save();try{if(!(GXH.a&&GXH.a.bg&&GXH.a.bg(g.bg,c,bgc,s,cw,ch,oy)))drawBg(c,bgc,s,cw,ch,oy,0,s*dpr,g.bg>1?g.bg:undefined)}catch(e){c.fillStyle='#cde8f0';c.fillRect(0,0,cw,ch)}c.restore();flat(c);
+ let pg=false;c.save();try{if(GXH.a&&GXH.a.bg&&GXH.a.bg(g.bg,c,bgc,s,cw,ch,oy))pg=!!(GXH.a.gnd&&GXH.a.gnd(g.bg,c,s,cw,ch,gX(0),gY(206)));else drawBg(c,bgc,s,cw,ch,oy,0,s*dpr,g.bg>1?g.bg:undefined)}catch(e){c.fillStyle='#cde8f0';c.fillRect(0,0,cw,ch)}c.restore();flat(c);
  const pal=GGROUND[g.bg]||GGROUND[1],x0=gX(0),x1=gX(Wd);
- for(let i=0;i<3;i++){const y=GLANE[i].y-14+(i?4:0);c.beginPath();c.moveTo(gX(-300),ch+10);for(let x=-300;x<=Wd+300;x+=30)c.lineTo(gX(x),gY(y+Math.sin(x*.04+i)*2.2));c.lineTo(gX(Wd+300),ch+10);c.closePath();c.fillStyle=shade(i===0?pal[1]:pal[0],i===0?0:-.04*i);c.fill();
+ if(!pg)for(let i=0;i<3;i++){const y=GLANE[i].y-14+(i?4:0);c.beginPath();c.moveTo(gX(-300),ch+10);for(let x=-300;x<=Wd+300;x+=30)c.lineTo(gX(x),gY(y+Math.sin(x*.04+i)*2.2));c.lineTo(gX(Wd+300),ch+10);c.closePath();c.fillStyle=shade(i===0?pal[1]:pal[0],i===0?0:-.04*i);c.fill();
   c.fillStyle=shade(pal[1],-.05*i);c.fillRect(gX(-300),gY(y+2),(Wd+600)*s,Math.max(1,3*s))}
  c.fillStyle='rgba(30,20,10,.28)';if(x0>0)c.fillRect(0,0,x0,ch);if(x1<cw)c.fillRect(x1,0,cw-x1,ch);
  // subsoil: darker soil below the front row, with stones, roots and burrows
- {const y0=GLANE[2].y+22,col=shade(pal[0],-.2);c.beginPath();c.moveTo(gX(-300),ch+10);for(let x=-300;x<=Wd+300;x+=40)c.lineTo(gX(x),gY(y0+Math.sin(x*.03)*3+Math.sin(x*.11)*1.5));c.lineTo(gX(Wd+300),ch+10);c.closePath();c.fillStyle=col;c.fill();
+ if(!pg){const y0=GLANE[2].y+22,col=shade(pal[0],-.2);c.beginPath();c.moveTo(gX(-300),ch+10);for(let x=-300;x<=Wd+300;x+=40)c.lineTo(gX(x),gY(y0+Math.sin(x*.03)*3+Math.sin(x*.11)*1.5));c.lineTo(gX(Wd+300),ch+10);c.closePath();c.fillStyle=col;c.fill();
   c.fillStyle=shade(pal[0],-.3);c.fillRect(gX(-300),gY(y0+34),(Wd+600)*s,Math.max(1,ch-gY(y0+34)+10));
   const xa=Math.max(0,G.camX-40),xb=Math.min(Wd,G.camX+cw/s+40);c.lineCap='round';
   for(let x=Math.floor(xa/23)*23;x<xb;x+=23){const r=((x*9301+49297)%233280)/233280,r2=((x*4271+1013)%9973)/9973,yy=y0+8+r*36;
