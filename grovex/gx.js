@@ -24,7 +24,27 @@ root.GROVEX=function(host){
     if(dead){imgs.forEach(i=>i.close&&i.close());return}
     s.d=d;s.imgs=imgs;s.st='ok';evict();host.dirty()}catch(e){s.st='bad'}})();
   return null}
+ /* secret sprites: one small atlas per secret (frames in a row), loaded only when that secret is drawn */
+ const sec=new Map();let sidx=null,sidxP=null,sbad=false;
+ const sready=()=>{if(sidx)return true;if(sbad)return false;if(!sidxP)sidxP=fetch(url('sec/sec.json')).then(r=>r.json()).then(j=>{sidx=j;host.dirty()}).catch(()=>{sbad=true});return false};
+ function sload(k){let e=sec.get(k);if(e)return e.st==='ok'?e:null;e={st:'load'};sec.set(k,e);
+  (async()=>{try{const bl=await (await fetch(url('sec/'+k+'.webp'))).blob();const im=await createImageBitmap(bl);if(dead){im.close&&im.close();return}e.im=im;e.m=sidx[k];e.st='ok';host.dirty()}catch(x){e.st='bad'}})();return null}
+ /* returns the secret's sprite entry when it exists and is loaded; null means use the paper art */
+ function sget(k){if(!sready()||!sidx[k])return null;return sload(k)}
+ function sdraw(e,fi,c,X,Y,f,lift,dir,sh){const m=e.m,w=m.w*f,h=m.h*f;
+  c.save();c.globalAlpha=(c.globalAlpha||1)*.30*(1-Math.min(.6,lift/(h*1.2)));const g=c.createRadialGradient(X,Y,0,X,Y,w*.46);g.addColorStop(0,'rgba(20,14,6,.9)');g.addColorStop(1,'rgba(20,14,6,0)');c.translate(0,0);c.fillStyle=g;c.save();c.translate(X,Y);c.scale(1,.2);c.translate(-X,-Y);c.beginPath();c.arc(X,Y,w*.46,0,6.3);c.fill();c.restore();c.restore();
+  c.save();c.translate(X,Y-lift);if(dir<0)c.scale(-1,1);c.drawImage(e.im,fi*m.w,0,m.w,m.h,-w/2,-h,w,h);c.restore()}
  return{
+  /* planted secret (and Neko-sugi): size matched to the paper drawing's box */
+  secret(k,dk,u,bb,t){const e=sget(sidx&&sidx[dk]?dk:k);if(!e)return null;const m=e.m,H=-bb.y0*u,Wp=(bb.x1-bb.x0)*u;if(!(H>0))return null;
+   let f=H/m.h;if(m.w*f>Wp*1.2)f=Wp*1.2/m.w;
+   const fi=m.loop?Math.floor(t*8)%m.n:0;return(c,X,Y)=>sdraw(e,fi,c,X,Y,f,m.fl*m.h*f,1)},
+  /* roaming secret: frames follow the walk */
+  res(k,a,ps,sc,bb){const e=sget(k);if(!e)return null;const m=e.m,H=-bb.y0*sc,Wp=(bb.x1-bb.x0)*sc;if(!(H>0))return null;
+   let f=H/m.h;if(m.w*f>Wp*1.25)f=Wp*1.25/m.w;
+   const moving=ps.w>0,fi=m.n>1?(m.loop?Math.floor(a.t*8)%m.n:(moving?Math.floor(a.t*8)%m.n:0)):0;
+   const br=m.n>1&&!m.loop&&!moving?1+.012*Math.sin(a.t*1.6):1;
+   return(c,X,Y)=>{const lift=m.fl*m.h*f*(1+.18*Math.sin(a.t*1.3));c.save();if(br!==1){c.translate(X,Y);c.scale(1,br);c.translate(-X,-Y)}sdraw(e,fi,c,X,Y,f,lift,a.dir<0?-1:1);c.restore()}},
   plant(k,u,bb,dk,cv){if(!ready())return null;const key=idx.plants[dk]?dk:k,gid=idx.plants[key];if(!gid)return null;const s=load(gid);if(!s)return null;const r=s.d.plants[key];if(!r)return null;
    const im=s.imgs[r.pg],H=-bb.y0*u;if(!(H>0))return null;const f=H/r.oy;let src=im,sx=r.x,sy=r.y;
    if(cv){const ck=key+'#'+cv;let t=tint.get(ck);if(!t){if(!host.cult)return null;const c2=document.createElement('canvas');c2.width=r.w;c2.height=r.h;c2.getContext('2d').drawImage(im,r.x,r.y,r.w,r.h,0,0,r.w,r.h);host.cult(c2,cv);t=c2;tint.set(ck,t);if(tint.size>40)tint.delete(tint.keys().next().value)}src=t;sx=0;sy=0}

@@ -6597,7 +6597,7 @@ function gSc(k,st){const b=P[k].scale||1;if(k==='ketapang'||k==='catsugi'||P[k].
 function gPH(k,st,fm){const dk=gDK(k,st,fm),bb=gbb(dk);return -bb.y0*gSc(k,st)*GLANE[gst().pl[k]?gst().pl[k][0]:gLaneOf(k)].s}
 function gDrawPlant(c,k,x,lane,st,al,wk,fm,cv){const L=GLANE[lane],dk=gDK(k,st,fm),ov=gOV(k,st,fm),sc=gSc(k,st)*L.s,mat=st?1:0,ms=1,bb=gbb(dk),X=gX(x),Y=gY(L.y),u=G.s*sc;
  if(X+bb.x1*ms*u<-30||X+bb.x0*ms*u>G.cw+30||Y+bb.y0*ms*u>G.ch+30||Y<-30)return;
- const gxp=GXH.a?GXH.a.plant(k,u,bb,dk,cv):null,big=!cv&&u*G.dpr>3.3,sp=big||gxp?null:gSprite(dk,mat,ov,gPPU(u*G.dpr,dk),k,cv)||GSB[(cv?dk+'#'+cv:dk)+'|'+mat+'|'+ov];c.globalAlpha=al||1;const wb=wk&&G.wob.get(wk);let sk=0;if(wb){const t=wb.dur-wb.t;sk=wb.amp*wb.dir*Math.exp(-3.2*t/wb.dur)*Math.cos(2*Math.PI*wb.f*t)}else if(P[k].tier==='secret'&&k!=='catsugi')sk=Math.sin(G.t*.8+k.length*1.7)*.014;if(sk){c.save();c.translate(X,Y);c.transform(1,0,-sk,1,0,0);c.translate(-X,-Y)}
+ const gxp=GXH.a?((P[k].tier==='secret'||k==='catsugi')&&GXH.a.secret?GXH.a.secret(k,dk,u,bb,G.t):null)||GXH.a.plant(k,u,bb,dk,cv):null,big=!cv&&u*G.dpr>3.3,sp=big||gxp?null:gSprite(dk,mat,ov,gPPU(u*G.dpr,dk),k,cv)||GSB[(cv?dk+'#'+cv:dk)+'|'+mat+'|'+ov];c.globalAlpha=al||1;const wb=wk&&G.wob.get(wk);let sk=0;if(wb){const t=wb.dur-wb.t;sk=wb.amp*wb.dir*Math.exp(-3.2*t/wb.dur)*Math.cos(2*Math.PI*wb.f*t)}else if(P[k].tier==='secret'&&k!=='catsugi')sk=Math.sin(G.t*.8+k.length*1.7)*.014;if(sk){c.save();c.translate(X,Y);c.transform(1,0,-sk,1,0,0);c.translate(-X,-Y)}
  if(gxp)gxp(c,X,Y);else if(sp){const f=u/sp.ppu;c.drawImage(sp.cv,X-sp.ox*f,Y-sp.oy*f,sp.cv.width*f,sp.cv.height*f)}else{c.save();c.translate(X,Y);c.scale(u*ms,u*ms);gPaint(c,dk,ov,k,u*G.dpr);c.restore();flat(c)}if(sk)c.restore();c.globalAlpha=1}
 const GFDRAW={
  pond(c){ell(c,0,2,46,9,'#5a8ab0');ell(c,0,1,40,6.5,'#7ab0d0');ell(c,-12,0,8,2,'#b8e0f0');ell(c,18,0,7,3,'#4a9a3a');ell(c,22,-1,2,2,'#ff8ac0')},
@@ -6685,7 +6685,7 @@ function gLayer(){const c=G.lay.getContext('2d'),g=gst(),{cw,ch,s,dpr}=G,Wd=GWID
  items.sort((p,q)=>q.h-p.h||(p.k&&q.k?g.pl[p.k][0]-g.pl[q.k][0]||g.pl[p.k][1]-g.pl[q.k][1]:0));
  G.resOn=0;G.itm=[];G.itk={};for(const it of items){gItemDraw(c,it);let ge=null;try{ge=gItemGeo(it)}catch(e){}if(ge){ge.it=it;if(it.k)G.itk[it.k]=G.itm.length;G.itm.push(ge)}}}
 function gDrawRes(c,a){const by=GLANE[0].y,fy=GLANE[2].y,ls=.9+.1*gclamp((a.y-by)/(fy-by),0,1),k=a.res,sc=ls*(P[k].scale||1)*G.s,X=gX(a.x),Y=gY(a.y);if(X<-260*sc||X>G.cw+260*sc||Y<-20||Y-360*sc>G.ch)return;G.resOn=1;
- const ps=gResPose(a);c.save();c.translate(X,Y);c.scale(sc*(a.dir<0?-1:1),sc);paper(c,sc*G.dpr);try{DRAW[k](c,a.t,ps.w,ps.at,0,ps.o)}catch(e){}c.restore();flat(c)}
+ const ps=gResPose(a);const gxr=GXH.a&&GXH.a.res?GXH.a.res(k,a,ps,sc,gbb(k)):null;if(gxr){gxr(c,X,Y);return}c.save();c.translate(X,Y);c.scale(sc*(a.dir<0?-1:1),sc);paper(c,sc*G.dpr);try{DRAW[k](c,a.t,ps.w,ps.at,0,ps.o)}catch(e){}c.restore();flat(c)}
 /* visitor pictures */
 const GCS=new Map();
 function gCrit(v,fr,want){const L=v.sz,b=[.5,1,2,4,8,12].find(q=>q>=want)||12,ppu=Math.min(b,420/(L*1.9)),key=v.id+'|'+fr+'|'+ppu;let sp=GCS.get(key);if(sp)return sp;if(GCS.size>700)GCS.clear();
