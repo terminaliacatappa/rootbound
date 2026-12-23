@@ -6519,7 +6519,7 @@ function gHabGround(c,cls){const L=gHabFull(cls);if(!L.length)return;const s=G.s
  c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(G.habM,0,0);c.restore();
  // details, scattered the same way every time
  for(let i=0;i<L.length;i++){const h=L[i],H=GHAB[h.gr.id];const SP=H.st||17;for(let x=Math.floor(Math.max(h.a,xa)/SP)*SP;x<Math.min(h.b,xb);x+=SP){const r=((x*9301+49297+i*777)%233280)/233280,r2=((x*4271+1013+i*31)%9973)/9973;if(r>(H.den||.62))continue;
-   const w=wAt(x)[i];if(w<.15)continue;const kind=H.k[Math.floor(r2*H.k.length)],yy=GLANE[0].y-4+r*(GLANE[2].y+18-GLANE[0].y),X=gX(x+r2*9),Y=gY(yy),z=s*(.8+r2*.5);c.save();c.globalAlpha=w;gHabDeco(c,kind,X,Y,z,H,r,r2);c.restore()}}}
+   const w=wAt(x)[i];if(w<.15)continue;const kind=H.k[Math.floor(r2*H.k.length)],yy=GLANE[0].y-4+r*(GLANE[2].y+18-GLANE[0].y),X=gX(x+r2*9),Y=gY(yy),z=s*(.8+r2*.5);c.save();c.globalAlpha=w;if(!(GXH.a&&GXH.a.deco&&GXH.a.deco(kind,r2<.5?0:1,c,X,Y,z)))gHabDeco(c,kind,X,Y,z,H,r,r2);c.restore()}}}
 function gHabDeco(c,k,X,Y,z,H,r,r2){switch(k){
  case'pud':ell(c,X,Y,14*z,3.6*z,'#5d6c72');ell(c,X-2*z,Y-.6*z,10*z,2*z,'#7d929a');c.strokeStyle='rgba(220,235,240,.55)';c.lineWidth=Math.max(.8,.8*z);c.beginPath();c.moveTo(X-6*z,Y-1*z);c.lineTo(X+2*z,Y-1.4*z);c.stroke();break;
  case'tea':ell(c,X,Y,13*z,3.4*z,'#5a2e14');ell(c,X-2*z,Y-.6*z,9*z,1.8*z,'#7a4420');c.strokeStyle='rgba(240,210,170,.4)';c.lineWidth=Math.max(.8,.8*z);c.beginPath();c.moveTo(X-5*z,Y-1*z);c.lineTo(X+2*z,Y-1.3*z);c.stroke();break;
@@ -6764,13 +6764,13 @@ function gItemGeo(it){const g=gst(),P0=12;
 /* light effects over active groups */
 function gAmb(c){const {s,cw,t}=G,cls=G.cls;for(const gr of GROUPS){const cl=cls[gr.id];if(!cl.slots)continue;const xa=cl.x0-70,xb=cl.x1+70;if(gX(xb)<0||gX(xa)>cw)continue;const n=3+cl.slots*2,T=G.t;
  for(let i=0;i<n;i++){const h1=hsh(i*3.7+gr.i),h2=hsh(i*9.1+gr.i*2),x=xa+(xb-xa)*h1,ph=(T*.12+h2)%1;let X,Y,r;
-  switch(gr.amb){case'ripple':{X=gX(x);Y=gY(GLANE[2].y+4);r=(4+ph*16)*s;c.strokeStyle=`rgba(200,240,255,${(1-ph)*.6})`;c.lineWidth=Math.max(1,s*.8);c.beginPath();c.ellipse(X,Y,r,r*.25,0,0,TAU);c.stroke();break}
+  switch(gr.amb){case'ripple':{X=gX(x);Y=gY(GLANE[2].y+4);if(GXH.a&&GXH.a.amb&&GXH.a.amb('ripple',c,X,Y,s,ph,h2))break;r=(4+ph*16)*s;c.strokeStyle=`rgba(200,240,255,${(1-ph)*.6})`;c.lineWidth=Math.max(1,s*.8);c.beginPath();c.ellipse(X,Y,r,r*.25,0,0,TAU);c.stroke();break}
    case'leaf':case'petal':{X=gX(x+Math.sin(T+i)*14);Y=gY(GY-150+ph*170);c.save();c.translate(X,Y);c.rotate(T*2+i);c.globalAlpha=Math.min(1,(1-ph)*3);leaf(c,0,0,5*s,2*s,0,gr.amb==='leaf'?'#8ab04a':'#ffb0d0');c.restore();break}
    case'pollen':case'dust':case'spore':{X=gX(x+Math.sin(T*.7+i*2)*16);Y=gY(GY-20-h2*90+Math.sin(T+i)*8);ell(c,X,Y,1.3*s,1.3*s,gr.amb==='pollen'?'rgba(255,230,120,.8)':gr.amb==='dust'?'rgba(230,190,140,.7)':'rgba(170,200,120,.75)');break}
    case'firefly':{X=gX(x+Math.sin(T*.8+i)*12);Y=gY(GY-15-h2*80+Math.cos(T*.9+i)*8);const a=.4+.6*Math.max(0,Math.sin(T*3+i*2));c.globalAlpha=a;ell(c,X,Y,3.5*s,3.5*s,'rgba(220,255,120,.25)');ell(c,X,Y,1.2*s,1.2*s,'#f0ffa0');c.globalAlpha=1;break}
    case'bubble':{X=gX(x);Y=gY(GLANE[2].y-ph*30);c.strokeStyle=`rgba(220,200,255,${(1-ph)*.7})`;c.lineWidth=Math.max(.7,s*.5);c.beginPath();c.arc(X,Y,(1.5+h2*2)*s,0,TAU);c.stroke();break}
    case'shimmer':{X=gX(x);Y=gY(GY-4-h2*20);c.strokeStyle='rgba(255,240,210,.35)';c.lineWidth=Math.max(1,s*.7);c.beginPath();for(let k=0;k<6;k++)c.lineTo(X+k*4*s,Y+Math.sin(T*4+k+i)*1.5*s);c.stroke();break}
-   case'mist':{if(i>3)break;X=gX(x+Math.sin(T*.1+i)*30);Y=gY(GY-10-h2*30);ell(c,X,Y,60*s,14*s,'rgba(235,240,250,.16)');break}
+   case'mist':{if(i>3)break;X=gX(x+Math.sin(T*.1+i)*30);Y=gY(GY-10-h2*30);if(GXH.a&&GXH.a.amb&&GXH.a.amb('mist',c,X,Y,s))break;ell(c,X,Y,60*s,14*s,'rgba(235,240,250,.16)');break}
    case'snow':{X=gX(x+Math.sin(T+i)*10);Y=gY(GY-160+ph*200);ell(c,X,Y,1.4*s,1.4*s,'rgba(255,255,255,.85)');break}}}}}
 function gBadges(c){const {s,cw,ch}=G,cls=G.cls,g=gst(),out=[];for(const gr of GROUPS){const cl=cls[gr.id];if(!cl.n)continue;let top=GY;for(const k of cl.mem)top=Math.min(top,GLANE[g.pl[k][0]].y-gPH(k,g.pl[k][2]));
  const X=gX(cl.cx),R=s<.3?8:11;let Y=gY(top)-22;Y=gclamp(Y,22,ch-26);if(X<-20||X>cw+20)continue;const tot=gSlots(gr.id,cl)>4?5:4,on=gSlots(gr.id,cl);
