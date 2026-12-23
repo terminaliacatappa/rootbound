@@ -56,8 +56,8 @@ root.GROVEX=function(host){
  /* habitat features (pond, log, ...): one small WebP each, drawn at the paper art's size */
  const fe=new Map();let fidx=null,fidxP=null,fbad=false;
  const fready=()=>{if(fidx)return true;if(fbad)return false;if(!fidxP)fidxP=fetch(url('feat/feat.json')).then(r=>r.json()).then(j=>{fidx=j;host.dirty()}).catch(()=>{fbad=true});return false};
- function fload(k){let e=fe.get(k);if(e)return e.st==='ok'?e:null;e={st:'load'};fe.set(k,e);
-  (async()=>{try{const bl=await (await fetch(url('feat/'+k+'.webp'))).blob();const im=await createImageBitmap(bl);if(dead){im.close&&im.close();return}e.im=im;e.m=fidx[k];e.st='ok';host.dirty()}catch(x){e.st='bad'}})();return null}
+ function fload(k){let e=fe.get(k);if(e){if(e.st==='ok')e.t=now;return e.st==='ok'?e:null}e={st:'load'};fe.set(k,e);
+  (async()=>{try{const bl=await (await fetch(url('feat/'+k+'.webp'))).blob();const im=await createImageBitmap(bl);if(dead){im.close&&im.close();return}e.im=im;e.m=fidx[k];e.st='ok';e.t=performance.now();host.dirty()}catch(x){e.st='bad'}})();return null}
  let mistC=null;
  /* ground decals (puddles, leaf piles, mist, ...): one small atlas */
  let dd=null,dim=null,dP=null,dbad=false;
@@ -65,10 +65,13 @@ root.GROVEX=function(host){
  /* secret sprites: one small atlas per secret (frames in a row), loaded only when that secret is drawn */
  const sec=new Map();let sidx=null,sidxP=null,sbad=false;
  const sready=()=>{if(sidx)return true;if(sbad)return false;if(!sidxP)sidxP=fetch(url('sec/sec.json')).then(r=>r.json()).then(j=>{sidx=j;if(host.keys)for(const [k] of host.keys())sget(k);host.dirty()}).catch(()=>{sbad=true});return false};
- function sload(k){let e=sec.get(k);if(e)return e.st==='ok'?e:null;if(!pre||pendH()>0)return null;e={st:'load'};sec.set(k,e);
-  (async()=>{try{const bl=await (await fetch(url('sec/'+k+'.webp'))).blob();const im=await createImageBitmap(bl);if(dead){im.close&&im.close();return}e.im=im;e.m=sidx[k];e.st='ok';host.dirty()}catch(x){e.st='bad'}})();return null}
+ function sload(k){let e=sec.get(k);if(e){if(e.st==='ok')e.t=now;return e.st==='ok'?e:null}if(!pre||pendH()>0)return null;e={st:'load'};sec.set(k,e);
+  (async()=>{try{const bl=await (await fetch(url('sec/'+k+'.webp'))).blob();const im=await createImageBitmap(bl);if(dead){im.close&&im.close();return}e.im=im;e.m=sidx[k];e.st='ok';e.t=performance.now();host.dirty()}catch(x){e.st='bad'}})();return null}
  /* returns the secret's sprite entry when it exists and is loaded; null means use the paper art */
- function sget(k){if(!sready()||!sidx[k])return null;return sload(k)}
+ /* painted sprites and features that have not been drawn for 5 s are released once they pass a small budget; they reload when drawn again */
+ let lastTrim=0;
+ function trim(map,bud,ttl){let tot=0;const L=[];map.forEach((e,k)=>{if(e.st==='ok'&&e.im){const b=e.im.width*e.im.height*4;tot+=b;L.push([k,e,b])}});if(tot<=bud)return;L.sort((a,b)=>(a[1].t||0)-(b[1].t||0));for(const [k,e,b] of L){if(tot<=bud)break;if(now-(e.t||0)<ttl)continue;e.im.close&&e.im.close();map.delete(k);tot-=b}}
+ function sget(k){stamp();if(now-lastTrim>1000){lastTrim=now;trim(sec,3.5e6,5000);trim(fe,1.2e6,5000)}if(!sready()||!sidx[k])return null;return sload(k)}
  function sdraw(e,fi,c,X,Y,f,lift,dir,sh){const m=e.m,w=m.w*f,h=m.h*f;
   c.save();c.globalAlpha=(c.globalAlpha||1)*.30*(1-Math.min(.6,lift/(h*1.2)));const g=c.createRadialGradient(X,Y,0,X,Y,w*.46);g.addColorStop(0,'rgba(20,14,6,.9)');g.addColorStop(1,'rgba(20,14,6,0)');c.translate(0,0);c.fillStyle=g;c.save();c.translate(X,Y);c.scale(1,.2);c.translate(-X,-Y);c.beginPath();c.arc(X,Y,w*.46,0,6.3);c.fill();c.restore();c.restore();
   c.save();c.translate(X,Y-lift);if(dir<0)c.scale(-1,1);c.drawImage(e.im,fi*m.w,0,m.w,m.h,-w/2,-h,w,h);c.restore()}
@@ -76,6 +79,7 @@ root.GROVEX=function(host){
   /* planted secret (and Neko-sugi): size matched to the paper drawing's box */
   secret(k,dk,u,bb,t){const e=sget(sidx&&sidx[dk]?dk:k);if(!e)return null;const m=e.m,H=-bb.y0*u,Wp=(bb.x1-bb.x0)*u;if(!(H>0))return null;
    let f=H/m.h;if(k==='catsugi')f=Math.max(f,.85*Wp/m.w);else if(m.w*f>Wp*1.2)f=Wp*1.2/m.w;
+   if(m.oy!=null){f=H/(m.s||m.oy);return(c,X,Y)=>c.drawImage(e.im,0,0,m.w,m.h,X-m.ox*f,Y-m.oy*f,m.w*f,m.h*f)}
    if(m.k)f*=m.k;
    const fi=m.loop?Math.floor(t*8)%m.n:0;return(c,X,Y)=>sdraw(e,fi,c,X,Y,f,m.fl*m.h*f,1)},
   /* roaming secret: frames follow the walk */
