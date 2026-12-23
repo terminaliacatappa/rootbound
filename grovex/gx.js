@@ -53,6 +53,11 @@ root.GROVEX=function(host){
  /* background: make the half-size copy of every habitat the Grove uses, one at a time, so scrolling never meets paper */
  let pre=false;
  function preload(){if(pre||!idx||!host.keys)return;pre=true;for(const [k] of host.keys()){const g=idx.plants[k];if(g)loadHalf(g,true)}pump();host.dirty()}
+ /* habitat features (pond, log, ...): one small WebP each, drawn at the paper art's size */
+ const fe=new Map();let fidx=null,fidxP=null,fbad=false;
+ const fready=()=>{if(fidx)return true;if(fbad)return false;if(!fidxP)fidxP=fetch(url('feat/feat.json')).then(r=>r.json()).then(j=>{fidx=j;host.dirty()}).catch(()=>{fbad=true});return false};
+ function fload(k){let e=fe.get(k);if(e)return e.st==='ok'?e:null;e={st:'load'};fe.set(k,e);
+  (async()=>{try{const bl=await (await fetch(url('feat/'+k+'.webp'))).blob();const im=await createImageBitmap(bl);if(dead){im.close&&im.close();return}e.im=im;e.m=fidx[k];e.st='ok';host.dirty()}catch(x){e.st='bad'}})();return null}
  /* secret sprites: one small atlas per secret (frames in a row), loaded only when that secret is drawn */
  const sec=new Map();let sidx=null,sidxP=null,sbad=false;
  const sready=()=>{if(sidx)return true;if(sbad)return false;if(!sidxP)sidxP=fetch(url('sec/sec.json')).then(r=>r.json()).then(j=>{sidx=j;if(host.keys)for(const [k] of host.keys())sget(k);host.dirty()}).catch(()=>{sbad=true});return false};
@@ -74,6 +79,10 @@ root.GROVEX=function(host){
    const moving=ps.w>0,fi=m.n>1?(m.loop?Math.floor(a.t*8)%m.n:(moving?Math.floor(a.t*8)%m.n:0)):0;
    const br=m.n>1&&!m.loop&&!moving?1+.012*Math.sin(a.t*1.6):1;
    return(c,X,Y)=>{const lift=m.fl*m.h*f*(1+.18*Math.sin(a.t*1.3));c.save();if(br!==1){c.translate(X,Y);c.scale(1,br);c.translate(-X,-Y)}sdraw(e,fi,c,X,Y,f,lift,a.dir<0?-1:1);c.restore()}},
+  /* a feature drawn at the origin of the current transform (ground point), in game units; null = paper art */
+  feat(ty){if(!fready()||!fidx[ty])return null;const e=fload(ty);if(!e)return null;const m=e.m,pw=m.x1-m.x0,ph=m.bot-m.top;
+   let f=pw/m.w;if(m.h*f>ph*1.25)f=ph*1.25/m.h;const cx=(m.x0+m.x1)/2,by=m.bot-2;
+   return c=>{c.drawImage(e.im,cx-m.w*f/2,by-m.h*f,m.w*f,m.h*f)}},
   plant(k,u,bb,dk,cv){if(!ready())return null;const key=idx.plants[dk]?dk:k,gid=idx.plants[key];if(!gid)return null;const s=get(gid);if(!s)return null;if(host.stat)host.stat(s.k);const r=s.d.plants[key];if(!r)return null;
    const K=s.k,im=s.imgs[r.pg],H=-bb.y0*u;if(!(H>0))return null;const f=H/r.oy;let src=im,sx=r.x*K,sy=r.y*K,sw=r.w*K,sh=r.h*K;
    if(cv){const ck=key+'#'+cv+'#'+K;let t=tint.get(ck);if(!t){if(!host.cult)return null;const c2=document.createElement('canvas');c2.width=sw;c2.height=sh;c2.getContext('2d').drawImage(im,sx,sy,sw,sh,0,0,sw,sh);host.cult(c2,cv);t=c2;tint.set(ck,t);if(tint.size>40)tint.delete(tint.keys().next().value)}src=t;sx=0;sy=0}
@@ -90,6 +99,6 @@ root.GROVEX=function(host){
    if(v.morph){const mk=v.id+'|'+pose+'|'+i+'|'+v.morph+'|'+K;let t=tint.get(mk);if(!t){if(!host.morph)return null;const c2=document.createElement('canvas');c2.width=r.w*K;c2.height=r.h*K;c2.getContext('2d').drawImage(im,r.x*K,r.y*K,r.w*K,r.h*K,0,0,r.w*K,r.h*K);host.morph(c2,v.morph);t=c2;tint.set(mk,t);if(tint.size>40)tint.delete(tint.keys().next().value)}
     return c=>{c.drawImage(t,0,0,r.w*K,r.h*K,-r.ox*k,-r.oy*k,r.w*k,r.h*k)}}
    return c=>{c.drawImage(im,r.x*K,r.y*K,r.w*K,r.h*K,-r.ox*k,-r.oy*k,r.w*k,r.h*k)}},
-  close(){dead=true;tint.clear();sheets.forEach(s=>s.imgs&&s.imgs.forEach(i=>i.close&&i.close()));sheets.clear();halves.forEach(h=>h.imgs.forEach(i=>i.close&&i.close()));halves.clear()}};
+  close(){dead=true;tint.clear();sheets.forEach(s=>s.imgs&&s.imgs.forEach(i=>i.close&&i.close()));sheets.clear();fe.forEach(e=>e.im&&e.im.close&&e.im.close());fe.clear();sec.forEach(e=>e.im&&e.im.close&&e.im.close());sec.clear();halves.forEach(h=>h.imgs.forEach(i=>i.close&&i.close()));halves.clear()}};
 };
 })(window);
