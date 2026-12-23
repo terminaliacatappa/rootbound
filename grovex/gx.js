@@ -13,7 +13,7 @@
 root.GROVEX=function(host){
  const MAXLOAD=3,sheets=new Map(),tint=new Map(); // tint: recoloured copies for cultivars and morphs (small, capped) // gid -> {st:'load'|'ok'|'bad', d, imgs, use}
  let idx=null,idxP=null,tick=0,dead=false;const bgs=new Map();let bgm=null,bgmP=null;
- const SV='4'; // bump when sheets change, so cached sheets are not reused
+ const SV='5'; // bump when sheets change, so cached sheets are not reused
  const url=f=>host.base+f+'?v='+(host.v||'')+'.'+SV;
  const ready=()=>{if(idx)return true;if(!idxP)idxP=fetch(url('index.json'),{cache:'no-cache'}).then(r=>r.json()).then(j=>{idx=j;host.dirty();setTimeout(preload,0)}).catch(()=>{idx={plants:{},groups:[]}});return false};
  /* Full sheets (11-22 MB decoded each) are kept few and never dropped while on screen. Every sheet also leaves a
