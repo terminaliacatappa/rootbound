@@ -6823,20 +6823,23 @@ function gxStart(){const go=()=>{if(GXH.a)GXH.a.close();GXH.a=window.GROVEX({bas
  if(window.GROVEX){go();return}const sc=document.createElement('script');sc.src='grovex/gx.js?v='+BUILD;sc.onload=go;sc.onerror=()=>modal('<h2>Grove X</h2><p class="sm">Could not load the art. Check your connection and try again.</p>',[['OK','',()=>{}]]);document.head.appendChild(sc)}
 function gxClose(){if(GXH.a){GXH.a.close();GXH.a=null}}
 /* secrets that can't fly or walk are planted now. A secret that was roaming a Grove before is planted for the player, in its habitat, once. Nothing is removed. */
-function gSeatMigrate(){const g=gst();if(g.sp)return;g.sp=1;
+function gSeatMigrate(){const g=gst();if(g.sp)return;
  const ks=SECRES.filter(k=>!gRoams(k)&&k!=='catsugi'&&gOwned(k)&&DRAW[k]&&!g.pl[k]&&(!g.res||g.res.includes(k)));
- const moved=[],cls=gClusters(),GW=GWID();
+ const moved=[],nofit=[],far=[],cls=gClusters(),GW=GWID();
  const wOf=(k,st,lane)=>{const bb=gbb(gDK(k,st,'auto'));return(bb.x1-bb.x0)*gSc(k,st)*GLANE[lane].s*.8};
- for(const k of ks){const gr=gGroupsOf(k)[0];if(!gr)continue;const lane=gLaneOf(k),st=g.gs[k]||0,w=wOf(k,st,lane),occ=[];
-  for(const q in g.pl)if(P[q]&&g.pl[q][0]===lane){const w2=wOf(q,g.pl[q][2],lane);occ.push([g.pl[q][1]-w2/2,g.pl[q][1]+w2/2])}
-  for(const d of g.dp)if(P[d[0]]&&d[1]===lane){const w2=wOf(d[0],dSt(d),lane);occ.push([d[2]-w2/2,d[2]+w2/2])}
-  const cl=cls[gr.id],a0=cl&&cl.n?cl.cx:GW/2;let x=null;
-  for(let o=0;o<GW&&x==null;o+=Math.max(20,w*.5))for(const sg of(o?[1,-1]:[1])){const cx=a0+sg*o;if(cx<40||cx>GW-40)continue;let ov=0;for(const q of occ)ov+=Math.max(0,Math.min(q[1],cx+w/2)-Math.max(q[0],cx-w/2));if(ov<w*.3){x=Math.round(cx);break}}
-  if(x==null)continue;g.pl[k]=[lane,x,st];occ.push([x-w/2,x+w/2]);moved.push(k)}
- if(g.res)g.res=g.res.filter(gRoams);
- if(moved.length)g.sn=moved;save();G.cls=gClusters()}
+ /* everything standing, with its row. A secret keeps clear of other secrets and of anything in its own row; things standing in front of it may cover part of its base, as in any layered habitat. */
+ const occ=[];for(const q in g.pl)if(P[q]){const w2=wOf(q,g.pl[q][2],g.pl[q][0]);occ.push({lo:g.pl[q][1]-w2/2,hi:g.pl[q][1]+w2/2,ln:g.pl[q][0],sec:P[q].tier==='secret'})}
+ for(const d of g.dp)if(P[d[0]]){const w2=wOf(d[0],dSt(d),d[1]);occ.push({lo:d[2]-w2/2,hi:d[2]+w2/2,ln:d[1],sec:false})}
+ const free=(cx,w,ln)=>{if(cx-w/2<10||cx+w/2>GW-10)return false;let same=0,sec=0,front=0,back=0;for(const q of occ){const o=Math.max(0,Math.min(q.hi,cx+w/2)-Math.max(q.lo,cx-w/2));if(!o)continue;if(q.sec)sec+=o;else if(q.ln===ln)same+=o;else if(q.ln>ln)front+=o;else back+=o}return sec<w*.04&&same<w*.8&&front<w*.85&&back<w*.2};
+ /* biggest first, so the giants get the best room */
+ ks.sort((a,b)=>wOf(b,0,0)-wOf(a,0,0));
+ for(const k of ks){const gr=gGroupsOf(k)[0];if(!gr)continue;const lane=gLaneOf(k),st=g.gs[k]||0,w=wOf(k,st,lane),cl=cls[gr.id],a0=cl&&cl.n?cl.cx:GW/2;let x=null;
+  for(const lim of[GCOLW*.85,GW])for(let o=0;o<=lim&&x==null;o+=12)for(const sg of(o?[1,-1]:[1])){const cx=a0+sg*o;if(free(cx,w,lane)){x=Math.round(cx);break}}
+  if(x==null){nofit.push(k);continue}
+  g.pl[k]=[lane,x,st];occ.push({lo:x-w/2,hi:x+w/2,ln:lane,sec:true});moved.push(k);if(Math.abs(x-a0)>GCOLW*.85)far.push(k)}
+ g.sp=1;if(moved.length||nofit.length)g.sn=[moved,nofit,far];save();G.cls=gClusters()}
 function groveStart(){const g=gst();try{gSeatMigrate()}catch(e){console.log('seat migrate',e)}G.on=1;G.last=0;G.t=0;G.chk=0;if(g.cam){G.camX=g.cam[0];G.camY=g.cam[1];G.s=g.cam[2]}else{G.s=Math.max(.6,Math.min(1.6,(gcv.clientWidth||390)/320));G.camX=0;G.camY=VH}
- gFit();gMusic();if(!g.cam){G.camY=GBOT;gCamClamp()}G.cls=gClusters();gCheck();gActors();gWxApply();gRefresh();if(!g.intro){g.intro=1;save();setTimeout(gIntro,400)}else if(g.sn&&g.sn.length){const n=g.sn.map(k=>P[k].n);delete g.sn;save();setTimeout(()=>gToast(`${n.join(', ')} can't walk, so ${n.length>1?'they are':'it is'} now planted in ${n.length>1?'their habitats':'its habitat'}. Tap ${n.length>1?'one':'it'} to grow or move it.`),600)}else if(!Object.keys(g.pl).length)setTimeout(()=>gToast('Tap Plant to grow your first plants here. Plants of one group placed close together draw visitors.'),500);cancelAnimationFrame(G.raf);G.raf=requestAnimationFrame(gFrame)}
+ gFit();gMusic();if(!g.cam){G.camY=GBOT;gCamClamp()}G.cls=gClusters();gCheck();gActors();gWxApply();gRefresh();if(!g.intro){g.intro=1;save();setTimeout(gIntro,400)}else if(g.sn&&(g.sn[0].length||g.sn[1].length)){const nf=g.sn[1].length,fr=(g.sn[2]||[]).length;delete g.sn;save();setTimeout(()=>gToast(nf?'Your rooted secrets are now planted in their habitats. Some had no free room beside their habitat, so they wait in the Plant list. Make space or grow the Grove in the Shop, then plant them or tap Auto-plant.':(fr?'Your rooted secrets are now planted. Some stand on free ground away from their habitat because there was no room beside it: tap one to move it next to its plants.':'Your rooted secrets are now planted in their habitats. Tap one to move it.')),600)}else if(!Object.keys(g.pl).length)setTimeout(()=>gToast('Tap Plant to grow your first plants here. Plants of one group placed close together draw visitors.'),500);cancelAnimationFrame(G.raf);G.raf=requestAnimationFrame(gFrame)}
 function groveStop(){if(!G.on)return;gxClose();G.on=0;MUS.loopCb=null;gWxSnd(false);cancelAnimationFrame(G.raf);gPMEnd();gSaveCam();save()}
 
 
@@ -6998,7 +7001,7 @@ function gFeatSheet(i){const g=gst(),f=g.ft[i],F=GFEAT[f[0]];gSheet(`<h2>${F.n}<
  <div class="row"><button class="btn ghost" id="gfM">Move</button><button class="btn ghost" id="gfS">Put away</button></div>`,b=>{b.querySelector('#gfM').onclick=()=>gPMStart({f:f[0],fi:i,lane:f[2]});b.querySelector('#gfS').onclick=()=>{g.ft.splice(i,1);g.fo[f[0]]=(g.fo[f[0]]||0)+1;save();gSheetClose();G.ld=1}})}
 /* a group */
 function gGroupSheet(id){const g=gst(),gr=GI[id],cls=gClusters(),cl=cls[id],b=gbf(id),now=Date.now(),sl=gSlots(id,cl),cur=g.vis[id],tw=gTierW(id,cl);
- const pl=gr.ks.map(k=>{const st=cl.mem.includes(k)?'ok':g.pl[k]?'away':gOwned(k)?'':'no';if(st==='no'&&P[k].tier==='secret')return '<li>A secret plant <span class="gsci">(not found yet)</span></li>';return `<li class="${st==='ok'?'ok':''}">${P[k].n} <span class="gsci">(${gPSci(k)})</span>${st==='away'?' (planted too far away)':st==='no'?' (not grown yet)':st===''?' (not planted)':''}</li>`}).join('');
+ const pl=gr.ks.map(k=>{const st=cl.mem.includes(k)?'ok':g.pl[k]?'away':gOwned(k)?'':'no';return `<li class="${st==='ok'?'ok':''}">${P[k].n} <span class="gsci">(${gPSci(k)})</span>${st==='away'?' (planted too far away)':st==='no'?' (not grown yet)':st===''?' (not planted)':''}</li>`}).join('');
  const vis=cur&&cur.l.length?cur.l.map(v=>`<button class="gvn" data-v="${v}" style="border-color:${TIERG[VIS[v].t].col}">${VIS[v].n} <span class="gsci">${gSci(VIS[v].sci)}</span></button>`).join(''):'<span class="sm">No visitors right now.</span>';
  const lu=b.lure?GLURE[b.lure-1]:null,bellN=g.bell[0]===gDay()?g.bell[1]:0,bellP=GP(GBELL.w,GBELL.r)*2**bellN;
  const buffs=[lu&&`${lu.n} waits for the next visitors`,b.op>now&&`Open Field charm for ${Math.ceil((b.op-now)/36e5)} more hours`,b.fb[0]>now&&`Bird feeder (birds ${b.fb[1]}x as likely) for ${Math.ceil((b.fb[0]-now)/36e5)} more hours`,b.ff[0]>now&&`Fruit tray (fruit eaters ${b.ff[1]}x as likely) for ${Math.ceil((b.ff[0]-now)/36e5)} more hours`].filter(Boolean);
