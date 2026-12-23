@@ -12,8 +12,8 @@
 'use strict';
 root.GROVEX=function(host){
  const MAXLOAD=3,sheets=new Map(),tint=new Map(); // tint: recoloured copies for cultivars and morphs (small, capped) // gid -> {st:'load'|'ok'|'bad', d, imgs, use}
- let idx=null,idxP=null,tick=0,dead=false;
- const SV='4'; // bump when sheets change, so cached sheets are not reused
+ let idx=null,idxP=null,tick=0,dead=false;const bgs=new Map();let bgm=null,bgmP=null;
+ const SV='5'; // bump when sheets change, so cached sheets are not reused
  const url=f=>host.base+f+'?v='+(host.v||'')+'.'+SV;
  const ready=()=>{if(idx)return true;if(!idxP)idxP=fetch(url('index.json'),{cache:'no-cache'}).then(r=>r.json()).then(j=>{idx=j;host.dirty();setTimeout(preload,0)}).catch(()=>{idx={plants:{},groups:[]}});return false};
  /* Full sheets (11-22 MB decoded each) are kept few and never dropped while on screen. Every sheet also leaves a
@@ -113,6 +113,27 @@ root.GROVEX=function(host){
    if(v.morph){const mk=v.id+'|'+pose+'|'+i+'|'+v.morph+'|'+K;let t=tint.get(mk);if(!t){if(!host.morph)return null;const c2=document.createElement('canvas');c2.width=r.w*K;c2.height=r.h*K;c2.getContext('2d').drawImage(im,r.x*K,r.y*K,r.w*K,r.h*K,0,0,r.w*K,r.h*K);host.morph(c2,v.morph);t=c2;tint.set(mk,t);if(tint.size>40)tint.delete(tint.keys().next().value)}
     return c=>{c.drawImage(t,0,0,r.w*K,r.h*K,-r.ox*k,-r.oy*k,r.w*k,r.h*k)}}
    return c=>{c.drawImage(im,r.x*K,r.y*K,r.w*K,r.h*K,-r.ox*k,-r.oy*k,r.w*k,r.h*k)}},
-  close(){if(dim&&dim.close)dim.close();dim=null;dead=true;tint.clear();sheets.forEach(s=>s.imgs&&s.imgs.forEach(i=>i.close&&i.close()));sheets.clear();fe.forEach(e=>e.im&&e.im.close&&e.im.close());fe.clear();sec.forEach(e=>e.im&&e.im.close&&e.im.close());sec.clear();halves.forEach(h=>h.imgs.forEach(i=>i.close&&i.close()));halves.clear()}};
+  /* painted background (sky + far + near layers, 3 small WebPs per world, only the world in use is kept). Returns false until loaded, so the caller draws the paper background. */
+  bg(w,c,cam,sc,cw,ch,oy){if(!bgm){if(!bgmP)bgmP=fetch(url('bg/bg.json')).then(r=>r.json()).then(j=>{bgm=j;host.dirty()}).catch(()=>{bgm={}});return false}
+   const m=bgm[w];if(!m)return false;let e=bgs.get(w);
+   if(!e){bgs.forEach((o,k)=>{if(o.ims)o.ims.forEach(i=>i.close&&i.close());bgs.delete(k)});e={st:'load'};bgs.set(w,e);
+    (async()=>{try{const ims=[];for(const n of['sky','far','near','ground']){const bl=await (await fetch(url('bg/'+w+'-'+n+'.webp'))).blob();ims.push(await createImageBitmap(bl))}if(dead||bgs.get(w)!==e){ims.forEach(i=>i.close&&i.close());return}e.ims=ims;e.m=m;e.st='ok';host.dirty()}catch(x){e.st='bad'}})()}
+   if(e.st!=='ok')return false;
+   /* layers are drawn 40 units higher than they were painted, so the near ground (painted separately) meets the skyline */
+   const vw=cw/sc,[sk,fa,ne]=e.ims,U=1.6,top=oy-40*sc,kx=sk.width/1500,y0=top-270*sc,y1=top+250*sc;
+   /* smooth sky gradient drawn in code (no banding blocks); the image only carries clouds, stars, aurora and sun */
+   const gr=c.createLinearGradient(0,y0,0,y1);gr.addColorStop(0,m.top);gr.addColorStop(270/520,m.sky[0][1]);m.sky.forEach(([p,col])=>gr.addColorStop((270+p*250)/520,col));
+   c.fillStyle=gr;c.fillRect(0,0,cw,Math.max(0,Math.min(ch,y1+2)));
+   if(m.stars&&y0>0){c.fillStyle='rgba(255,255,240,.7)';for(let i=0;i<m.stars/3;i++){const hx=Math.sin(i*12.9898)*43758.5453,hy=Math.sin(i*78.233)*12345.6789,px=(hx-Math.floor(hx))*cw,py=(hy-Math.floor(hy))*y0,r=.5+(hx*7-Math.floor(hx*7))*1.1;c.globalAlpha=.25+(hy*3-Math.floor(hy*3))*.7;c.beginPath();c.arc(px,py,r,0,6.3);c.fill()}c.globalAlpha=1}
+   c.drawImage(sk,cam*.05*kx,0,vw*kx,sk.height,0,y0,cw,520*sc);
+   c.drawImage(fa,cam*.25*U,0,vw*U,fa.height,0,top,cw,fa.height/U*sc);
+   c.drawImage(ne,cam*.45*U,0,vw*U,ne.height,0,top,cw,ne.height/U*sc);
+   const bt=top+250*sc;if(bt<ch){c.fillStyle=m.bot;c.fillRect(0,bt-1,cw,ch-bt+1)}
+   return true},
+  /* painted near ground (tileable strip: meadow, lip, soil with stones and roots). X0/Y0 = screen position of world x 0 and of unit 206 */
+  gnd(w,c,sc,cw,ch,X0,Y0){const e=bgs.get(w);if(!e||e.st!=='ok')return false;const gi=e.ims[3],Tw=640*sc,Hh=170*sc;
+   for(let x=X0+Math.floor((0-X0)/Tw)*Tw;x<cw;x+=Tw)c.drawImage(gi,x-.5,Y0,Tw+1,Hh);
+   if(Y0+Hh<ch){c.fillStyle=e.m.bot2||'#241810';c.fillRect(0,Y0+Hh-1,cw,ch-Y0-Hh+2)}return true},
+  close(){if(dim&&dim.close)dim.close();dim=null;dead=true;bgs.forEach(o=>o.ims&&o.ims.forEach(i=>i.close&&i.close()));bgs.clear();tint.clear();sheets.forEach(s=>s.imgs&&s.imgs.forEach(i=>i.close&&i.close()));sheets.clear();fe.forEach(e=>e.im&&e.im.close&&e.im.close());fe.clear();sec.forEach(e=>e.im&&e.im.close&&e.im.close());sec.clear();halves.forEach(h=>h.imgs.forEach(i=>i.close&&i.close()));halves.clear()}};
 };
 })(window);
