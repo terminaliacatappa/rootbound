@@ -11,7 +11,7 @@
 (function(root){
 'use strict';
 root.GROVEX=function(host){
- const MAXLOAD=3,sheets=new Map(),tint=new Map(); // tint: recoloured copies for cultivars and morphs (small, capped) // gid -> {st:'load'|'ok'|'bad', d, imgs, use}
+ const MAXLOAD=2,sheets=new Map(),tint=new Map(); // tint: recoloured copies for cultivars and morphs (small, capped) // gid -> {st:'load'|'ok'|'bad', d, imgs, use}
  let idx=null,idxP=null,tick=0,dead=false;
  const SV='4'; // bump when sheets change, so cached sheets are not reused
  const url=f=>host.base+f+'?v='+(host.v||'')+'.'+SV;
@@ -19,7 +19,7 @@ root.GROVEX=function(host){
  /* Full sheets (11-22 MB decoded each) are kept few and never dropped while on screen. Every sheet also leaves a
     half-size copy behind (about a quarter of the memory), so a habitat that is not on screen, or that loses its full sheet,
     still draws painted instead of falling back to the paper art. */
- const halves=new Map(),LIVE=2000;let now=0;
+ const halves=new Map(),LIVE=600;let now=0;
  const stamp=()=>now=performance.now();
  function evict(){stamp();for(;;){const ok=[...sheets].filter(([k,s])=>s.st==='ok');if(ok.length<=MAXLOAD)return;const old=ok.filter(([k,s])=>now-s.t>LIVE);if(!old.length)return;old.sort((a,b)=>a[1].t-b[1].t);const [k,s]=old[0];s.imgs.forEach(i=>i.close&&i.close());sheets.delete(k)}}
  function load(gid,want){let s=sheets.get(gid);if(s)return s.p;
@@ -27,22 +27,27 @@ root.GROVEX=function(host){
   s.p=(async()=>{try{const d=await (await fetch(url(gid+'.json'))).json();const imgs=[];
     for(let i=0;i<d.pages.length;i++){const bl=await (await fetch(url(gid+i+'.webp'))).blob();imgs.push(await createImageBitmap(bl))}
     if(dead){imgs.forEach(i=>i.close&&i.close());return}
-    if(!halves.has(gid)){const hs=[];for(const im of imgs)hs.push(await createImageBitmap(im,{resizeWidth:Math.round(im.width/2),resizeHeight:Math.round(im.height/2),resizeQuality:'high'}));if(dead){hs.forEach(i=>i.close&&i.close());imgs.forEach(i=>i.close&&i.close());return}halves.set(gid,{d,imgs:hs})}
     s.d=d;s.imgs=imgs;
-    if(s.want){s.st='ok';s.t=stamp();evict()}else{imgs.forEach(i=>i.close&&i.close());sheets.delete(gid)}
-    host.dirty()}catch(e){s.st='bad';s.err=1}})();
+    s.st='ok';s.t=stamp();evict();host.dirty()}catch(e){s.st='bad';s.err=1}})();
   return s.p}
+ /* the half-size file ships next to the full one (about a quarter of the memory, small download) */
+ const hl=new Map();
+ function loadHalf(gid){let p=hl.get(gid);if(p)return p;
+  p=(async()=>{try{const d=await (await fetch(url(gid+'.json'))).json();const hs=[];
+    for(let i=0;i<d.pages.length;i++){const bl=await (await fetch(url(gid+'h'+i+'.webp'))).blob();hs.push(await createImageBitmap(bl))}
+    if(dead){hs.forEach(i=>i.close&&i.close());return}
+    halves.set(gid,{d,imgs:hs});host.dirty()}catch(e){halves.set(gid,{bad:1})}})();hl.set(gid,p);return p}
  /* the sheet to draw from: the full one when it is loaded, else the half-size copy; null only before the first load */
  function get(gid){stamp();if(sheets.size>MAXLOAD)evict();const s=sheets.get(gid);
   if(s&&s.st==='ok'){s.t=now;return{d:s.d,imgs:s.imgs,k:1}}
-  const h=halves.get(gid);
-  if(s){if(s.st==='load')s.want=true}
-  else{if(h){const live=[...sheets.values()].filter(x=>x.st==='ok');if(live.length>=MAXLOAD&&!live.some(x=>now-x.t>LIVE))return{d:h.d,imgs:h.imgs,k:.5}}load(gid,true)}
-  return h?{d:h.d,imgs:h.imgs,k:.5}:null}
+  let h=halves.get(gid);if(h&&h.bad){h=null;if(!s)load(gid,true);return null}
+  if(!h){loadHalf(gid);return null}
+  if(!s){const live=[...sheets.values()].filter(x=>x.st!=='bad');if(live.length<MAXLOAD||live.some(x=>now-x.t>LIVE))load(gid,true)}
+  return{d:h.d,imgs:h.imgs,k:.5}}
  /* background: make the half-size copy of every habitat the Grove uses, one at a time, so scrolling never meets paper */
  let pre=false;
  async function preload(){if(pre||!idx||!host.keys)return;pre=true;const ids=[];for(const k of host.keys()){const g=idx.plants[k];if(g&&!ids.includes(g))ids.push(g)}
-  for(const g of ids){if(dead)return;if(!halves.has(g)&&!sheets.has(g))await load(g,false)}}
+  for(const g of ids){if(dead)return;await loadHalf(g)}}
  /* secret sprites: one small atlas per secret (frames in a row), loaded only when that secret is drawn */
  const sec=new Map();let sidx=null,sidxP=null,sbad=false;
  const sready=()=>{if(sidx)return true;if(sbad)return false;if(!sidxP)sidxP=fetch(url('sec/sec.json')).then(r=>r.json()).then(j=>{sidx=j;if(host.keys)for(const k of host.keys())sget(k);host.dirty()}).catch(()=>{sbad=true});return false};
