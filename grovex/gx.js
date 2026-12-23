@@ -76,6 +76,7 @@ root.GROVEX=function(host){
   /* planted secret (and Neko-sugi): size matched to the paper drawing's box */
   secret(k,dk,u,bb,t){const e=sget(sidx&&sidx[dk]?dk:k);if(!e)return null;const m=e.m,H=-bb.y0*u,Wp=(bb.x1-bb.x0)*u;if(!(H>0))return null;
    let f=H/m.h;if(k==='catsugi')f=Math.max(f,.85*Wp/m.w);else if(m.w*f>Wp*1.2)f=Wp*1.2/m.w;
+   if(m.k)f*=m.k;
    const fi=m.loop?Math.floor(t*8)%m.n:0;return(c,X,Y)=>sdraw(e,fi,c,X,Y,f,m.fl*m.h*f,1)},
   /* roaming secret: frames follow the walk */
   res(k,a,ps,sc,bb){const e=sget(k);if(!e)return null;const m=e.m,H=-bb.y0*sc,Wp=(bb.x1-bb.x0)*sc;if(!(H>0))return null;
