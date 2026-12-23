@@ -87,9 +87,12 @@ root.GROVEX=function(host){
     (async()=>{try{const ims=[];for(const n of['sky','far','near','ground']){const bl=await (await fetch(url('bg/'+w+'-'+n+'.webp'))).blob();ims.push(await createImageBitmap(bl))}if(dead||bgs.get(w)!==e){ims.forEach(i=>i.close&&i.close());return}e.ims=ims;e.m=m;e.st='ok';host.dirty()}catch(x){e.st='bad'}})()}
    if(e.st!=='ok')return false;
    /* layers are drawn 40 units higher than they were painted, so the near ground (painted separately) meets the skyline */
-   const vw=cw/sc,[sk,fa,ne]=e.ims,U=1.6,top=oy-40*sc,kx=sk.width/1500,ky=sk.height/520;
-   c.fillStyle=m.top;c.fillRect(0,0,cw,Math.max(0,top+(250-520)*sc+2));
-   c.drawImage(sk,cam*.05*kx,0,vw*kx,sk.height,0,top+(250-520)*sc,cw,520*sc);
+   const vw=cw/sc,[sk,fa,ne]=e.ims,U=1.6,top=oy-40*sc,kx=sk.width/1500,y0=top-270*sc,y1=top+250*sc;
+   /* smooth sky gradient drawn in code (no banding blocks); the image only carries clouds, stars, aurora and sun */
+   const gr=c.createLinearGradient(0,y0,0,y1);gr.addColorStop(0,m.top);gr.addColorStop(270/520,m.sky[0][1]);m.sky.forEach(([p,col])=>gr.addColorStop((270+p*250)/520,col));
+   c.fillStyle=gr;c.fillRect(0,0,cw,Math.max(0,Math.min(ch,y1+2)));
+   if(m.stars&&y0>0){c.fillStyle='rgba(255,255,240,.7)';for(let i=0;i<m.stars/3;i++){const hx=Math.sin(i*12.9898)*43758.5453,hy=Math.sin(i*78.233)*12345.6789,px=(hx-Math.floor(hx))*cw,py=(hy-Math.floor(hy))*y0,r=.5+(hx*7-Math.floor(hx*7))*1.1;c.globalAlpha=.25+(hy*3-Math.floor(hy*3))*.7;c.beginPath();c.arc(px,py,r,0,6.3);c.fill()}c.globalAlpha=1}
+   c.drawImage(sk,cam*.05*kx,0,vw*kx,sk.height,0,y0,cw,520*sc);
    c.drawImage(fa,cam*.25*U,0,vw*U,fa.height,0,top,cw,fa.height/U*sc);
    c.drawImage(ne,cam*.45*U,0,vw*U,ne.height,0,top,cw,ne.height/U*sc);
    const bt=top+250*sc;if(bt<ch){c.fillStyle=m.bot;c.fillRect(0,bt-1,cw,ch-bt+1)}
