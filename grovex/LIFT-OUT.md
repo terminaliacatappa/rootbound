@@ -24,3 +24,6 @@ Null always means "draw the normal art", so a missing sheet or sprite never brea
 - Growth stages, forms (B/F), cultivars and colour morphs reuse one sprite or fall back to the current art.
 - Painting is slow (about 1 min per habitat offline), so sheets must be pre-painted; the code cannot paint live on a phone.
 - The painter code was written as one preview page; its registry names (`registry.js`) are the source of the habitat lists.
+
+## Secrets (grovex/sec/)
+Painted-3D secret sprites: `sec.json` (frame counts and sizes) plus one WebP strip per secret (`<key>.webp`, frames side by side). `gx.js` loads a strip only when that secret is drawn in Grove X and falls back to the paper art if it is missing or fails. Hooks: `GXH.a.secret(...)` in `gDrawPlant`, `GXH.a.res(...)` in `gDrawRes`. Painter source is not in this repo.
