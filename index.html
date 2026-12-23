@@ -6822,7 +6822,7 @@ $('#gToastX').onclick=e=>{e.stopPropagation();clearTimeout(gToast.tm);$('#gToast
 const GXH={a:null,t:0,n:0,ld:0};
 function gxTap(){const t=Date.now();if(t-GXH.t>2500)GXH.n=0;GXH.t=t;if(++GXH.n>=10){GXH.n=0;gxMenu()}}
 function gxMenu(){modal('<h2>Grove X</h2><p class="sm">Your Grove drawn with realistic art. Same plants, same visitors, same save: whatever you do here shows in the normal Grove too. Art downloads as it is needed, and anything that is not ready yet shows in the usual style.</p>',[['Open Grove X','',gxStart],['Close','ghost',()=>{}]])}
-function gxStart(){const go=()=>{if(GXH.a)GXH.a.close();GXH.a=window.GROVEX({base:'grovex/',v:BUILD,dirty:()=>{G.ld=1},cult:(c,id)=>wCultPx(c,GCV[id]),morph:(c,m)=>wMorphPx(c,m)});show('grove');groveStart()};
+function gxStart(){const go=()=>{if(GXH.a)GXH.a.close();GXH.a=window.GROVEX({base:'grovex/',v:BUILD,dirty:()=>{G.ld=1},keys:()=>{const g=gst();return Object.keys(g.pl).concat(g.res||[])},cult:(c,id)=>wCultPx(c,GCV[id]),morph:(c,m)=>wMorphPx(c,m)});show('grove');groveStart()};
  if(window.GROVEX){go();return}const sc=document.createElement('script');sc.src='grovex/gx.js?v='+BUILD;sc.onload=go;sc.onerror=()=>modal('<h2>Grove X</h2><p class="sm">Could not load the art. Check your connection and try again.</p>',[['OK','',()=>{}]]);document.head.appendChild(sc)}
 function gxClose(){if(GXH.a){GXH.a.close();GXH.a=null}}
 /* secrets that can't fly or walk are planted now. A secret that was roaming a Grove before is planted for the player, in its habitat, once. Nothing is removed. */
