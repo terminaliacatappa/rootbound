@@ -12,7 +12,7 @@
 'use strict';
 root.GROVEX=function(host){
  const MAXLOAD=3,sheets=new Map(),tint=new Map(); // tint: recoloured copies for cultivars and morphs (small, capped) // gid -> {st:'load'|'ok'|'bad', d, imgs, use}
- let idx=null,idxP=null,tick=0,dead=false;
+ let idx=null,idxP=null,tick=0,dead=false;const bgs=new Map();let bgm=null,bgmP=null;
  const SV='4'; // bump when sheets change, so cached sheets are not reused
  const url=f=>host.base+f+'?v='+(host.v||'')+'.'+SV;
  const ready=()=>{if(idx)return true;if(!idxP)idxP=fetch(url('index.json'),{cache:'no-cache'}).then(r=>r.json()).then(j=>{idx=j;host.dirty()}).catch(()=>{idx={plants:{},groups:[]}});return false};
@@ -61,6 +61,19 @@ root.GROVEX=function(host){
    if(v.morph){const mk=v.id+'|'+pose+'|'+i+'|'+v.morph;let t=tint.get(mk);if(!t){if(!host.morph)return null;const c2=document.createElement('canvas');c2.width=r.w;c2.height=r.h;c2.getContext('2d').drawImage(im,r.x,r.y,r.w,r.h,0,0,r.w,r.h);host.morph(c2,v.morph);t=c2;tint.set(mk,t);if(tint.size>40)tint.delete(tint.keys().next().value)}
     return c=>{c.drawImage(t,0,0,r.w,r.h,-r.ox*k,-r.oy*k,r.w*k,r.h*k)}}
    return c=>{c.drawImage(im,r.x,r.y,r.w,r.h,-r.ox*k,-r.oy*k,r.w*k,r.h*k)}},
-  close(){dead=true;tint.clear();sheets.forEach(s=>s.imgs&&s.imgs.forEach(i=>i.close&&i.close()));sheets.clear()}};
+  /* painted background (sky + far + near layers, 3 small WebPs per world, only the world in use is kept). Returns false until loaded, so the caller draws the paper background. */
+  bg(w,c,cam,sc,cw,ch,oy){if(!bgm){if(!bgmP)bgmP=fetch(url('bg/bg.json')).then(r=>r.json()).then(j=>{bgm=j;host.dirty()}).catch(()=>{bgm={}});return false}
+   const m=bgm[w];if(!m)return false;let e=bgs.get(w);
+   if(!e){bgs.forEach((o,k)=>{if(o.ims)o.ims.forEach(i=>i.close&&i.close());bgs.delete(k)});e={st:'load'};bgs.set(w,e);
+    (async()=>{try{const ims=[];for(const n of['sky','far','near']){const bl=await (await fetch(url('bg/'+w+'-'+n+'.webp'))).blob();ims.push(await createImageBitmap(bl))}if(dead||bgs.get(w)!==e){ims.forEach(i=>i.close&&i.close());return}e.ims=ims;e.st='ok';host.dirty()}catch(x){e.st='bad'}})()}
+   if(e.st!=='ok')return false;
+   const vw=cw/sc,[sk,fa,ne]=e.ims,U=1.6,top=oy,bt=oy+250*sc;
+   c.fillStyle=m.top;c.fillRect(0,0,cw,Math.max(0,top+2));
+   c.drawImage(sk,cam*.05,0,vw,250,0,top,cw,250*sc);
+   c.drawImage(fa,cam*.25*U,0,vw*U,fa.height,0,top,cw,fa.height/U*sc);
+   c.drawImage(ne,cam*.45*U,0,vw*U,ne.height,0,top,cw,ne.height/U*sc);
+   if(bt<ch){c.fillStyle=m.bot;c.fillRect(0,bt-1,cw,ch-bt+1)}
+   return true},
+  close(){dead=true;bgs.forEach(o=>o.ims&&o.ims.forEach(i=>i.close&&i.close()));bgs.clear();tint.clear();sheets.forEach(s=>s.imgs&&s.imgs.forEach(i=>i.close&&i.close()));sheets.clear()}};
 };
 })(window);
