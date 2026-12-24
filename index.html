@@ -8331,13 +8331,15 @@ const GHAB={
  kr:{b:'#c8b888',d:'#a89868',k:['shell','rip','peb','shell','dune','sprout'],den:0.95,st:10},
  cy:{b:'#7a7a7e',d:'#5a5a60',k:['crack','peb','tuft','clover','crack','flw'],den:0.93,st:9},
  kt:{b:'#7a3a2c',d:'#5a2c22',k:['pile','petal','pile','root','petal','sprout','peb'],den:.97,st:9,pal:['#7a2a22','#5a2a20','#8a3a28','#4a3022','#9a4a2a']}};
-function gHabFull(cls){const out=[];for(const gr of GROUPS){const cl=cls[gr.id];if(cl&&cl.n&&cl.n>=Math.min(gr.ks.length,GHREQ[gr.id]||gr.ks.length)&&GHAB[gr.id])out.push({gr,a:cl.x0-70,b:cl.x1+70})}
+/* the habitat list is worked out once per redraw: Grove X asks for it for every blade of grass */
+function gHabFull(cls){if(G.hfM&&G.hfM.c===cls)return G.hfM.v;const v=gHabFull0(cls);if(G.hfOn)G.hfM={c:cls,v};return v}
+function gHabFull0(cls){const out=[];for(const gr of GROUPS){const cl=cls[gr.id];if(cl&&cl.n&&cl.n>=Math.min(gr.ks.length,GHREQ[gr.id]||gr.ks.length)&&GHAB[gr.id])out.push({gr,a:cl.x0-70,b:cl.x1+70})}
  /* decor copies of the group's plants stretch an active habitat: each copy within reach of an edge pushes it out (the unique plants still decide whether it is active) */
  const dp=gst().dp;if(dp.length)for(const h of out){const xs=dp.filter(d=>h.gr.ks.includes(d[0])).map(d=>d[2]).sort((p,q)=>p-q);if(!xs.length)continue;let ch=1;while(ch){ch=0;for(const x of xs){if(x-70<h.a&&x+70>=h.a-120){h.a=x-70;ch=1}if(x+70>h.b&&x-70<=h.b+120){h.b=x+70;ch=1}}}}
  return out}
 function gHabW(h,x){const F=60,d=Math.min(x-h.a,h.b-x);return d<=0?0:Math.min(1,d/F)}
 function gHabGround(c,cls){const L=gHabFull(cls);if(!L.length)return;const s=G.s,y0=GLANE[0].y-12,yb=GLANE[2].y+48,Wd=GWID();
- const xa=Math.max(0,G.camX-20),xb=Math.min(Wd,G.camX+G.cw/s+20),ST=6;
+ const xa=Math.max(0,G.camX-20),xb=Math.min(Wd,G.camX+G.cw/s+20),ST=Math.max(6,Math.ceil(2.5/s));
  const grads=L.map(h=>{const g=c.createLinearGradient(0,gY(y0),0,gY(yb));g.addColorStop(0,GHAB[h.gr.id].b);g.addColorStop(.7,GHAB[h.gr.id].b);g.addColorStop(1,GHAB[h.gr.id].d);return g});
  // strength T is the strongest soft edge; shares follow how deep inside each habitat a point sits
  const wAt=x=>{const f=L.map(h=>gHabW(h,x)),dep=L.map(h=>Math.max(0,Math.min(x-h.a,h.b-x)));const T=Math.max(...f),sd=dep.reduce((p,q)=>p+q,0)||1;return dep.map(d=>T*d/sd)};
@@ -8348,12 +8350,14 @@ function gHabGround(c,cls){const L=gHabFull(cls);if(!L.length)return;const s=G.s
  // every habitat is painted opaque, mixed by share, then the whole mix gets the soft ends and the fade into the subsoil
  const cv=c.canvas,mk=()=>{const o=document.createElement('canvas');o.width=cv.width;o.height=cv.height;return o};if(!G.habC||G.habC.width!==cv.width||G.habC.height!==cv.height){G.habC=mk();G.habM=mk()}
  const q=G.habC.getContext('2d'),m=G.habM.getContext('2d'),X0=gX(xs[0]),X1=gX(xs[xs.length-1]),Ya=gY(y0),Yb=gY(yb),hmask=(ctx,arr)=>{const hg=ctx.createLinearGradient(X0,0,X1,0);arr.forEach((v,j)=>hg.addColorStop(Math.min(1,j/(xs.length-1)),'rgba(0,0,0,'+v.toFixed(3)+')'));return hg};
- m.setTransform(1,0,0,1,0,0);m.globalCompositeOperation='source-over';m.clearRect(0,0,cv.width,cv.height);m.setTransform(c.getTransform());
- for(let i=0;i<L.length;i++){if(!al[i].some(v=>v>.003))continue;q.setTransform(1,0,0,1,0,0);q.globalCompositeOperation='source-over';q.clearRect(0,0,cv.width,cv.height);q.setTransform(c.getTransform());
-  q.fillStyle=grads[i];q.fillRect(X0,Ya,X1-X0,Yb-Ya);if(GHAB[L[i].gr.id].mow&&!(GXH.a&&GXH.a.deco)){q.fillStyle='rgba(255,255,255,.10)';for(let x=Math.floor(L[i].a/56)*56;x<L[i].b;x+=56)q.fillRect(gX(x),Ya,28*s,Yb-Ya)}q.globalCompositeOperation='destination-in';q.fillStyle=hmask(q,al[i]);q.fillRect(X0,Ya,X1-X0,Yb-Ya);
-  m.save();m.setTransform(1,0,0,1,0,0);m.drawImage(G.habC,0,0);m.restore()}
+ /* only the strip the habitat ground covers is cleared and copied (plus where it was last frame): full-screen passes per habitat made every redraw crawl once many habitats were active */
+ const dp0=G.dpr,RX=Math.max(0,Math.floor(X0*dp0)-2),RY=Math.max(0,Math.floor(Ya*dp0)-2),RX2=Math.min(cv.width,Math.ceil(X1*dp0)+2),RY2=Math.min(cv.height,Math.ceil(Yb*dp0)+2),pr=G.habR||[RX,RY,RX2,RY2],UX=Math.min(RX,pr[0]),UY=Math.min(RY,pr[1]),UW=Math.max(RX2,pr[2])-UX,UH=Math.max(RY2,pr[3])-UY;G.habR=[RX,RY,RX2,RY2];
+ m.setTransform(1,0,0,1,0,0);m.globalCompositeOperation='source-over';m.clearRect(UX,UY,UW,UH);m.setTransform(c.getTransform());
+ for(let i=0;i<L.length;i++){if(!al[i].some(v=>v>.003))continue;q.setTransform(1,0,0,1,0,0);q.globalCompositeOperation='source-over';q.clearRect(UX,UY,UW,UH);q.setTransform(c.getTransform());
+  q.fillStyle=grads[i];q.fillRect(X0,Ya,X1-X0,Yb-Ya);if(GHAB[L[i].gr.id].mow&&!(GXH.a&&GXH.a.deco)){q.fillStyle='rgba(255,255,255,.10)';for(let x=Math.floor(Math.max(L[i].a,xa)/56)*56;x<Math.min(L[i].b,xb);x+=56)q.fillRect(gX(x),Ya,28*s,Yb-Ya)}q.globalCompositeOperation='destination-in';q.fillStyle=hmask(q,al[i]);q.fillRect(X0,Ya,X1-X0,Yb-Ya);
+  m.save();m.setTransform(1,0,0,1,0,0);m.drawImage(G.habC,UX,UY,UW,UH,UX,UY,UW,UH);m.restore()}
  m.globalCompositeOperation='destination-in';m.fillStyle=hmask(m,T);m.fillRect(X0,Ya,X1-X0,Yb-Ya);const vg=m.createLinearGradient(0,Ya,0,Yb);vg.addColorStop(0,'#000');vg.addColorStop(.72,'#000');vg.addColorStop(1,'rgba(0,0,0,0)');m.fillStyle=vg;m.fillRect(X0,Ya,X1-X0,Yb-Ya);m.globalCompositeOperation='source-over';
- c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(G.habM,0,0);c.restore();
+ c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(G.habM,UX,UY,UW,UH,UX,UY,UW,UH);c.restore();
  // details, scattered the same way every time
  for(let i=0;i<L.length;i++){const h=L[i],H=GHAB[h.gr.id];const SP=H.st||17;for(let x=Math.floor(Math.max(h.a,xa)/SP)*SP;x<Math.min(h.b,xb);x+=SP){const r=((x*9301+49297+i*777)%233280)/233280,r2=((x*4271+1013+i*31)%9973)/9973;if(r>(H.den||.62))continue;
    const w=wAt(x)[i];if(w<.15)continue;const kind=H.k[Math.floor(r2*H.k.length)],yy=GLANE[0].y-4+r*(GLANE[2].y+18-GLANE[0].y),X=gX(x+r2*9),Y=gY(yy),z=s*(.8+r2*.5);c.save();c.globalAlpha=w;if(!(GXH.a&&GXH.a.deco&&GXH.a.deco(kind,r2<.5?0:1,c,X,Y,z)))gHabDeco(c,kind,X,Y,z,H,r,r2);c.restore()}}}
@@ -8420,15 +8424,15 @@ const GBB={};function gbb(dk){if(GBB[dk])return GBB[dk];const W0=500,H0=430,OX=2
  return GBB[dk]=r}
 const GSP=new Map(),GSB={};let GSPpx=0;
 const GFL=['#ff8ac0','#fff4f0','#ffd84a','#e84a5a','#b07ae0','#ff9a4a'],GFR=['#e8402a','#f0a020','#7a3a8a','#e8d040','#c86a2a'];
-function gSprite(dk,mat,ov,ppu,k,cv){const dk2=cv?dk+'#'+cv:dk,key=dk2+'|'+mat+'|'+ov+'|'+ppu;let sp=GSP.get(key);if(sp){GSP.delete(key);GSP.set(key,sp);return sp}if(G.mk<=0)return null;G.mk--;
+function gSprite(dk,mat,ov,ppu,k,cv){const dk2=cv?dk+'#'+cv:dk,key=dk2+'|'+mat+'|'+ov+'|'+ppu;let sp=GSP.get(key);if(sp){GSP.delete(key);GSP.set(key,sp);return sp}if(G.mkn>0&&performance.now()>G.mkEnd){G.gap=1;return null}G.mkn++; /* builds are limited by time, not count: a fixed few per redraw left hundreds of plants painted by hand every redraw after a zoom */
  const bb=gbb(dk),ms=1,pad=3,w=Math.ceil((bb.x1-bb.x0)*ms*ppu)+pad*2,h=Math.ceil((bb.y1-bb.y0)*ms*ppu)+pad*2;const cv0=document.createElement('canvas');cv0.width=Math.max(1,w);cv0.height=Math.max(1,h);const g=cv0.getContext('2d');
  const ox=pad-bb.x0*ms*ppu,oy=pad-bb.y0*ms*ppu;g.translate(ox,oy);g.scale(ppu*ms,ppu*ms);gPaint(g,dk,ov,k,ppu*ms);if(cv&&GCV[cv]){g.setTransform(1,0,0,1,0,0);wCultPx(cv0,GCV[cv])}
  sp={cv:cv0,ox,oy,ppu};GSP.set(key,sp);GSB[dk2+'|'+mat+'|'+ov]=sp;GSPpx+=cv0.width*cv0.height;
  while(GSPpx>16e6&&GSP.size>1){const [k0,s0]=GSP.entries().next().value;GSP.delete(k0);GSPpx-=s0.cv.width*s0.cv.height;if(GSB[k0.split('|').slice(0,3).join('|')]===s0)delete GSB[k0.split('|').slice(0,3).join('|')]}return sp}
 function gPaint(g,dk,ov,k,px){paper(g,px);try{DRAW[dk](g,1,0,0,0,{})}catch(e){}flat(g);const bb=gbb(dk);
  if(ov){const hs=hsh(k.length*3.1+k.charCodeAt(0));for(let i=0;i<bb.pts.length;i++){const [x,y]=bb.pts[i];if(ov===2){const col=GFL[Math.floor(hs*GFL.length)];for(let p=0;p<5;p++)ell(g,x+Math.cos(p*1.256)*2.6,y+Math.sin(p*1.256)*2.6,2.2,2.2,col);ell(g,x,y,1.6,1.6,'#ffd447')}else{const col=GFR[Math.floor(hs*GFR.length)];ell(g,x,y,3.6,3.6,col);ell(g,x-1.1,y-1.2,1.1,1.1,'rgba(255,255,255,.55)')}}}}
-const GPPU=[.25,.5,1,1.5,2,3];
-function gPPU(want,dk){const bb=gbb(dk),a=(bb.x1-bb.x0)*(bb.y1-bb.y0)*1.33;let p=GPPU.find(q=>q>=want*.95)||3;while(p>.25&&a*p*p>3e6)p=GPPU[GPPU.indexOf(p)-1]||.25;return p}
+const GPPU=[.06,.12,.25,.5,1,1.5,2,3];
+function gPPU(want,dk){const bb=gbb(dk),a=(bb.x1-bb.x0)*(bb.y1-bb.y0)*1.33;let p=GPPU.find(q=>q>=want*.95)||3;while(p>.06&&a*p*p>3e6)p=GPPU[GPPU.indexOf(p)-1]||.06;return p}
 /* ---------- plant sizes in the Grove ----------
    Tall trees stand taller, by their real height (in metres, compressed so herbs stay visible); Ketapang, Neko-sugi and secrets keep their size.
    Every plant has 3 growth sizes: Young, Mature, then full size from Flowering on. */
@@ -8441,7 +8445,7 @@ function gPH(k,st,fm){const dk=gDK(k,st,fm),bb=gbb(dk);return -bb.y0*gSc(k,st)*G
 function gDrawPlant(c,k,x,lane,st,al,wk,fm,cv){const L=GLANE[lane],dk=gDK(k,st,fm),ov=gOV(k,st,fm),sc=gSc(k,st)*L.s,mat=st?1:0,ms=1,bb=gbb(dk),X=gX(x),Y=gY(L.y),u=G.s*sc;
  if(X+bb.x1*ms*u<-30||X+bb.x0*ms*u>G.cw+30||Y+bb.y0*ms*u>G.ch+30||Y<-30)return;
  const gxp=GXH.a?(GXH.a.secret?GXH.a.secret(k,dk,u,bb,G.t):null)||GXH.a.plant(k,u,bb,dk,cv):null,big=!cv&&u*G.dpr>3.3,sp=big||gxp?null:gSprite(dk,mat,ov,gPPU(u*G.dpr,dk),k,cv)||GSB[(cv?dk+'#'+cv:dk)+'|'+mat+'|'+ov];c.globalAlpha=al||1;const wb=wk&&G.wob.get(wk);let sk=0;if(wb){const t=wb.dur-wb.t;sk=wb.amp*wb.dir*Math.exp(-3.2*t/wb.dur)*Math.cos(2*Math.PI*wb.f*t)}else if(P[k].tier==='secret'&&k!=='catsugi')sk=Math.sin(G.t*.8+k.length*1.7)*.014;if(sk){c.save();c.translate(X,Y);c.transform(1,0,-sk,1,0,0);c.translate(-X,-Y)}
- if(gxp)gxp(c,X,Y);else if(sp){const f=u/sp.ppu;c.drawImage(sp.cv,X-sp.ox*f,Y-sp.oy*f,sp.cv.width*f,sp.cv.height*f)}else{c.save();if(k==='oasis'&&lane===2){c.beginPath();c.rect(-1e4,-1e4,2e4,1e4+gY(GLANE[2].y+22));c.clip()} /* its sand disc must not hang over the soil edge */c.translate(X,Y);c.scale(u*ms,u*ms);gPaint(c,dk,ov,k,u*G.dpr);c.restore();flat(c)}if(sk)c.restore();c.globalAlpha=1}
+ if(gxp)gxp(c,X,Y);else if(sp){const f=u/sp.ppu;c.drawImage(sp.cv,X-sp.ox*f,Y-sp.oy*f,sp.cv.width*f,sp.cv.height*f)}else if(!big&&!gxp&&G.gap){/* picture not ready yet: it appears on the next redraw */}else{c.save();if(k==='oasis'&&lane===2){c.beginPath();c.rect(-1e4,-1e4,2e4,1e4+gY(GLANE[2].y+22));c.clip()} /* its sand disc must not hang over the soil edge */c.translate(X,Y);c.scale(u*ms,u*ms);gPaint(c,dk,ov,k,u*G.dpr);c.restore();flat(c)}if(sk)c.restore();c.globalAlpha=1}
 const GFDRAW={
  pond(c){ell(c,0,2,46,9,'#5a8ab0');ell(c,0,1,40,6.5,'#7ab0d0');ell(c,-12,0,8,2,'#b8e0f0');ell(c,18,0,7,3,'#4a9a3a');ell(c,22,-1,2,2,'#ff8ac0')},
  stream(c){c.beginPath();c.moveTo(-72,2);c.bezierCurveTo(-40,-6,-20,10,0,2);c.bezierCurveTo(20,-6,45,10,72,1);c.lineTo(72,7);c.bezierCurveTo(45,14,20,2,0,8);c.bezierCurveTo(-20,14,-40,2,-72,8);c.closePath();c.fillStyle='#6aa0c8';c.fill();ell(c,-30,3,10,1.5,'#c8e8f8');ell(c,30,4,8,1.5,'#c8e8f8');for(const x of[-60,-8,52])ell(c,x,-1,5,3.5,'#9a9a90')},
@@ -8498,7 +8502,8 @@ function gFossil2(c,cx,yb,s,z=1){if(gY(yb-640*z)>G.ch)return;const F=gFossilSpri
  c.fillStyle='#fffbea';for(const [x,y] of[[-.7,-.5],[.62,-.2],[-.5,-.9],[.2,-.2],[.7,-.65],[-.25,.0]]){const px=x*pw,py=y*ph,r=7;c.beginPath();c.moveTo(px,py-r);c.lineTo(px+r*.3,py-r*.3);c.lineTo(px+r,py);c.lineTo(px+r*.3,py+r*.3);c.lineTo(px,py+r);c.lineTo(px-r*.3,py+r*.3);c.lineTo(px-r,py);c.lineTo(px-r*.3,py-r*.3);c.closePath();c.fill()}
  c.restore()}
 
-function gLayer(){const c=G.lay.getContext('2d'),g=gst(),{cw,ch,s,dpr}=G,Wd=GWID();c.setTransform(dpr,0,0,dpr,0,0);const oy=-G.camY*s,vw=cw/s,bgc=Wd>vw?G.camX/(Wd-vw)*Math.max(0,W-vw):0;
+function gLayer(){G.hfM=null;G.hfOn=1;try{gLayer0()}finally{G.hfOn=0;G.hfM=null}}
+function gLayer0(){G.mkn=0;G.mkEnd=performance.now()+9;G.gap=0;const c=G.lay.getContext('2d'),g=gst(),{cw,ch,s,dpr}=G,Wd=GWID();c.setTransform(dpr,0,0,dpr,0,0);const oy=-G.camY*s,vw=cw/s,bgc=Wd>vw?G.camX/(Wd-vw)*Math.max(0,W-vw):0;
  let pg=false;c.save();try{if(GXH.a&&GXH.a.bg&&GXH.a.bg(g.bg,c,bgc,s,cw,ch,oy))pg=!!(GXH.a.gnd&&GXH.a.gnd(g.bg,c,s,cw,ch,gX(0),gY(206)));else drawBg(c,bgc,s,cw,ch,oy-GBGDROP*.5*s,0,s*dpr,g.bg>1?g.bg:undefined)}catch(e){c.fillStyle='#cde8f0';c.fillRect(0,0,cw,ch)}c.restore();flat(c);
  const pal=GGROUND[g.bg]||GGROUND[1],x0=gX(0),x1=gX(Wd);
  if(!pg)for(let i=0;i<3;i++){const y=GLANE[i].y-14+(i?4:0);c.beginPath();c.moveTo(gX(-300),ch+10);for(let x=-300;x<=Wd+300;x+=30)c.lineTo(gX(x),gY(y+Math.sin(x*.04+i)*2.2));c.lineTo(gX(Wd+300),ch+10);c.closePath();c.fillStyle=shade(i===0?pal[1]:pal[0],i===0?0:-.04*i);c.fill();
@@ -8526,7 +8531,7 @@ function gLayer(){const c=G.lay.getContext('2d'),g=gst(),{cw,ch,s,dpr}=G,Wd=GWID
  const by=GLANE[0].y,fy=GLANE[2].y;for(const a of G.acts)if(a.res)items.push({h:400*(1-gclamp((a.y-by)/(fy-by),0,1))-.5,a});
  /* taller things are always drawn first, so they stand behind shorter ones; secrets slot in by how far forward they walk */
  items.sort((p,q)=>q.h-p.h||(p.k&&q.k?g.pl[p.k][0]-g.pl[q.k][0]||g.pl[p.k][1]-g.pl[q.k][1]:0));
- G.resOn=0;G.itm=[];G.itk={};for(const it of items){gItemDraw(c,it);let ge=null;try{ge=gItemGeo(it)}catch(e){}if(ge){ge.it=it;if(it.k)G.itk[it.k]=G.itm.length;G.itm.push(ge)}}}
+ G.mkn=0;G.mkEnd=performance.now()+12;G.resOn=0;G.itm=[];G.itk={};for(const it of items){gItemDraw(c,it);let ge=null;try{ge=gItemGeo(it)}catch(e){}if(ge){ge.it=it;if(it.k)G.itk[it.k]=G.itm.length;G.itm.push(ge)}}}
 function gDrawRes(c,a){const by=GLANE[0].y,fy=GLANE[2].y,ls=.9+.1*gclamp((a.y-by)/(fy-by),0,1),k=a.res,sc=ls*(P[k].scale||1)*G.s,X=gX(a.x),Y=gY(a.y);if(X<-260*sc||X>G.cw+260*sc||Y<-20||Y-360*sc>G.ch)return;G.resOn=1;
  const ps=gResPose(a);const gxr=GXH.a&&GXH.a.res?GXH.a.res(k,a,ps,sc,gbb(k)):null;if(gxr){gxr(c,X,Y);return}c.save();c.translate(X,Y);c.scale(sc*(a.dir<0?-1:1),sc);paper(c,sc*G.dpr);try{DRAW[k](c,a.t,ps.w,ps.at,0,ps.o)}catch(e){}c.restore();flat(c)}
 /* visitor pictures */
@@ -8623,7 +8628,7 @@ function gGhost(c){const pm=G.pm;if(!pm)return;const lane=pm.lane;if(pm.o)gDrawO
  if(!pm.f&&!pm.dup){const cl2=gClusters({k:pm.k,x:pm.x});for(const gr of gGroupsOf(pm.k)){const cl=cl2[gr.id];if(!cl.mem.includes(pm.k))continue;const xa=gX(cl.x0-50),xb=gX(cl.x1+50);c.fillStyle=gr.col+'2e';c.fillRect(xa,gY(GY-30),xb-xa,gY(GY+50)-gY(GY-30));c.strokeStyle=gr.col;c.lineWidth=2;c.strokeRect(xa,gY(GY-30),xb-xa,gY(GY+50)-gY(GY-30))}}}
 function gFrame(ts){if(!G.on)return;G.raf=requestAnimationFrame(gFrame);if(gcv.clientWidth&&(Math.abs(gcv.clientWidth-G.cw)>.5||Math.abs(gcv.clientHeight-G.ch)>.5||Math.min(GQ()===0?1:2,devicePixelRatio||1)!==G.dpr)){gFit();G.ld=1}const raw=G.last?(ts-G.last)/1000:0;G.last=ts;G.acc+=Math.min(.1,raw);if(G.acc<1/30&&!G.ld&&!G.pmd)return;const dt=G.acc;G.acc=0;G.fdt=(G.fdt||.017)*.8+dt*.2;G.t+=dt;G.mk=6;if(G.swX&&G.swX.length&&G.t-(G.swT||0)>Math.max(.1,Math.min(.8,G.fdt*4))&&G.swX.some(x=>x>G.camX-160&&x<G.camX+G.cw/G.s+160)){G.swT=G.t;G.ld=1}
  if((G.chk+=dt)>15){G.chk=0;gCheck()}gStep(dt);gFollow(dt);if(G.glow&&G.t>G.glow.until)G.glow=null;if(!G.pm)gBrush(dt);if(G.edge&&G.pm){G.camX+=G.edge*dt*220/G.s;gCamClamp();G.pm.x=gclamp(G.pm.x+G.edge*dt*220/G.s,20,GWID()-20);G.ld=1;gPMInfo()}
- G.wobOn=0;if(G.wob.size){for(const [key,w] of G.wob){w.t-=dt;if(w.t<=0)G.wob.delete(key)}G.wobOn=1}if(G.ld||((G.resOn||G.wobOn)&&G.t-(G.rbT||0)>=Math.max(.1,Math.min(.8,G.fdt*4-.07)))){G.ld=0;G.rbT=G.t;G.cls=gClusters();gLayer();G.lbx=G.camX;G.lby=G.camY;G.lbs=G.s}G.pmd=0;const c=gx;c.setTransform(1,0,0,1,0,0);c.drawImage(G.lay,0,0);c.setTransform(G.dpr,0,0,G.dpr,0,0);gDrawActs(c);gAmb(c);gWxDraw(c);gGhost(c);gFocusMark(c);gBadges(c)}
+ G.wobOn=0;if(G.wob.size){for(const [key,w] of G.wob){w.t-=dt;if(w.t<=0)G.wob.delete(key)}G.wobOn=1}if(G.ld||((G.resOn||G.wobOn)&&G.t-(G.rbT||0)>=Math.max(.1,Math.min(.8,G.fdt*4-.07)))){G.ld=0;G.rbT=G.t;G.cls=gClusters();gLayer();if(G.gap)G.ld=1;G.lbx=G.camX;G.lby=G.camY;G.lbs=G.s}G.pmd=0;const c=gx;c.setTransform(1,0,0,1,0,0);c.drawImage(G.lay,0,0);c.setTransform(G.dpr,0,0,G.dpr,0,0);gDrawActs(c);gAmb(c);gWxDraw(c);gGhost(c);gFocusMark(c);gBadges(c)}
 /* touch: drag to look around, pinch or slider to zoom, tap a plant, group badge or visitor */
 const gpts=new Map();let gdrag=null,gpinch=null;
 gcv.addEventListener('pointerdown',e=>{try{gcv.setPointerCapture(e.pointerId)}catch(_){}const r=gcv.getBoundingClientRect();gpts.set(e.pointerId,[e.clientX-r.left,e.clientY-r.top]);
