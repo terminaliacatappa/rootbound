@@ -13592,6 +13592,27 @@ function esOpen(first,force){
   ES.h=RBEndScene.open({root:sec,base:'endscene/',q:Math.min(3,GQ()),vol:S.vMus,muted:!S.snd||S.mus===0,music:'ketapang-overture.mp3',openLink:esLink,onFail:esFail,onExit:()=>{ES.on=false;ES.h=null;S.endSeen=1;save();show('home');ES.from='scene';setTimeout(()=>esTut(0),450)}})};
  if(window.RBEndScene)return go();
  const s=document.createElement('script');s.src='endscene/endscene.js';s.onload=go;s.onerror=esFail;document.head.appendChild(s)}
+/* the clear card: a picture with the player's Telegram ID and clear status, shared through the phone's Share sheet (a t.me link cannot carry a picture) */
+function esTxt(){const u=window.TG&&TG.initDataUnsafe&&TG.initDataUnsafe.user;return 'I cleared World 20 in Rootbound!'+(u&&u.id?' My Telegram ID: '+u.id:' (browser player)')}
+function esCard(){
+ const u=window.TG&&TG.initDataUnsafe&&TG.initDataUnsafe.user,id=u?u.id:null,nm=u?[u.first_name,u.last_name].filter(Boolean).join(' '):'',now=new Date();
+ const worlds=WORLDEND.filter(i=>S.clr[i]).length,stages=Object.keys(S.clr).filter(k=>S.clr[k]).length,plants=Object.keys(S.inv||{}).length,best=(S.cc&&S.cc.best)||0,hard=Object.keys(S.hclr||{}).length;
+ const W=720,H=780,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+ x.fillStyle='#fff8ea';x.fillRect(0,0,W,H);x.fillStyle='#4f9a3f';x.fillRect(0,0,W,150);x.fillStyle='rgba(255,255,255,.16)';x.fillRect(0,0,W,12);
+ x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff8ea';x.font='700 68px Fredoka,system-ui,sans-serif';x.fillText('Rootbound',W/2,78);
+ x.fillStyle='#2d2a22';x.font='700 54px Fredoka,system-ui,sans-serif';x.fillText('World 20 cleared!',W/2,235);
+ x.font='600 30px Fredoka,system-ui,sans-serif';x.fillStyle='#6a5a3a';x.fillText(nm?nm:'Player',W/2,300);
+ x.fillStyle='#2f6fd0';x.font='700 44px Fredoka,system-ui,sans-serif';x.fillText(id?'Telegram ID '+id:'Browser player',W/2,360);
+ const rows=[['Worlds cleared',worlds+' of 20'],['Stages cleared',stages+' of 160'],['Hard last stages cleared',''+hard]];
+ let y=470;for(const [a,b] of rows){x.fillStyle='#efe3c8';x.beginPath();x.roundRect?x.roundRect(60,y-30,600,60,14):x.rect(60,y-30,600,60);x.fill();x.textAlign='left';x.fillStyle='#2d2a22';x.font='600 30px Fredoka,system-ui,sans-serif';x.fillText(a,84,y);x.textAlign='right';x.font='700 32px Fredoka,system-ui,sans-serif';x.fillText(b,636,y);y+=76}
+ x.textAlign='center';x.fillStyle='#6a5a3a';x.font='500 26px Fredoka,system-ui,sans-serif';x.fillText(now.toISOString().slice(0,10)+' · Build '+BUILD,W/2,H-90);
+ x.fillStyle='#2d2a22';x.font='600 28px Fredoka,system-ui,sans-serif';x.fillText('Thanks for playing! -tcatappa',W/2,H-45);
+ const url=cv.toDataURL('image/png'),txt=esTxt(),chat='https://t.me/tcatappa?text='+encodeURIComponent(txt);
+ const back=()=>esTut(3);
+ modal(`<div class="etW"><img class="etPic" src="${url}" alt="Clear card" style="max-height:300px;object-fit:contain"><p class="etLn">This is exactly what gets sent. If sharing does not open, press and hold the picture to save it, then open the chat.</p></div>`,[
+  ['Share the card','alt',()=>{cv.toBlob(async b=>{const f=new File([b],'rootbound-clear.png',{type:'image/png'});try{if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],text:txt});else{const p=document.querySelector('.etLn');if(p)p.textContent='Sharing a picture is not available here. Press and hold the picture to save it, then tap Open chat.'}}catch(e){}},'image/png')}],
+  ['Open chat with message','alt',()=>esLink(chat)],
+  ['Back','ghost',back]])}
 /* the endgame tutorial: four short pages, each with a picture from the game, a badge for when it opens and reward chips; the detail is in a fold-out */
 function esTut(i){
  if(!document.getElementById('esTutCss')){const st=document.createElement('style');st.id='esTutCss';st.textContent='.etW{display:flex;flex-direction:column;gap:7px;text-align:center}.etW h2{margin:0;font-size:26px}.etBd{align-self:center;font-size:12px;font-weight:700;border-radius:12px;padding:2px 12px}.etOk{background:#cfe9c0;color:#26561a}.etWarn{background:#f6e2a8;color:#6a4a00}.etPic{width:100%;border-radius:10px;display:block}.etLn{margin:0;font-size:14px;line-height:1.25}.etBest{background:#f6c445;color:#3a2a00;border-radius:10px;padding:6px 10px;font-weight:700;font-size:15px;line-height:1.25}.etCh{display:flex;flex-wrap:wrap;gap:5px;justify-content:center}.etCh span{background:#efe3c8;border-radius:12px;padding:3px 9px;font-size:13px;font-weight:600}.etW details{text-align:left;font-size:13px}.etW summary{cursor:pointer;font-weight:700;text-align:center}.etW details p{margin:6px 0 0;line-height:1.3}.etDots{font-size:11px;letter-spacing:3px;opacity:.55}.etDm{display:inline-block;background:#2f6fd0;color:#fff;border-radius:10px;padding:8px 16px;font-weight:700;text-decoration:none}';document.head.appendChild(st)}
@@ -13605,11 +13626,11 @@ function esTut(i){
   more:'The Heartwood shop is on the Tree Rings screen. Wear an Ancient form or take it off whenever you like. The Ketapang\'s passives add to the real secrets already in your team or on the field.'},
  {end:1}];
  const p=pages[i],btns=[],dots=pages.map((_,n)=>n===i?'●':'○').join(' ');let body;
- if(p.end){body=`<div class="etW"><h2>Thank you for playing!</h2><p class="etLn">The plants made it home, and so did you.</p><p class="etLn">You cleared World 20! Send @tcatappa a DM on Telegram to share your clear status!</p><p style="margin:4px 0"><a class="etDm" href="https://t.me/tcatappa" data-tg="1">Message @tcatappa</a></p><div class="etDots">${dots}</div></div>`}
+ if(p.end){body=`<div class="etW"><h2>Thank you for playing!</h2><p class="etLn">The plants made it home, and so did you.</p><p class="etLn">You cleared World 20! Send @tcatappa a DM on Telegram to share your clear status!</p><p style="margin:4px 0"><a class="etDm" href="javascript:void(0)" id="etCard">Make my clear card</a> <a class="etDm" style="background:#6a8ab8" href="https://t.me/tcatappa?text=${encodeURIComponent(esTxt())}" data-tg="1">Open chat</a></p><div class="etDots">${dots}</div></div>`}
  else body=`<div class="etW"><span class="etBd ${p.bd[0]==='ok'?'etOk':'etWarn'}">${p.bd[1]}</span><h2>${p.h}</h2><img class="etPic" src="endscene/tut-${p.pic}.webp" alt=""><p class="etLn">${p.ln}</p><div class="etBest">${p.best}</div><div class="etCh">${p.ch.map(x=>'<span>'+x+'</span>').join('')}</div><details><summary>How it works</summary><p>${p.more}</p></details><div class="etDots">${dots}</div></div>`;
  if(i<pages.length-1)btns.push(['Next','alt',()=>esTut(i+1)]);else btns.push([ccOpen()?'Open Canopy Climb':'Done','alt',()=>{if(ccOpen())ccScreen()}]);
  if(i>0)btns.push(['Back','ghost',()=>esTut(i-1)]);else btns.push(['Skip','ghost',()=>{}]);if(p.end)btns.push([ES.from==='settings'?'Done':'Main menu','ghost',()=>{}]);
- modal(body,btns)}
+ modal(body,btns);{const ec=document.getElementById('etCard');if(ec)ec.onclick=e=>{e.preventDefault();$('#modal').classList.remove('on');esCard()}}}
 if(/#endscene\b/.test(location.hash))setTimeout(()=>esOpen(0,true),1500);
 if(/#endtut\b/.test(location.hash))setTimeout(()=>esTut(0),1500);
 function ccOpen(){return FLAGS.canopy&&(!!S.clr[159]||(S.cc&&S.cc.best>0))}
