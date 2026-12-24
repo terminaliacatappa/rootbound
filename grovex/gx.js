@@ -49,7 +49,7 @@ root.GROVEX=function(host){
   let h=halves.get(gid);if(h&&h.bad){h=null;if(!s)load(gid,true);return null}
   if(!h){loadHalf(gid);return null}
   if(!s){const live=[...sheets.values()].filter(x=>x.st!=='bad');if(live.length<MAXLOAD||live.some(x=>now-x.t>LIVE))load(gid,true)}
-  return{d:h.d,imgs:h.imgs,k:.5}}
+  return{d:h.d,imgs:h.imgs,k:h.imgs[0].width/2048}}
  /* background: make the half-size copy of every habitat the Grove uses, one at a time, so scrolling never meets paper */
  let pre=false;
  function preload(){if(pre||!idx||!host.keys)return;pre=true;for(const [k] of host.keys()){const g=idx.plants[k];if(g)loadHalf(g,true)}pump();host.dirty()}
