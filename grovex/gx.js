@@ -63,26 +63,39 @@ root.GROVEX=function(host){
  let dd=null,dim=null,dP=null,dbad=false;
  const dready=()=>{if(dim)return true;if(dbad)return false;if(!dP)dP=Promise.all([fetch(url('deco.json')).then(r=>r.json()),fetch(url('deco.webp')).then(r=>r.blob()).then(createImageBitmap)]).then(([j,im])=>{if(dead){im.close&&im.close();return}dd=j;dim=im;host.dirty()}).catch(()=>{dbad=true});return false};
  /* secret sprites: one small atlas per secret (frames in a row), loaded only when that secret is drawn */
+ const ROAM={gaia:1,driftbloom:1,trex:1,tidewalker:1};
  const sec=new Map();let sidx=null,sidxP=null,sbad=false;
  const sready=()=>{if(sidx)return true;if(sbad)return false;if(!sidxP)sidxP=fetch(url('sec/sec.json')).then(r=>r.json()).then(j=>{sidx=j;if(host.keys)for(const [k] of host.keys())sget(k);host.dirty()}).catch(()=>{sbad=true});return false};
  function sload(k){let e=sec.get(k);if(e){if(e.st==='ok')e.t=now;return e.st==='ok'?e:null}if(!pre||pendH()>0)return null;e={st:'load'};sec.set(k,e);
-  (async()=>{try{const bl=await (await fetch(url('sec/'+k+'.webp'))).blob();const im=await createImageBitmap(bl);if(dead){im.close&&im.close();return}e.im=im;e.m=sidx[k];e.st='ok';e.t=performance.now();host.dirty()}catch(x){e.st='bad'}})();return null}
+  (async()=>{try{const bl=await (await fetch(url('sec/'+k+'.webp'))).blob();let im=await createImageBitmap(bl);if(dead){im.close&&im.close();return}
+   if(!ROAM[k]&&!(sidx[k]&&sidx[k].oy!=null)){const cv=document.createElement('canvas');cv.width=im.width;cv.height=im.height;const q=cv.getContext('2d');q.drawImage(im,0,0);im.close&&im.close();const fh=Math.max(4,Math.round(cv.height*.05)),gr=q.createLinearGradient(0,cv.height-fh,0,cv.height);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.9)');q.globalCompositeOperation='destination-out';q.fillStyle=gr;q.fillRect(0,cv.height-fh,cv.width,fh);im=cv} // soft bottom edge: no clean oval outline under planted secrets
+   e.im=im;e.m=sidx[k];e.st='ok';e.t=performance.now();host.dirty()}catch(x){e.st='bad'}})();return null}
  /* returns the secret's sprite entry when it exists and is loaded; null means use the paper art */
  /* painted sprites and features that have not been drawn for 5 s are released once they pass a small budget; they reload when drawn again */
  let lastTrim=0;
  function trim(map,bud,ttl){let tot=0;const L=[];map.forEach((e,k)=>{if(e.st==='ok'&&e.im){const b=e.im.width*e.im.height*4;tot+=b;L.push([k,e,b])}});if(tot<=bud)return;L.sort((a,b)=>(a[1].t||0)-(b[1].t||0));for(const [k,e,b] of L){if(tot<=bud)break;if(now-(e.t||0)<ttl)continue;e.im.close&&e.im.close();map.delete(k);tot-=b}}
  function sget(k){stamp();if(now-lastTrim>1000){lastTrim=now;trim(sec,3.5e6,5000);trim(fe,1.2e6,5000)}if(!sready()||!sidx[k])return null;return sload(k)}
- function sdraw(e,fi,c,X,Y,f,lift,dir,sh){const m=e.m,w=m.w*f,h=m.h*f;
-  c.save();c.globalAlpha=(c.globalAlpha||1)*.30*(1-Math.min(.6,lift/(h*1.2)));const g=c.createRadialGradient(X,Y,0,X,Y,w*.46);g.addColorStop(0,'rgba(20,14,6,.9)');g.addColorStop(1,'rgba(20,14,6,0)');c.translate(0,0);c.fillStyle=g;c.save();c.translate(X,Y);c.scale(1,.2);c.translate(-X,-Y);c.beginPath();c.arc(X,Y,w*.46,0,6.3);c.fill();c.restore();c.restore();
+ const hx=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+ const mixc=(h,a)=>{const v=hx(h).map(x=>Math.max(0,Math.min(255,Math.round(a>0?x+(255-x)*a:x*(1+a)))));return 'rgb('+v.join(',')+')'};
+ function blades(c,X,Y,w,f,col,k){const sand=!!col&&col!=='#4f4434',base=col||'#6aaa48',n=Math.min(70,Math.max(8,Math.round(w/7)));c.save();c.lineCap='round';
+  for(let i=0;i<n;i++){let r=Math.sin((i+1)*12.9898+k.length*3.7)*43758.5453;r-=Math.floor(r);let r2=Math.sin((i+1)*78.233+k.length)*12345.6789;r2-=Math.floor(r2);let r3=Math.sin((i+1)*39.346)*9871.3;r3-=Math.floor(r3);
+   const x=X+(r-.5)*w*.96,y=Y+(r2-.35)*5*f+1,L=(3.5+r3*7)*Math.max(1,f*1.1),lean=(r2-.5)*L*.9,sh=(r3-.5)*.5;
+   c.strokeStyle=sand?mixc(base,sh):mixc(base,sh-.1);c.lineWidth=Math.max(1,(sand?1.4:1.1)*Math.max(1,f));c.beginPath();c.moveTo(x,y);
+   if(sand){c.lineTo(x+lean*.4,y-L*.35)}else c.quadraticCurveTo(x+lean*.3,y-L*.6,x+lean,y-L);c.stroke()}
+  c.restore()}
+ function sdraw(e,fi,c,X,Y,f,lift,dir,sh,pl){const m=e.m,w=m.w*f,h=m.h*f;
+  c.save();c.globalAlpha=(c.globalAlpha||1)*(pl?.42:.30)*(1-Math.min(.6,lift/(h*1.2)));const g=c.createRadialGradient(X,Y,0,X,Y,w*.46);g.addColorStop(0,'rgba(20,14,6,.9)');g.addColorStop(1,'rgba(20,14,6,0)');c.translate(0,0);c.fillStyle=g;c.save();c.translate(X,Y);c.scale(1,.2);c.translate(-X,-Y);c.beginPath();c.arc(X,Y,w*.46,0,6.3);c.fill();c.restore();c.restore();
   c.save();c.translate(X,Y-lift);if(dir<0)c.scale(-1,1);c.drawImage(e.im,fi*m.w,0,m.w,m.h,-w/2,-h,w,h);c.restore()}
  return{
+  /* short blades of grass or sand grains over the front of a planted sprite's base, in the colour of the ground it stands on */
+  /* (declared as a function expression below, used by secret()) */
   /* planted secret (and Neko-sugi): size matched to the paper drawing's box */
   secret(k,dk,u,bb,t){const e=sget(sidx&&sidx[dk]?dk:k);if(!e)return null;const m=e.m,H=-bb.y0*u,Wp=(bb.x1-bb.x0)*u;if(!(H>0))return null;
    let f=H/m.h;if(k==='catsugi')f=Math.max(f,.85*Wp/m.w);else if(m.w*f>Wp*1.2)f=Wp*1.2/m.w;
    if(m.oy!=null){f=H/(m.s||m.oy);return(c,X,Y)=>c.drawImage(e.im,0,0,m.w,m.h,X-m.ox*f,Y-m.oy*f,m.w*f,m.h*f)}
    if(m.k)f*=m.k;
    const fi=m.loop?Math.floor(t*8)%m.n:0;const sink=(m.mb?m.mb-1:0)*f; // the sprite's empty bottom edge sinks into the ground so it stands on it
-   return(c,X,Y)=>sdraw(e,fi,c,X,Y,f,Math.max(m.fl*m.h*f,0)-sink,1)},
+   return(c,X,Y)=>{sdraw(e,fi,c,X,Y,f,Math.max(m.fl*m.h*f,0)-sink,1,0,1);blades(c,X,Y,m.w*f,f,host.gcol?host.gcol(X):null,k)}},
   /* roaming secret: frames follow the walk */
   res(k,a,ps,sc,bb){const e=sget(k);if(!e)return null;const m=e.m,H=-bb.y0*sc,Wp=(bb.x1-bb.x0)*sc;if(!(H>0))return null;
    let f=H/m.h;if(m.w*f>Wp*1.25)f=Wp*1.25/m.w;
@@ -134,6 +147,13 @@ root.GROVEX=function(host){
    c.drawImage(fa,cam*.25*U,0,vw*U,fa.height,0,top,cw,fa.height/U*sc);
    c.drawImage(ne,cam*.45*U,0,vw*U,ne.height,0,top,cw,ne.height/U*sc);
    const bt=top+250*sc;if(bt<ch){c.fillStyle=m.bot;c.fillRect(0,bt-1,cw,ch-bt+1)}
+   /* the lifted background leaves a gap above the meadow: carry the painted grass up into it, smaller and paler with distance, fading out at the top */
+   const gi=e.ims[3],Y0=oy+206*sc,yb=bt-34*sc,hb=Math.ceil(Y0-yb+3*sc);
+   if(gi&&hb>3&&yb<ch){if(!e.bc||e.bc.width!==cw||e.bc.height!==hb){e.bc=document.createElement('canvas');e.bc.width=cw;e.bc.height=hb}
+    const q=e.bc.getContext('2d'),s2=sc*.5,Tw=640*s2;q.clearRect(0,0,cw,hb);let x0=-((cam*.6*sc)%Tw+Tw)%Tw-Tw;for(let x=x0;x<cw;x+=Tw)q.drawImage(gi,0,24,gi.width,150,x,0,Tw+1,hb);
+    q.globalCompositeOperation='source-atop';q.globalAlpha=.3;q.fillStyle=m.sky[m.sky.length-1][1];q.fillRect(0,0,cw,hb);q.globalAlpha=1;
+    q.globalCompositeOperation='destination-in';const mk=q.createLinearGradient(0,0,0,hb);mk.addColorStop(0,'rgba(0,0,0,0)');mk.addColorStop(.45,"rgba(0,0,0,.8)");mk.addColorStop(.7,"#000");q.fillStyle=mk;q.fillRect(0,0,cw,hb);q.globalCompositeOperation='source-over';
+    c.drawImage(e.bc,0,yb)}
    return true},
   /* painted near ground (tileable strip: meadow, lip, soil with stones and roots). X0/Y0 = screen position of world x 0 and of unit 206 */
   gnd(w,c,sc,cw,ch,X0,Y0){const e=bgs.get(w);if(!e||e.st!=='ok')return false;const gi=e.ims[3],Tw=640*sc,Hh=170*sc;

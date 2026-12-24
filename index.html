@@ -8169,7 +8169,7 @@ function gPH(k,st,fm){const dk=gDK(k,st,fm),bb=gbb(dk);return -bb.y0*gSc(k,st)*G
 function gDrawPlant(c,k,x,lane,st,al,wk,fm,cv){const L=GLANE[lane],dk=gDK(k,st,fm),ov=gOV(k,st,fm),sc=gSc(k,st)*L.s,mat=st?1:0,ms=1,bb=gbb(dk),X=gX(x),Y=gY(L.y),u=G.s*sc;
  if(X+bb.x1*ms*u<-30||X+bb.x0*ms*u>G.cw+30||Y+bb.y0*ms*u>G.ch+30||Y<-30)return;
  const gxp=GXH.a?(GXH.a.secret?GXH.a.secret(k,dk,u,bb,G.t):null)||GXH.a.plant(k,u,bb,dk,cv):null,big=!cv&&u*G.dpr>3.3,sp=big||gxp?null:gSprite(dk,mat,ov,gPPU(u*G.dpr,dk),k,cv)||GSB[(cv?dk+'#'+cv:dk)+'|'+mat+'|'+ov];c.globalAlpha=al||1;const wb=wk&&G.wob.get(wk);let sk=0;if(wb){const t=wb.dur-wb.t;sk=wb.amp*wb.dir*Math.exp(-3.2*t/wb.dur)*Math.cos(2*Math.PI*wb.f*t)}else if(P[k].tier==='secret'&&k!=='catsugi')sk=Math.sin(G.t*.8+k.length*1.7)*.014;if(sk){c.save();c.translate(X,Y);c.transform(1,0,-sk,1,0,0);c.translate(-X,-Y)}
- if(gxp)gxp(c,X,Y);else if(sp){const f=u/sp.ppu;c.drawImage(sp.cv,X-sp.ox*f,Y-sp.oy*f,sp.cv.width*f,sp.cv.height*f)}else{c.save();c.translate(X,Y);c.scale(u*ms,u*ms);gPaint(c,dk,ov,k,u*G.dpr);c.restore();flat(c)}if(sk)c.restore();c.globalAlpha=1}
+ if(gxp)gxp(c,X,Y);else if(sp){const f=u/sp.ppu;c.drawImage(sp.cv,X-sp.ox*f,Y-sp.oy*f,sp.cv.width*f,sp.cv.height*f)}else{c.save();if(k==='oasis'&&lane===2){c.beginPath();c.rect(-1e4,-1e4,2e4,1e4+gY(GLANE[2].y+22));c.clip()} /* its sand disc must not hang over the soil edge */c.translate(X,Y);c.scale(u*ms,u*ms);gPaint(c,dk,ov,k,u*G.dpr);c.restore();flat(c)}if(sk)c.restore();c.globalAlpha=1}
 const GFDRAW={
  pond(c){ell(c,0,2,46,9,'#5a8ab0');ell(c,0,1,40,6.5,'#7ab0d0');ell(c,-12,0,8,2,'#b8e0f0');ell(c,18,0,7,3,'#4a9a3a');ell(c,22,-1,2,2,'#ff8ac0')},
  stream(c){c.beginPath();c.moveTo(-72,2);c.bezierCurveTo(-40,-6,-20,10,0,2);c.bezierCurveTo(20,-6,45,10,72,1);c.lineTo(72,7);c.bezierCurveTo(45,14,20,2,0,8);c.bezierCurveTo(-20,14,-40,2,-72,8);c.closePath();c.fillStyle='#6aa0c8';c.fill();ell(c,-30,3,10,1.5,'#c8e8f8');ell(c,30,4,8,1.5,'#c8e8f8');for(const x of[-60,-8,52])ell(c,x,-1,5,3.5,'#9a9a90')},
@@ -8392,7 +8392,7 @@ const GXH={a:null,t:0,n:0,ld:0};/* the painted background sits this many units h
 const GBGDROP=32;
 function gxTap(){const t=Date.now();if(t-GXH.t>2500)GXH.n=0;GXH.t=t;if(++GXH.n>=10){GXH.n=0;gxMenu()}}
 function gxMenu(){modal('<h2>Grove X</h2><p class="sm">Your Grove drawn with realistic art. Same plants, same visitors, same save: whatever you do here shows in the normal Grove too. Art downloads as it is needed, and anything that is not ready yet shows in the usual style.</p>',[['Open Grove X','',gxStart],['Close','ghost',()=>{}]])}
-function gxStart(){const go=()=>{if(GXH.a)GXH.a.close();GXH.a=window.GROVEX({base:'grovex/',v:BUILD,drop:GBGDROP,dirty:()=>{G.ld=1},keys:()=>{const g=gst();return Object.keys(g.pl).map(k=>[k,g.pl[k][1]]).concat((g.res||[]).map(k=>[k,G.camX]))},cam:()=>G.camX+G.cw/G.s/2,cult:(c,id)=>wCultPx(c,GCV[id]),morph:(c,m)=>wMorphPx(c,m)});show('grove');groveStart()};
+function gxStart(){const go=()=>{if(GXH.a)GXH.a.close();GXH.a=window.GROVEX({base:'grovex/',v:BUILD,drop:GBGDROP,dirty:()=>{G.ld=1},keys:()=>{const g=gst();return Object.keys(g.pl).map(k=>[k,g.pl[k][1]]).concat((g.res||[]).map(k=>[k,G.camX]))},cam:()=>G.camX+G.cw/G.s/2,cult:(c,id)=>wCultPx(c,GCV[id]),morph:(c,m)=>wMorphPx(c,m),gcol:sx=>{try{const wx=sx/G.s+G.camX;for(const h of gHabFull(G.cls||gClusters()))if(wx>=h.a+40&&wx<=h.b-40)return GHAB[h.gr.id].b}catch(e){}return null}});show('grove');groveStart()};
  if(window.GROVEX){go();return}const sc=document.createElement('script');sc.src='grovex/gx.js?v='+BUILD;sc.onload=go;sc.onerror=()=>modal('<h2>Grove X</h2><p class="sm">Could not load the art. Check your connection and try again.</p>',[['OK','',()=>{}]]);document.head.appendChild(sc)}
 function gxClose(){gxDecoFree();if(GXH.a){GXH.a.close();GXH.a=null}}
 /* secrets that can't fly or walk are planted now. A secret that was roaming a Grove before is planted for the player, in its habitat, once. Nothing is removed. */
@@ -10686,7 +10686,7 @@ root.KETA = KETA; root.APO = APO;
 TIERS.apo={n:'Apotheotic',c:'#f4f1e6',sap:500,glow:'#ffffff',l:'#fffdf2'};
 {const st=document.createElement('style');st.textContent='.gc[style*="#f4f1e6"]{box-shadow:0 0 12px #fff,0 0 3px #ffe9a0;animation:apoG 2.2s ease-in-out infinite}@keyframes apoG{50%{box-shadow:0 0 22px #fff,0 0 8px #ffd98a}}';document.head.appendChild(st)}
 let APOK=0;function APOB(){if(!APOK){APOK=1;APO.bake({gs:2.28,dpr:Math.min(2,window.devicePixelRatio||1),seed:11})}}
-DRAW.theketapang=(c,t,w,a,d,o)=>{APOB();if(o&&o.grove){c.scale(.8,.8);APO.draw(c,t,{hover:70})}else APO.draw(c,t,{})}; /* o.grove: the Grove resident floats lower and a little smaller */
+DRAW.theketapang=(c,t,w,a,d,o)=>{APOB();if(o&&o.grove){c.scale(.8,.8);APO.draw(c,t,{hover:70,aura:2.4})}else APO.draw(c,t,{})}; /* o.grove: the Grove resident floats lower and a little smaller */
 /* The Ketapang (Apotheotic): RADIANT SLAM attack art (Artist, 2026-12-24). Private, for the update after 36.0. Does NOT edit apotheotic.js.
    Needs apotheotic.js (APO, baked first) and, optionally, fire.js (FIRE) for burning ground tufts.
    Same transform as APO.draw: origin = ground under the unit, y up is negative, units are game units.
