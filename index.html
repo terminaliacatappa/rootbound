@@ -11905,7 +11905,7 @@ function rootB(c,x,y,a,len,w,depth,t,ph,col){const n=9,P=[[x,y]];let ax=x,ay=y,a
  for(let i=2;i<=n;i+=2){const p=P[i],sd=(i/2)%2?-1:1,hl=5+H(ph*7+i)*6;line(c,p[0],p[1],p[0]+sd*hl,p[1]+hl*.5+Math.sin(t*5+i)*2,.9,ROOT2)}
  if(depth>0){const k=depth===2?2:2;for(let j=0;j<k;j++){const base=P[Math.floor(n*(.45+.18*j))],sp=(j?1:-1)*(.55+.2*H(ph+j));rootB(c,base[0],base[1],aa+sp,len*.62,w*.55,depth-1,t,ph+j*3.1+1,col)}}
  else{for(let j=-1;j<=1;j++)line(c,ax,ay,ax+Math.cos(aa+j*.5)*14,ay+Math.sin(aa+j*.5)*14+Math.sin(t*6+j)*3,1.3,ROOT2)}}
-let NORING=0;const MD2={};MD2.noRings=v=>{NORING=v};
+let NORING=0;const MD2={};MD2.noRings=v=>{NORING=v};MD2.rootB=rootB;MD2.rosette=rosette;MD2.flowers=flowers;MD2.C={ROOT,ROOT2,ROOT3,SOIL,SOIL2};
 MD2.rest=(c,t)=>{ell(c,0,4,120,12,SOIL);ell(c,-6,0,96,9,SOIL2);for(let k=0;k<9;k++){const x=-90+k*22;line(c,x,2,x+6,-4-H(k)*6,2,'#6a5444')}
  for(let k=0;k<4;k++){const x=-40+k*28,b=Math.sin(t*1.1+k)*2;line(c,x,0,x+4,-6-b,3,ROOT2)}
  rosette(c,t,13,112,0);flowers(c,t,16,0);apples(c);
@@ -12272,28 +12272,41 @@ MDK.draw=(c,t,o={})=>{c.save();if(o.hit>0)c.translate(Math.sin(o.hit*40)*3*o.hit
   if(b>0){c.save();c.globalAlpha=1-b;MD2.rest(c,t);c.restore();c.save();c.globalAlpha=b;c.scale(.5,.5);MD2.noRings(2);MD2.key(c,t,.625,null);MD2.noRings(0);c.restore()}else MD2.rest(c,t);if(o.reroot>=.7)MDK.pop(c,(o.reroot-.7)/.3*.5);
   dmg(c,o.d,t,-90,90,-100,-20,'#2f4f38',2);if(o.guard)MDK.guard(c,t)}
  c.restore()};
-/* frenzy body: a thick forked taproot on legs, four lashing root arms, a leaf crown with violet bells. No face. */
-MDK.frenzy=(c,t,o={})=>{const wd=cl(o.wind||0),sl=cl(o.slam||0),fl=t*9,lean=wd>0?-wd*.26:sl>0?sl*.24:Math.sin(fl*.7)*.05,OL='#33221a',B1='#8e6c44',B2='#a98456',HL='#d8bb82';
- c.save();c.scale(.58,.58);ell(c,0,4,100,13,'rgba(20,10,30,.45)');if(GQ()>1)glow(c,0,-140,170,'rgba(154,90,224,',.28+.07*Math.sin(t*8));
- c.transform(1,0,-lean,1,0,0);
- // legs with splayed toes
- for(const d of[-1,1]){const sw=Math.sin(fl*.8+d)*5,fx=d*54+sw;taper(c,[d*22,-100],[d*64,-56],[fx,-2],42,16,OL);taper(c,[d*22,-100],[d*62,-56],[fx,-2],34,10,B1,HL);
-  for(let i=-1;i<=1;i++)taper(c,[fx,-8],[fx+i*14+d*8,-3],[fx+i*26+d*14,3],12,3,OL);}
- // torso: fat taproot bulb with ring ridges and cracks
- ell(c,0,-140,70,88,OL);ell(c,0,-140,64,82,B2);ell(c,8,-128,38,58,'#dcc590');
- c.lineCap='round';c.strokeStyle=B1;c.lineWidth=3.2;for(let i=0;i<6;i++){const y=-196+i*20;c.beginPath();c.moveTo(-52+Math.abs(i-2.5)*4,y);c.quadraticCurveTo(0,y+9,52-Math.abs(i-2.5)*4,y);c.stroke()}
- c.strokeStyle='#6a4a2c';c.lineWidth=2;for(let i=0;i<4;i++){c.beginPath();let x=-30+i*20,y=-182;c.moveTo(x,y);for(let j=0;j<4;j++){x+=(H(i*5+j)-.5)*16;y+=18;c.lineTo(x,y)}c.stroke()}
- // four lashing root arms
- for(let i=0;i<4;i++){const d=i<2?1:-1,k=i%2,ix=d*(98+k*26)+Math.sin(fl+i*1.7)*16,iy=-150-k*38+Math.cos(fl*1.3+i)*22,
-   front=d>0,tx=front?ix*(1-wd)*(1-sl)+(34+k*46)*wd+(180+k*30)*sl*(1-wd):ix*(1-wd*.6),ty=front?iy*(1-wd)*(1-sl)+(-300+k*40)*wd+(-10-k*8)*sl*(1-wd):iy-wd*60,
-   sx=d*44,sy=-170+k*14,mx=(sx+tx)/2+(front?-20:0),my=Math.min(sy,ty)-34-12*Math.sin(fl+i);
-   taper(c,[sx,sy],[mx,my],[tx,ty],30,8,OL);taper(c,[sx,sy],[mx,my],[tx,ty],22,4,B1,HL);
-   for(let j=0;j<3;j++)taper(c,[tx,ty],[tx+(j-1)*10,ty-6],[tx+(j-1)*22+(front?8:-8),ty+8+j*2],6,1.4,OL);
-   if(sl>.3&&front)glow(c,tx,ty,50,'rgba(154,90,224,',.5*sl)}
- // leaf crown and violet bells
- for(let i=0;i<9;i++){const an=-PI/2+(i-4)*.36+Math.sin(t*1.4+i)*.04,L=64+((i+1)%3)*10;leaf(c,(i-4)*5,-218,L,22,an,i%2?'#2b5a38':'#1f4a2e')}
- for(const [bx,by] of[[-34,-262],[-8,-284],[22,-272],[44,-250]]){leaf(c,bx,by+10,14,5,-PI/2,'#3a7a46');ell(c,bx,by,8,7,'#8a5ac8');ell(c,bx,by+3,5,3.4,'#b890e8');ell(c,bx,by-1,2.4,2.4,'#f2d878')}
+/* frenzy body: the approved pale forked taproot, upright and wrong. Long twisted torso leaning over the humans, eight uneven root arms of one material, a thrashing leaf crown. No face. Moves in stop-motion jerks. */
+MDK.frenzy=(c,t,o={})=>{const M=MD2,C=M.C,wd=cl(o.wind||0),sl=cl(o.slam||0),S=.45,p=1-sl,e=sl>0?(p<.25?sm(p/.25):1-sm((p-.25)/.75)):0,sdU=Math.min(520,(o.sd||260)/S);
+ c.save();c.scale(S,S);c.translate((H(Math.floor(t*9))-.5)*6*(1-wd),(H(Math.floor(t*9)+40)-.5)*4);
+ if(GQ()>1)glow(c,0,-170,200,'rgba(154,90,224,',.2+.06*Math.sin(t*8));
+ ell(c,0,4,140,15,C.SOIL);ell(c,-4,1,96,8,'#140e0c');
+ const lean=wd>0?-34*wd:sl>0?(p<.25?-34*(1-sm(p/.25))+80*sm(p/.25):80*(1-sm((p-.25)/.75))+28*sm((p-.25)/.75)):28+Math.sin(t*3)*8;
+ const sp=q=>[lean*q*q+Math.sin(q*4.2+t*2.2)*7*q,-112-q*195];
+ const tq=i=>Math.floor((t+i*.037)*10)/10;
+ const lerp=(a,b,k)=>a+(b-a)*k;
+ // arms: [attach along spine, rest angle, length, width, slam?]
+ const AR=[[1,-.25,150,20,1],[.93,.45,175,19,1],[.84,-.95,128,15,1],[.72,.95,118,14,0],[.96,Math.PI-.4,142,18,0],[.9,-Math.PI+.75,126,15,0],[.66,Math.PI-1.0,104,13,0],[.5,.15,96,12,0]];
+ const arm=(i)=>{const [q,ra,ln,w,sg]=AR[i],[ax,ay]=sp(q),side=ra>Math.PI/2||ra<-Math.PI/2?-1:1,sx=ax+side*14,aw=-Math.PI*.62-(i%4)*.14+(i>3?-.2:0),as=.3+(i%3)*.12;
+  let a=ra,len=ln;
+  if(wd>0){a=lerp(ra,aw,wd);len=ln*(.9+.1*wd)}
+  else if(sl>0){const from=p<.25?aw:ra;let tgt=as;if(sg){tgt=Math.atan2(-8-ay,sdU-sx);const R=Math.hypot(sdU-sx,-8-ay);len=lerp(ln,Math.max(ln,R),e)}else len=ln*(1+.15*e);a=lerp(from,tgt,e)}
+  else{a=ra+Math.sin(tq(i)*7+i)*.18+(H(Math.floor(t*11)+i*7)-.5)*.34;len=ln*(1+.1*Math.sin(tq(i)*9+i*2))}
+  return [sx,ay,a,len,w,sg]};
+ const drawArm=(i,dep)=>{const [x,y,a,len,w,sg]=arm(i),d=sl>0&&sg?0:dep;M.rootB(c,x,y,a,len,w*1.35+5,d,tq(i),i*2.3+1,'#4a3826');M.rootB(c,x,y,a,len,w*1.35,d,tq(i),i*2.3+1,i%2?C.ROOT:C.ROOT2)};
+ for(const i of[4,5,6])drawArm(i,1);
+ // legs: thick forked roots
+ for(const [dx,a,ln,w] of[[-16,Math.PI/2+.3,128,30],[14,Math.PI/2-.2,124,28],[0,Math.PI/2+.05,100,22]]){M.rootB(c,dx,-114,a,ln,w*1.3+5,1,tq(dx),dx*.7,'#4a3826');M.rootB(c,dx,-114,a,ln,w*1.3,1,tq(dx),dx*.7,C.ROOT2)};
+ // torso: long, lean, twisted, ringed
+ const N=14,Lp=[],Rp=[],Li=[],Ri=[];for(let i=0;i<=N;i++){const q=i/N,[x,y]=sp(q),w=(27+12*Math.sin(q*3.0+.4)+(q>.82?9*(q-.82)/.18:0))*(1+.07*Math.sin(q*19+t*2)),tw=Math.sin(q*6+t*1.6)*5;Lp.push([x-w+tw,y]);Rp.push([x+w+tw,y]);Li.push([x-w*.5+tw+4,y]);Ri.push([x+w*.5+tw+4,y])}
+ poly(c,Lp.concat(Rp.slice().reverse()),C.ROOT2);c.lineWidth=5;c.strokeStyle='#4a3826';c.lineJoin='round';c.stroke();poly(c,Li.concat(Ri.slice().reverse()),C.ROOT);
+ c.lineCap='round';c.strokeStyle=C.ROOT3;for(let i=1;i<N;i++){const a1=Lp[i],b1=Rp[i],bul=5+3*Math.sin(i*2.3);c.lineWidth=1.5+(i%3==0);c.beginPath();c.moveTo(a1[0],a1[1]);c.quadraticCurveTo((a1[0]+b1[0])/2+3,a1[1]+bul,b1[0],b1[1]+1);c.stroke()}
+ c.lineWidth=1.6;for(let k=0;k<2;k++){c.beginPath();for(let i=0;i<=N;i++){const f=.5+.34*Math.sin(i*.55+k*3.1+t*.6),x=Lp[i][0]*(1-f)+Rp[i][0]*f;i?c.lineTo(x,Lp[i][1]):c.moveTo(x,Lp[i][1])}c.stroke()}
+ for(const [q,dx,r] of[[.3,-12,6],[.55,14,5],[.75,-8,5]]){const [kx,ky]=sp(q);ell(c,kx+dx,ky,r,r*.8,C.ROOT3)}
+ for(let i=0;i<4;i++){const [fx,fy]=sp(.25+i*.2);for(const d of[-1,1])for(let j=0;j<3;j++)line(c,fx+d*26,fy+j*5,fx+d*(36+H(i+j)*8),fy+j*5+4+Math.sin(t*6+i+j)*2,1,C.ROOT2)}
+ for(const i of[0,1,2,3,7])drawArm(i,1);
+ // leaf crown, thrashing
+ {const [cx,cy]=sp(1);ell(c,cx+4,cy-2,22,12,C.ROOT2);c.save();c.translate(cx+6,cy-8);c.rotate(Math.sin(t*9)*.07+(H(Math.floor(t*10))-.5)*.14+lean*.003);c.scale(.8,.8);M.rosette(c,t,13,96,1);M.flowers(c,t,-6,1);c.restore()}
+ // falling soil
+ for(let k=0;k<12;k++){const ph=(t*.8+k/12)%1;ell(c,(H(k)-.5)*170+lean*.4,-270+ph*268,2.2+H(k+3)*2.4,2.2,C.SOIL2)}
  c.restore()};
+
 MDK.shriek=(c,age,R=900)=>{for(let k=0;k<4;k++){const a=cl(age*1.1-k*.1);if(a<=0||a>=1)continue;const r=60+a*R;c.save();c.globalAlpha=(1-a)*.7;c.beginPath();c.ellipse(0,-120,r*1.2,r*.7,0,0,TAU);c.lineWidth=7-k;c.strokeStyle=k%2?'#efe2ff':'#c9a8ff';c.stroke();c.restore()}};
 MDK.pop=(c,age)=>{const a=cl(age/.5);for(let k=0;k<12;k++){const an=k/12*TAU,r=20+a*80;ell(c,Math.cos(an)*r,-Math.abs(Math.sin(an))*r*.7-4,5*(1-a),4*(1-a),k%2?'#7a4aa8':'#5a4636')}c.save();c.globalAlpha=(1-a)*.5;c.beginPath();c.ellipse(0,0,30+a*110,5+a*10,0,0,TAU);c.lineWidth=4;c.strokeStyle='#c9a8ff';c.stroke();c.restore()};
 MDK.land=(c,age)=>land(c,age,130,'#c9a8ff');MDK.guard=(c,t)=>{glow(c,0,-60,130,'rgba(200,170,255,',.28+.08*Math.sin(t*4))};
@@ -12438,7 +12451,7 @@ function mdHurt(o,d){const F=SEC15.md.frz;if(o.frz){d*=1-F.dr/100;if(o.hp-d<=0){
 function mdDormant(o){o.frz=null;o.mdS=1;o.recT=0;mdTear(o)}
 function mdFrzEnd(u){const F=SEC15.md.frz;u.frz=null;u.recT=F.rec;u.recFrom=u.hp;u.mdFront=B.t+1.5;fx15({k:'mdShriek',x:u.x,second:true,nomarks:1});try{play('Mandrake second scream',300)}catch(e){}if(S.shake!==0&&!MDV.rm())B.shake=Math.max(B.shake||0,.3);float(u.x,GY-170,'Calm again','#c89ad0')}
 function mdStun(h,s){stun15(h,s);h.mdSt=B.t+((h.def.boss||h.def.final)?Math.min(s,SEC15.boss.stun):s)}
-function mdWhip(u,W){const c=s15C('md');let n=0;const fo=foes15().filter(h=>h.x<=u.x+60&&u.x-h.x<=W.reach).sort((a,b)=>Math.abs(a.x-u.x)-Math.abs(b.x-u.x)).slice(0,W.n);if(!fo.length)return;
+function mdWhip(u,W){const c=s15C('md');let n=0;const fo=foes15().filter(h=>h.x<=u.x+60&&u.x-h.x<=W.reach).sort((a,b)=>Math.abs(a.x-u.x)-Math.abs(b.x-u.x)).slice(0,W.n);if(!fo.length)return;u.slamD=Math.max(60,u.x-fo[0].x);
  for(const h of fo){const bs=h.def.boss||h.def.final,dm=bs?pd15(h,W.pct):Math.min(W.cap*u.atk,Math.max(W.min,pd15(h,W.pct)));hit(h,dm,null,{noKb:1,noShield:1,quiet:1});c.whips=(c.whips||0)+1;
   if(h.def.final){}else if(h.def.boss){if(!(h.bsT>0)){h.bsT=2.5;push(h,40)}}else push(h,W.push*(h.big?.4:1));
   if(!bs||Math.random()<W.bossRate)mdStun(h,bs?W.bossStun:W.stun);if(++n<=4)fx15({k:'mdWhip',x:u.x,tx:h.x,hy:mdMid(h)})}
@@ -12446,7 +12459,7 @@ function mdWhip(u,W){const c=s15C('md');let n=0;const fo=foes15().filter(h=>h.x<
 function mdMid(h){return GY+h.y*.6-(h.def.hb||54)*(h.def.scale||1)*.5}
 function mdStomp(u,T){const c=s15C('md');c.stomps=(c.stomps||0)+1;fx15({k:'mdStomp',x:u.x});for(const h of foes15()){if(Math.abs(h.x-u.x)>T.r)continue;const bs=h.def.boss||h.def.final;hit(h,bs?pd15(h,T.pct):Math.min(T.cap*u.atk,Math.max(T.min,pd15(h,T.pct))),null,{noKb:1,noShield:1,quiet:1})}try{play('Mandrake stomp',400)}catch(e){}if(S.shake!==0&&!MDV.rm())B.shake=Math.max(B.shake||0,.18)}
 function mdFrzTick(u,dt,pot){const F=SEC15.md.frz,z=u.frz;u.walk=0;u.stun=0;u.mdFront=Math.max(u.mdFront||0,B.t+.2);
- u.s15=Object.assign(u.s15||{},{p:pot,tear:1,shriek:.6+.4*Math.sin(B.t*10),frz:1,hit:0,reroot:0,guard:u.guardT>0});if(u.guardT>0)u.guardT-=dt;
+ u.s15=Object.assign(u.s15||{},{p:pot,tear:1,shriek:.6+.4*Math.sin(B.t*10),frz:1,sd:u.slamD||260,hit:0,reroot:0,guard:u.guardT>0});if(u.guardT>0)u.guardT-=dt;
  const near=foes15().filter(h=>h.x<=u.x+40).sort((a,b)=>Math.abs(a.x-u.x)-Math.abs(b.x-u.x))[0];if(near){const gap=u.x-near.x;if(gap>F.stand)u.x=Math.max(EB+60,u.x-Math.min(gap-F.stand,F.spd*dt))}
  if(!z.wind){z.whip-=dt;if(z.whip<=0){z.wind=B.t+F.whip.wind;z.whip=F.whip.every-F.whip.wind}}
  else if(B.t>=z.wind){z.wind=0;z.slamT=B.t;mdWhip(u,F.whip);mdStomp(u,F.stomp)}
@@ -12549,10 +12562,11 @@ const MDV=(()=>{
    for(let j=0;j<3;j++){const an=B.t*6+j*2.09;star(c,x+Math.cos(an)*13*k*sc,Y(hy)-13*k*sc+Math.sin(an)*3*k*sc,4.2*k*sc,'#ffe08a',.95)}}}
 
  /* frenzy: a root slam on a target, the ground crack, the deflection thread, the aura and timer */
- function slam(c,X,Y,sc,a,f){const k=Math.min(1,a/.12),fade=1-Math.max(0,(a-.25)/.35);if(fade<=0)return;const sx=f.x-40,sy=GY-135,px=sx+(f.tx-sx)*k,py=sy+(GY-6-sy)*k;
-  c.save();c.globalAlpha=fade;c.lineCap='round';for(let i=0;i<3;i++){c.lineWidth=(18-i*6)*sc;c.strokeStyle=['#4a3424','#7a5a3c','#d4b27a'][i];c.beginPath();c.moveTo(X(sx),Y(sy));c.quadraticCurveTo(X(sx+(px-sx)*.35),Y(sy-34),X(px),Y(py));c.stroke()}
-  ell(c,X(px),Y(py),10*sc,8*sc,'#8a5ac8');c.restore();
-  if(a>.1&&a<.5){const q=(a-.1)/.4;star(c,X(f.tx),Y(GY-30),(22+q*70)*sc,V,1-q);star(c,X(f.tx),Y(GY-30),12*sc,'#fff',1-q)}}
+ function slam(c,X,Y,sc,a,f){if(a>.55)return;const k=a/.55,cols=['#5a4636','#7a5a40','#3e2e22','#cbb08a'];c.save();c.lineCap='round';
+  for(let i=0;i<9;i++){const an=-.15-i*(Math.PI-.3)/8,r1=(8+k*16)*sc,r2=r1+(14+rnd(i,f.t)*22)*sc;c.globalAlpha=(1-k)*.9;c.strokeStyle=i%2?'#3e2a1c':'#e9dfc4';c.lineWidth=(i%2?3:2)*sc;c.beginPath();c.moveTo(X(f.tx)+Math.cos(an)*r1*(i%2?-1:1),Y(GY-6)+Math.sin(an)*r1);c.lineTo(X(f.tx)+Math.cos(an)*r2*(i%2?-1:1),Y(GY-6)+Math.sin(an)*r2);c.stroke()}
+  c.globalAlpha=1;if(GQ()>0)for(let i=0;i<8;i++){const an=-.4-rnd(i+9,f.t)*2.3,sp=80+rnd(i+20,f.t)*150,x=f.tx+Math.cos(an)*sp*a*(i%2?1:-1),y=GY-6+Math.sin(an)*sp*a+520*a*a;if(y>GY+4)continue;ell(c,X(x),Y(y),(3.5+rnd(i,f.t)*4)*sc,(3+rnd(i,f.t)*3)*sc,cols[i%4])}
+  c.globalAlpha=(1-k)*.9;c.strokeStyle='#2a1a14';c.lineWidth=2.6*sc;for(let i=0;i<3;i++){c.beginPath();let x=f.tx,y=GY;c.moveTo(X(x),Y(y));for(let j=1;j<=3;j++){x+=(i-1)*20*(1+j*.4)+(rnd(i*5+j,f.t)-.5)*8;y+=(rnd(i*3+j,f.t)-.3)*5;c.lineTo(X(x),Y(y))}c.stroke()}
+  c.restore()}
  function crack(c,X,Y,sc,a,f){if(a>.9)return;const g=Math.min(1,a*5),fade=1-a/.9;c.save();c.lineCap='round';c.lineJoin='round';
   for(let i=0;i<9;i++){const dir=i%2?1:-1,len=(70+rnd(i,f.t)*190)*g,ww=(6-(i%3))*sc;c.beginPath();c.moveTo(X(f.x),Y(GY+2));let x=f.x,y=GY+2;for(let j=1;j<=5;j++){x+=dir*len/5;y+=(rnd(i*9+j,f.t)-.35)*12;c.lineTo(X(x),Y(y))}c.globalAlpha=fade;c.strokeStyle='#2a1a14';c.lineWidth=ww;c.stroke();c.globalAlpha=fade*.85;c.strokeStyle=V;c.lineWidth=ww*.4;c.stroke()}
   c.restore();ring(c,X,Y,sc,f.x,GY,30+a*320,5+a*40,9*(1-a),'#cbb08a',(1-a)*.6);
