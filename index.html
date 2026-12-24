@@ -14485,8 +14485,8 @@ function litFn(x,fn,dim){if(dim){fn(x);x.save();x.setTransform(1,0,0,1,0,0);x.gl
 function bake(name,r,dim,fn,s){const w=Math.ceil((r[2]-r[0])*s),h=Math.ceil((r[3]-r[1])*s),cv=mkc(w,h),x=cv.getContext('2d');x.setTransform(s,0,0,s,-r[0]*s,-r[1]*s);litFn(x,fn,dim);PC[name]={cv,x0:r[0],y0:r[1],s}}
 const HZ={haze:.06,hazeCol:'#1a2a2a'};
 const A=RG2.POSES;
-const palmAx=RG2.armAxis('R',1150,596,1),upAx=RG2.armAxis('L',494,-110,-1);
-const handR={x:1150,y:596,ang:.18,S:290,pose:'open',flip:false,flat:.42,spread:1.35,knuckles:true,kn:16,fw:42};
+const palmAx=RG2.armAxis('R',865,600,1),upAx=RG2.armAxis('L',494,-110,-1);
+const handR={x:865,y:600,ang:.18,S:290,pose:'open',flip:false,flat:.42,spread:1.35,knuckles:true,kn:16,fw:42};
 const handUp={x:494,y:-110,ang:-1.5708,S:215,pose:'open',flip:true,knuckles:true,spread:1.2};
 const JOBS=[
  ['halo0',[420,0,980,370],1,x=>RG2.parts.halo(x,{})],
@@ -14504,7 +14504,7 @@ const JOBS=[
  ['Rup',[640,-360,1420,720],0,x=>RG2.parts.armR(x,{axis:RG2.armAxis('R',1200,-30,1),hand:{x:1200,y:-30,ang:-1.15,S:270,pose:'open',flip:false,spread:1.3,knuckles:true,kn:16,fw:42}})],
  ['Rreach',[640,230,1440,1000],0,x=>RG2.parts.armR(x,{axis:RG2.armAxis('R',1085,650,1),hand:{x:1085,y:650,ang:1.5708,S:300,pose:'open',flip:false,spread:1.35,knuckles:true,kn:16,fw:46}})],
  ['Rbite',[640,-120,1440,720],0,x=>RG2.parts.armR(x,{axis:RG2.armAxis('R',915,120,1),hand:{x:915,y:120,ang:-.6,S:250,pose:'claw',flip:false,knuckles:true,kn:16}})],
- ['gHand',[740,-560,1260,420],0,x=>RG2.bundle(x,{axis:[[1000,400],[1000,260],[1000,120],[1000,0]],w0:200,w1:120,seed:62,n:14,turns:1.2,hand:{x:1000,y:0,ang:-1.5708,S:400,pose:'open',flip:false,spread:1.4,knuckles:true,kn:20,fw:52,palmW:150},...HZ})]
+ ['gHand',[620,-600,1380,800],0,x=>RG2.bundle(x,{axis:[[1000,760],[1000,560],[1000,380],[1000,200],[1000,70],[1000,0]],w0:250,w1:85,seed:62,n:14,turns:1.2,hand:{x:1000,y:0,ang:-1.5708,S:400,pose:'open',flip:false,spread:1.4,knuckles:true,kn:20,fw:52,palmW:95},...HZ})]
 ];
 function scaleFor(k){return Math.max(.35,Math.min(1,k*(typeof DPR==='number'?DPR:1)*.7*(GQ()<=1?.8:1)))}
 function bakeStart(k){const s=scaleFor(k);if(bakeS&&Math.abs(s-bakeS)/bakeS<.3&&(queue.length||PC.gHand))return;bakeS=s;queue=JOBS.map(j=>j.concat([j[0]==='glow'?Math.max(.12,s*.3):s]));for(const k2 in PC)delete PC[k2];if(!busy)pump()}
@@ -14657,7 +14657,7 @@ window.rgTick=function(dt){const R=B.rg;if(!R)return;const t=B.t;
  R.tPalm-=dt*f;
  if(!R.pm&&!R.sl&&!R.mb&&R.tPalm<=0){if(alive(R).length<kidCap()-3){R.pm={t:0,q:['huskling','huskling','redwing','huskling','shadewalker','huskling','redwing','huskling'],n:0,hand:null};R.tPalm=NUM.palmT;R.stat.palms++;setArm(R,'R','palm')}else R.tPalm=1.5}
  if(R.pm){const p=R.pm,v=R.v;p.t+=dt*f;
-  if(v){p.x=B.cam+(cw-(v.sx+(1265-700)*v.k))/v.sc}
+  if(v){p.x=B.cam+(cw-(v.sx+(980-700)*v.k))/v.sc}
   if(p.t>=.6&&!p.hand&&p.x!=null){p.hand=rgHand(p.x,R.pool-R.wound)}
   if(p.hand&&!p.hand.dead)p.hand.x=p.x;
   if(p.t>=.9&&p.n<p.q.length&&p.x!=null&&p.t>=.9+p.n*.3){const k=p.q[p.n++];const q=rgKid(k,p.x+(rnd()-.5)*40);if(q){pop(q.x);if(k==='redwing')q.y=(rnd()-.5)*10}}
