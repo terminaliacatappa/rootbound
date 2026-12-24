@@ -12272,39 +12272,36 @@ MDK.draw=(c,t,o={})=>{c.save();if(o.hit>0)c.translate(Math.sin(o.hit*40)*3*o.hit
   if(b>0){c.save();c.globalAlpha=1-b;MD2.rest(c,t);c.restore();c.save();c.globalAlpha=b;c.scale(.5,.5);MD2.noRings(2);MD2.key(c,t,.625,null);MD2.noRings(0);c.restore()}else MD2.rest(c,t);if(o.reroot>=.7)MDK.pop(c,(o.reroot-.7)/.3*.5);
   dmg(c,o.d,t,-90,90,-100,-20,'#2f4f38',2);if(o.guard)MDK.guard(c,t)}
  c.restore()};
-/* frenzy body: the approved pale forked taproot, upright and wrong. Long twisted torso leaning over the humans, eight uneven root arms of one material, a thrashing leaf crown. No face. Moves in stop-motion jerks. */
-MDK.frenzy=(c,t,o={})=>{const M=MD2,C=M.C,wd=cl(o.wind||0),sl=cl(o.slam||0),S=.45,p=1-sl,e=sl>0?(p<.25?sm(p/.25):1-sm((p-.25)/.75)):0,sdU=Math.min(520,(o.sd||260)/S);
- c.save();c.scale(S,S);c.translate((H(Math.floor(t*9))-.5)*6*(1-wd),(H(Math.floor(t*9)+40)-.5)*4);
- if(GQ()>1)glow(c,0,-170,200,'rgba(154,90,224,',.2+.06*Math.sin(t*8));
- ell(c,0,4,140,15,C.SOIL);ell(c,-4,1,96,8,'#140e0c');
- const lean=wd>0?-34*wd:sl>0?(p<.25?-34*(1-sm(p/.25))+80*sm(p/.25):80*(1-sm((p-.25)/.75))+28*sm((p-.25)/.75)):28+Math.sin(t*3)*8;
- const sp=q=>[lean*q*q+Math.sin(q*4.2+t*2.2)*7*q,-112-q*195];
- const tq=i=>Math.floor((t+i*.037)*10)/10;
- const lerp=(a,b,k)=>a+(b-a)*k;
- // arms: [attach along spine, rest angle, length, width, slam?]
- const AR=[[1,-.25,150,20,1],[.93,.45,175,19,1],[.84,-.95,128,15,1],[.72,.95,118,14,0],[.96,Math.PI-.4,142,18,0],[.9,-Math.PI+.75,126,15,0],[.66,Math.PI-1.0,104,13,0],[.5,.15,96,12,0]];
- const arm=(i)=>{const [q,ra,ln,w,sg]=AR[i],[ax,ay]=sp(q),side=ra>Math.PI/2||ra<-Math.PI/2?-1:1,sx=ax+side*14,aw=-Math.PI*.62-(i%4)*.14+(i>3?-.2:0),as=.3+(i%3)*.12;
-  let a=ra,len=ln;
-  if(wd>0){a=lerp(ra,aw,wd);len=ln*(.9+.1*wd)}
-  else if(sl>0){const from=p<.25?aw:ra;let tgt=as;if(sg){tgt=Math.atan2(-8-ay,sdU-sx);const R=Math.hypot(sdU-sx,-8-ay);len=lerp(ln,Math.max(ln,R),e)}else len=ln*(1+.15*e);a=lerp(from,tgt,e)}
-  else{a=ra+Math.sin(tq(i)*7+i)*.18+(H(Math.floor(t*11)+i*7)-.5)*.34;len=ln*(1+.1*Math.sin(tq(i)*9+i*2))}
-  return [sx,ay,a,len,w,sg]};
- const drawArm=(i,dep)=>{const [x,y,a,len,w,sg]=arm(i),d=sl>0&&sg?0:dep;M.rootB(c,x,y,a,len,w*1.35+5,d,tq(i),i*2.3+1,'#4a3826');M.rootB(c,x,y,a,len,w*1.35,d,tq(i),i*2.3+1,i%2?C.ROOT:C.ROOT2)};
- for(const i of[4,5,6])drawArm(i,1);
- // legs: thick forked roots
- for(const [dx,a,ln,w] of[[-16,Math.PI/2+.3,128,30],[14,Math.PI/2-.2,124,28],[0,Math.PI/2+.05,100,22]]){M.rootB(c,dx,-114,a,ln,w*1.3+5,1,tq(dx),dx*.7,'#4a3826');M.rootB(c,dx,-114,a,ln,w*1.3,1,tq(dx),dx*.7,C.ROOT2)};
- // torso: long, lean, twisted, ringed
- const N=14,Lp=[],Rp=[],Li=[],Ri=[];for(let i=0;i<=N;i++){const q=i/N,[x,y]=sp(q),w=(27+12*Math.sin(q*3.0+.4)+(q>.82?9*(q-.82)/.18:0))*(1+.07*Math.sin(q*19+t*2)),tw=Math.sin(q*6+t*1.6)*5;Lp.push([x-w+tw,y]);Rp.push([x+w+tw,y]);Li.push([x-w*.5+tw+4,y]);Ri.push([x+w*.5+tw+4,y])}
- poly(c,Lp.concat(Rp.slice().reverse()),C.ROOT2);c.lineWidth=5;c.strokeStyle='#4a3826';c.lineJoin='round';c.stroke();poly(c,Li.concat(Ri.slice().reverse()),C.ROOT);
- c.lineCap='round';c.strokeStyle=C.ROOT3;for(let i=1;i<N;i++){const a1=Lp[i],b1=Rp[i],bul=5+3*Math.sin(i*2.3);c.lineWidth=1.5+(i%3==0);c.beginPath();c.moveTo(a1[0],a1[1]);c.quadraticCurveTo((a1[0]+b1[0])/2+3,a1[1]+bul,b1[0],b1[1]+1);c.stroke()}
- c.lineWidth=1.6;for(let k=0;k<2;k++){c.beginPath();for(let i=0;i<=N;i++){const f=.5+.34*Math.sin(i*.55+k*3.1+t*.6),x=Lp[i][0]*(1-f)+Rp[i][0]*f;i?c.lineTo(x,Lp[i][1]):c.moveTo(x,Lp[i][1])}c.stroke()}
- for(const [q,dx,r] of[[.3,-12,6],[.55,14,5],[.75,-8,5]]){const [kx,ky]=sp(q);ell(c,kx+dx,ky,r,r*.8,C.ROOT3)}
- for(let i=0;i<4;i++){const [fx,fy]=sp(.25+i*.2);for(const d of[-1,1])for(let j=0;j<3;j++)line(c,fx+d*26,fy+j*5,fx+d*(36+H(i+j)*8),fy+j*5+4+Math.sin(t*6+i+j)*2,1,C.ROOT2)}
- for(const i of[0,1,2,3,7])drawArm(i,1);
- // leaf crown, thrashing
- {const [cx,cy]=sp(1);ell(c,cx+4,cy-2,22,12,C.ROOT2);c.save();c.translate(cx+6,cy-8);c.rotate(Math.sin(t*9)*.07+(H(Math.floor(t*10))-.5)*.14+lean*.003);c.scale(.8,.8);M.rosette(c,t,13,96,1);M.flowers(c,t,-6,1);c.restore()}
- // falling soil
- for(let k=0;k<12;k++){const ph=(t*.8+k/12)%1;ell(c,(H(k)-.5)*170+lean*.4,-270+ph*268,2.2+H(k+3)*2.4,2.2,C.SOIL2)}
+/* frenzy body = the approved concept (MD2.key) cut into baked layers: crown, core, root limbs (each baked pointing along +x from its shoulder), posed in stop-motion jerks. No face marks. */
+MDK.fzBake=()=>{const M=MD2,C=M.C,R=1.5,PI=Math.PI,mk=(w,h)=>{const cv=document.createElement('canvas');cv.width=Math.ceil(w*R);cv.height=Math.ceil(h*R);const g=cv.getContext('2d');g.scale(R,R);return[cv,g]},Z={R,limbs:[]};
+ const L=[[PI/2-.05,100,26,1,-30,-155],[PI/2+.5,94,22,1,-24,-153],[PI/2-.6,92,22,1,-18,-152],[PI/2+.2,70,14,1,0,-156],[PI/2-.3,76,14,1,6,-155],[PI/2+1.05,84,18,0,-16,-160],[PI/2-1.15,82,18,0,16,-160],[PI*.95,66,14,0,-24,-158],[PI*.05,66,14,0,24,-158],[PI*1.18,56,11,0,-26,-166],[-PI*.18,56,11,0,26,-166],[-PI*.3,60,12,0,20,-170],[PI*1.32,52,10,0,-20,-170]];
+ L.forEach(([a,len,w,leg,sx,sy],i)=>{const Ln=len*1.45*(leg?1:1.15),[cv,g]=mk(Ln*1.5+60,Ln*1.7+60),ox=26,oy=Ln*.85+30;g.translate(ox,oy);M.rootB(g,0,0,0,Ln,w*1.55,2,0,i*1.7,i%2?C.ROOT:C.ROOT2);Z.limbs.push({cv,ox,oy,a,Ln,leg,sx,sy,i})});
+ {const [cv,g]=mk(110,90);g.translate(55,24);
+  g.beginPath();g.moveTo(-34,50);g.bezierCurveTo(-52,20,-30,-12,-8,-10);g.bezierCurveTo(12,-14,40,18,32,50);g.bezierCurveTo(10,60,-12,60,-34,50);g.fillStyle=C.ROOT2;g.fill();
+  g.beginPath();g.moveTo(-26,46);g.bezierCurveTo(-38,22,-20,-6,-4,-4);g.bezierCurveTo(14,-6,30,20,24,46);g.fillStyle=C.ROOT;g.fill();
+  for(let k=0;k<5;k++){g.beginPath();g.moveTo(-30+k*3,8+k*9);g.quadraticCurveTo(0,14+k*9,30-k*3,6+k*9);g.lineWidth=1.3;g.strokeStyle=C.ROOT3;g.stroke()}
+  Z.core={cv,ox:55,oy:24}}
+ Z.crown=[0,.8].map(tt=>{const [cv,g]=mk(280,240),ox=140,oy=200;g.translate(ox,oy);g.scale(.98,.98);M.rosette(g,tt,13,100,1);M.flowers(g,tt,-6,1);return{cv,ox,oy}});
+ return Z};
+MDK.frenzy=(c,t,o={})=>{const M=MD2,C=M.C,Z=MDK.fz||(MDK.fz=MDK.fzBake()),PI=Math.PI,wd=cl(o.wind||0),sl=cl(o.slam||0),S=1.12,p=1-sl,e=sl>0?(p<.25?sm(p/.25):1-sm((p-.25)/.75)):0,sdU=Math.min(560,(o.sd||260)/S),tf=Math.floor(t*10),tq=i=>Math.floor((t+i*.037)*10)/10;
+ const lerp=(a,b,k)=>a+(b-a)*k,al=(a,b,k)=>a+(((b-a+3*PI)%(2*PI))-PI)*k;
+ c.save();c.scale(S,S);c.translate((H(tf)-.5)*5*(1-wd),(H(tf+40)-.5)*3);
+ ell(c,0,4,150,15,C.SOIL);ell(c,-4,1,100,8,'#140e0c');
+ const lean=(wd>0?-26*wd:sl>0?(p<.25?-26*(1-sm(p/.25))+60*sm(p/.25):60*(1-sm((p-.25)/.75))+20*sm((p-.25)/.75)):20+Math.sin(t*3)*6);
+ const draw=(l,a,sc,x,y,sy)=>{c.save();c.translate(x,y);c.rotate(a);c.scale(sc,sy||1);c.drawImage(l.cv,-l.ox,-l.oy,l.cv.width/Z.R,l.cv.height/Z.R);c.restore()};
+ const pose=l=>{const k=l.i,leg=l.leg,sx=l.sx+(leg?lean*.2:lean*.9),sy=l.sy;let a=l.a,sc=1,th=1;const aw=-PI*.7-(k%4)*.12;
+  if(wd>0&&!leg){a=al(l.a,aw,wd);sc=1+.05*wd}
+  else if(sl>0&&!leg){const from=p<.25?aw:l.a,fwd=k===8||k===10||k===11||k===5;let tg=.5+(k%3)*.18;if(fwd){tg=Math.atan2(-sy,sdU-sx);const need=Math.hypot(sdU-sx,-sy)/(l.Ln*.9);sc=lerp(1,Math.max(1,need),e);th=1/Math.sqrt(sc)}else sc=1+.25*e;a=al(from,tg,e)}
+  else if(wd>0&&leg){a=l.a+Math.sin(tq(k)*8)*.05}
+  else if(sl>0&&leg){a=l.a+.05*e}
+  else{const j=(H(tf+k*7)-.5)*.34;a=l.a+(leg?j*.2:Math.sin(tq(k)*7+k)*.16+j);sc=1+.07*Math.sin(tq(k)*9+k*2)}
+  return[a,sc,sx,sy,th]};
+ const back=[],front=[];for(const l of Z.limbs){const ps=pose(l);(l.leg||Math.cos(l.a)<0?back:front).push([l,ps])}
+ for(const [l,[a,sc,x,y,th]] of back)draw(l,a,sc,x,y,th);
+ draw(Z.core,0,1,lean*.9,-196-0+6,1);
+ for(const [l,[a,sc,x,y,th]] of front)draw(l,a,sc,x,y,th);
+ {const cr=Z.crown[tf%2];c.save();c.translate(lean*.9+4,-196+8);c.rotate(Math.sin(t*9)*.07+(H(tf)-.5)*.14+lean*.004);c.drawImage(cr.cv,-cr.ox,-cr.oy,cr.cv.width/Z.R,cr.cv.height/Z.R);c.restore()}
+ for(let k=0;k<12;k++){const ph=(t*.8+k/12)%1;ell(c,(H(k)-.5)*200+lean*.5,-300+ph*298,2.2+H(k+3)*2.4,2.2,C.SOIL2)}
  c.restore()};
 
 MDK.shriek=(c,age,R=900)=>{for(let k=0;k<4;k++){const a=cl(age*1.1-k*.1);if(a<=0||a>=1)continue;const r=60+a*R;c.save();c.globalAlpha=(1-a)*.7;c.beginPath();c.ellipse(0,-120,r*1.2,r*.7,0,0,TAU);c.lineWidth=7-k;c.strokeStyle=k%2?'#efe2ff':'#c9a8ff';c.stroke();c.restore()}};
@@ -12573,9 +12570,8 @@ const MDV=(()=>{
   if(GQ()>0)for(let i=0;i<8;i++){const dx=(rnd(i,f.t)-.5)*300*a,dy=-a*60*(.4+rnd(i+30,f.t));ell(c,X(f.x+dx),Y(GY+dy),(7-a*5)*sc,(5-a*3.5)*sc,'rgba(180,150,110,'+(.6*(1-a)).toFixed(2)+')')}}
  function def(c,X,Y,sc,a,f){if(a>.35)return;const k=a/.35,x0=f.x,x1=f.mx;c.save();c.globalAlpha=(1-k)*.9;c.strokeStyle=V;c.lineWidth=4*sc;c.beginPath();c.moveTo(X(x0),Y(GY-60));c.quadraticCurveTo(X((x0+x1)/2),Y(GY-190),X(x1),Y(GY-110));c.stroke();c.restore();star(c,X(x1),Y(GY-110),(14+k*12)*sc,V,1-k);star(c,X(x0),Y(GY-60),9*sc,VL,1-k)}
  function frz(c,X,Y,sc){const q=GQ();if(q<1)return;for(const u of B.us){if(!u.frz||u.dead)continue;const z=u.frz,left=Math.max(0,(z.end-B.t)/z.dur),x=X(u.x),wd=u.s15&&u.s15.wind||0;
-  if(q>1){const g=c.createRadialGradient(x,Y(GY-110),10*sc,x,Y(GY-110),190*sc);g.addColorStop(0,'rgba(154,90,224,'+(.3+.1*Math.sin(B.t*8)).toFixed(2)+')');g.addColorStop(1,'rgba(154,90,224,0)');c.fillStyle=g;c.fillRect(x-200*sc,Y(GY-300),400*sc,Y(GY+40)-Y(GY-300))}
   if(wd>0)ring(c,X,Y,sc,u.x-120,GY,60+wd*150,8+wd*16,3+wd*4,V,.3+wd*.5);
-  const w=90*sc,h=7*sc,bx=x-w/2,by=Y(GY-275);rr(c,bx,by,w,h,3*sc,'rgba(30,14,44,.6)');rr(c,bx,by,Math.max(2,w*left),h,3*sc,V)}}
+  const w=90*sc,h=7*sc,bx=x-w/2,by=Y(GY-345);rr(c,bx,by,w,h,3*sc,'rgba(30,14,44,.6)');rr(c,bx,by,Math.max(2,w*left),h,3*sc,V)}}
  return{rm,cry,tear,shriek,stun,slam,crack,def,frz}})();
 function s15Draw(c,X,Y,sc){if(!B.s15fx&&!B.tgp&&!B.tgm&&!B.dbP)return;s15Bake();const tt=B.t;try{MDV.stun(c,X,Y,sc);MDV.frz(c,X,Y,sc)}catch(e){}
  const at=(x,y,fn)=>{const m0=c.getTransform();c.save();c.translate(X(x),Y(y));c.scale(-sc,sc);let ok=1;try{fn()}catch(e){ok=0}if(ok)c.restore();else{c.setTransform(m0);c.globalAlpha=1}};
@@ -12793,7 +12789,7 @@ G.shock=(c,age,R)=>EK.shock(c,age,R);G.cracks=(c,age)=>EK.cracks(c,age)})();
 return G})();
 
 /* ---------- World 15 enemy signatures ---------- */
-const ESN={snowboarder:'snowboarder',skiinstr:'instructor',jackhammer:'jackhammer',resortforeman:'foreman',skiceoX:'ceo'},ESIG={snowboarder:1,skiinstr:1,jackhammer:1,resortforeman:1,skiceoX:1};
+const ESN={snowboarder:'snowboarder',skiinstr:'instructor',jackhammer:'jackhammer',resortforeman:'foreman',skiceoX:'ceo'},ESIG={snowboarder:1,skiinstr:1,jackhammer:1,resortforeman:1,skiceoX:1}; ESIG.mandrake=1;
 for(const k in ESN)DRAW[k]=(c,t,w,a,d,o)=>{let s='move',kk=0;if(d&&d.sg){const q=String(d.sg).split(':');s=q[0];kk=+q[1]||0}c.save();try{E15[ESN[k]](c,t,w,a,{s,k:kk})}catch(e){}c.restore()};
 H.skiceoX.scale=+(H.skiceoX.scale/1.6).toFixed(2);H.resortforeman.scale=+(H.resortforeman.scale/1.4).toFixed(2);H.jackhammer.scale=+(H.jackhammer.scale/1.18).toFixed(2);
 const SIGW={snowboarder:.4,skiinstr:.5,jackhammer:1,resortforeman:2,skiceoX:1.2};
