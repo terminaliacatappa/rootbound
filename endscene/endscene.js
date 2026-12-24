@@ -225,7 +225,9 @@ function open(o){
   later(()=>{const t=$('#esThanks');if(t)t.classList.add('on')},6000);later(()=>{const t=$('#esDm');if(t)t.classList.add('on')},9000);later(()=>{const t=$('#esCtl');if(t)t.classList.add('on')},3000);
   later(()=>{const x=$('#esX');if(x)x.classList.add('on')},o.xAfter==null?10000:o.xAfter)}
  let exiting=false;
- function exit(){if(exiting)return;exiting=true;close();if(o.onExit)o.onExit()}
+ /* one portrait picture of the whole planet (1080x1920) drawn offscreen-sized in the live canvas just before it is freed, for the clear card */
+ function snap(){try{cancelAnimationFrame(raf);W=540;H=960;DPR=2;cv.width=1080;cv.height=1920;LY.width=1080;LY.height=1920;BG=makeBG();cam.z=0;cam.tz=0;cam.v=0;cam.auto=0;last=performance.now();frame(last+16);cancelAnimationFrame(raf);return cv.toDataURL('image/jpeg',.9)}catch(e){return null}}
+ function exit(){if(exiting)return;exiting=true;let sn=null;if(started)sn=snap();close();if(o.onExit)o.onExit(sn)}
  $('#esX').onclick=exit;$('#esDmA').onclick=e=>{e.preventDefault();if(o.openLink)o.openLink('https://t.me/tcatappa');else window.open('https://t.me/tcatappa','_blank')};
  function close(){if(dead)return;dead=true;cancelAnimationFrame(raf);timers.forEach(clearTimeout);
   for(const [t,ev,f,op] of ls)t.removeEventListener(ev,f,op);ls.length=0;
