@@ -1,0 +1,66 @@
+
+<body>
+<div id="app">
+ <section id="home" class="screen on">
+  <canvas id="homeCv"></canvas>
+  <div class="homeUI">
+   <h1>Rootbound</h1>
+   <p>The plants are pushing back.</p>
+   <div class="row"><button class="btn" id="goBattle">Battle</button><button class="btn alt" id="goTeam">Team</button></div>
+   <div class="row" id="secRow" style="display:none"><button class="btn" id="secBtn" style="background:#d9302a;color:#fff;animation:secShake 1.4s infinite"><b style="display:inline-block;background:#fff;color:#d9302a;border-radius:50%;width:26px;height:26px;line-height:26px;margin-right:8px">!</b>Pick a free secret plant</button></div>
+   <div class="row"><button class="btn pod" id="goPods">Seed Pods</button><button class="btn ghost" id="goGreen">Greenhouse</button><button class="btn alt" id="goGrove" style="position:relative">Grove<i class="gBang" style="display:none">New</i></button></div>
+   <div class="row"><button class="btn" id="goCC" style="display:none">Canopy Climb</button></div>
+   <div class="row"><button class="btn ghost small" id="snd">Settings</button><button class="btn ghost small" id="goCode">Redeem code</button><button class="btn ghost small" id="goFN" style="display:none">Field Notes</button></div>
+   <div class="stat" id="record">No battles yet</div>
+   <button class="btn ghost small" id="bldB" style="font-size:13px;padding:2px 12px;min-height:32px">Build</button>
+  </div>
+ </section>
+ <section id="team" class="screen">
+  <div class="top"><button class="btn ghost" id="teamBack">Back</button><h2>Your team</h2></div>
+  <div class="tbar"><p class="hint" id="teamHint" aria-live="polite"></p><div class="tslots" id="teamBar"></div></div>
+  <div class="filters" id="tFilt"></div>
+  <div class="ggrid" id="teamList"></div>
+ </section>
+ <section id="pods" class="screen">
+  <div class="top"><button class="btn ghost" id="podsBack">Back</button><h2>Seed Pods</h2><span class="cnt" id="podCnt"></span></div>
+  <div class="scrollY">
+   <div class="row bnTabs" id="bnTabs"></div>
+   <div class="podHero"><canvas class="podArt" id="podArt" width="220" height="280" aria-hidden="true"></canvas><div><h3 id="heroT">Spotlight tree</h3><p class="sm" id="heroD">When a Mythic drops, it has a 50% chance to be your spotlight tree. If it isn't, the next Mythic will be.</p><div class="spot" id="spot"></div></div></div>
+   <div class="row pullRow"><button class="btn" id="pull1">Pull 1<small>100 Seeds</small></button><button class="btn pod" id="pull10">Pull 10<small>1000 Seeds</small></button><button class="btn ghost" id="pullSap">Pull 1<small>60 Sap</small></button><button class="btn ghost" id="pullSap10">Pull 10<small>600 Sap</small></button></div>
+   <p class="sm center" id="pity"></p>
+   <div class="nxHint" aria-hidden="true"><img id="nxSil" alt=""><span>???</span></div>
+   <p class="sm center" id="rates">Rates: Mythic 1.75%, Epic 12%, Rare 86.25%. Every 10th pull is at least Epic. Mythic chance climbs from pull 45, and pull 60 is a sure Mythic.</p>
+   <details class="hist"><summary>Pull history</summary><div id="hist"></div></details>
+  </div>
+ </section>
+ <section id="green" class="screen">
+  <div class="top"><button class="btn ghost" id="greenBack">Back</button><h2>Greenhouse</h2><span class="cnt" id="greenCnt"></span></div>
+  <div class="filters" id="gFilt"></div>
+  <div class="ggrid" id="gGrid"></div>
+ </section>
+ <section id="grove" class="screen">
+  <div id="gwrap"><canvas id="gcv"></canvas>
+   <button class="gfab" id="groveBack" aria-label="Back">‹</button>
+   <div id="gHud"><span id="gWx" style="display:none"></span><span id="gSeeds"></span><span id="gDew" aria-label="Dewdrops"><svg width="12" height="15" viewBox="0 0 12 15" aria-hidden="true"><path d="M6 1C4 5 1.5 7.5 1.5 10a4.5 4.5 0 0 0 9 0C10.5 7.5 8 5 6 1z" fill="#5aa8d8"/><ellipse cx="4.3" cy="9.6" rx="1.1" ry="1.8" fill="#d8f0ff"/></svg><b id="gDewN"></b></span><button class="gIco" id="gActive" aria-label="Active visitors"><i class="gCnt" id="gActCnt" style="display:none"></i><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M4 15c2-5 7-7 11-5l4-3 1 3-3 2c0 5-4 8-9 8-2 0-4-1-5-2 2 0 4-1 5-2-2 0-3-1-4-1z" fill="#c9852f"/><circle cx="17.5" cy="10.5" r="1" fill="#2d2a22"/><path d="M7 21l-2 3M11 21l0 3" stroke="#2d2a22" stroke-width="1.4" stroke-linecap="round"/></svg></button><button class="gIco" id="gBook" aria-label="Compendium, new visitors to read"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M3 5c3-1.5 6-1.5 10 1v16c-4-2.5-7-2.5-10-1z" fill="#4f9a3f"/><path d="M23 5c-3-1.5-6-1.5-10 1v16c4-2.5 7-2.5 10-1z" fill="#2e7a32"/><path d="M16 3h3v9l-1.5-1.3L16 12z" fill="#d9302a"/></svg><i class="gBang" style="display:none">New</i></button></div>
+   <div id="gToast" role="status"><span id="gToastT"></span><button id="gToastX" aria-label="Close">✕</button></div>
+   <button class="gfab" id="gGround" style="display:none;left:50%;transform:translateX(-50%);bottom:10px;width:auto;border-radius:22px;padding:0 14px;font-size:15px">Back to the ground</button>
+   <button class="gfab" id="gZt" aria-label="Zoom" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="9" cy="9" r="6" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M13.5 13.5 19 19" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+   <div id="gZoom" hidden><button id="gzi" aria-label="Zoom in">+</button><div class="zt"><input type="range" id="gzs" min="0" max="1000" value="500" aria-label="Zoom"></div><button id="gzo" aria-label="Zoom out">−</button></div>
+   <div id="gMenuW"><div id="gMenu" hidden><button class="btn alt" id="gPlant">Plant</button><button class="btn ghost" id="gGroups">Groups</button><button class="btn ghost" id="gWell">Wishing Well</button><button class="btn" id="gShop">Shop</button><button class="btn ghost" id="gSet">⚙ Settings</button></div><button id="gMenuB" aria-label="Menu" aria-expanded="false"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21c0-7 0-10 0-13" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M12 12c-5 0-7-3-7-7 4 0 7 2 7 7zM12 9c4 0 6-2.5 6-6-3.6 0-6 2-6 6z" fill="#fff"/></svg></button></div>
+   <div id="gPlace" style="display:none"><span id="gpInfo"></span><div class="row"><button class="btn ghost" id="gpCancel">Cancel</button><button class="btn" id="gpOk">Plant</button></div></div>
+  </div>
+ </section>
+ <section id="battle" class="screen">
+  <div id="bwrap"><canvas id="cv"></canvas><div id="hud"><button id="pause" aria-label="Pause">II</button><button id="speed">1x</button><button id="zout" aria-label="Zoom out">−</button><button id="zin" aria-label="Zoom in">+</button><button id="autoB" style="display:none">Auto</button></div><div id="modbar"></div><div id="modtip"></div></div>
+  <div id="bar">
+   <div class="r1"><div class="water"><div id="wFill"></div><div id="wTxt">0 / 500</div></div><button id="can">Rain +1<br><small id="canCost">80</small></button></div>
+   <div class="r2" id="slots"></div>
+   <div id="tip">Drag to look around. Pinch or use − and + to zoom.</div>
+  </div>
+ </section>
+ <div class="modal" id="modal"><div class="box" id="mbox"></div></div>
+ <div class="modal" id="detail"><div class="box wide" id="dbox"></div></div>
+ <div class="modal reveal" id="reveal"><div id="rbox"></div></div>
+ <div class="modal" id="gsheet"><div class="box wide" id="gsbox"></div></div>
+ <div class="modal" id="gbook"><div class="book"><button id="gbX" aria-label="Close">✕</button><div id="gbPage"></div><nav id="gbRib" aria-label="Bookmarks"></nav></div></div>
+</div>

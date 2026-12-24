@@ -1,0 +1,6 @@
+{
+  "name": "rootbound-tools",
+  "private": true,
+  "description": "Developer tools only. Nothing in this folder ships with the game.",
+  "devDependencies": { "acorn": "^8.12.0" }
+}
