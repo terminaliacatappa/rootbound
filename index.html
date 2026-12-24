@@ -8357,9 +8357,9 @@ function gGhost(c){const pm=G.pm;if(!pm)return;const lane=pm.lane;if(pm.o)gDrawO
  const X=gX(pm.x),Y=gY(GLANE[lane].y);c.strokeStyle='rgba(255,255,255,.9)';c.lineWidth=2;c.setLineDash([5,4]);c.beginPath();c.moveTo(X,Y+6);c.lineTo(X,Y-12);c.stroke();c.setLineDash([]);
  ell(c,X-16,Y+8,6,6,'rgba(255,255,255,.85)');ell(c,X+16,Y+8,6,6,'rgba(255,255,255,.85)');c.fillStyle='#2d2a22';c.font='bold 10px sans-serif';c.textAlign='center';c.fillText('‹',X-16,Y+11.5);c.fillText('›',X+16,Y+11.5);
  if(!pm.f&&!pm.dup){const cl2=gClusters({k:pm.k,x:pm.x});for(const gr of gGroupsOf(pm.k)){const cl=cl2[gr.id];if(!cl.mem.includes(pm.k))continue;const xa=gX(cl.x0-50),xb=gX(cl.x1+50);c.fillStyle=gr.col+'2e';c.fillRect(xa,gY(GY-30),xb-xa,gY(GY+50)-gY(GY-30));c.strokeStyle=gr.col;c.lineWidth=2;c.strokeRect(xa,gY(GY-30),xb-xa,gY(GY+50)-gY(GY-30))}}}
-function gFrame(ts){if(!G.on)return;G.raf=requestAnimationFrame(gFrame);if(gcv.clientWidth&&(Math.abs(gcv.clientWidth-G.cw)>.5||Math.abs(gcv.clientHeight-G.ch)>.5||Math.min(GQ()===0?1:2,devicePixelRatio||1)!==G.dpr)){gFit();G.ld=1}const raw=G.last?(ts-G.last)/1000:0;G.last=ts;G.acc+=Math.min(.1,raw);if(G.acc<1/30&&!G.ld&&!G.pmd)return;const dt=G.acc;G.acc=0;G.t+=dt;G.mk=6;if(G.swX&&G.swX.length&&G.t-(G.swT||0)>.07&&G.swX.some(x=>x>G.camX-160&&x<G.camX+G.cw/G.s+160)){G.swT=G.t;G.ld=1}
+function gFrame(ts){if(!G.on)return;G.raf=requestAnimationFrame(gFrame);if(gcv.clientWidth&&(Math.abs(gcv.clientWidth-G.cw)>.5||Math.abs(gcv.clientHeight-G.ch)>.5||Math.min(GQ()===0?1:2,devicePixelRatio||1)!==G.dpr)){gFit();G.ld=1}const raw=G.last?(ts-G.last)/1000:0;G.last=ts;G.acc+=Math.min(.1,raw);if(G.acc<1/30&&!G.ld&&!G.pmd)return;const dt=G.acc;G.acc=0;G.fdt=(G.fdt||.017)*.8+dt*.2;G.t+=dt;G.mk=6;if(G.swX&&G.swX.length&&G.t-(G.swT||0)>Math.max(.1,Math.min(.8,G.fdt*4))&&G.swX.some(x=>x>G.camX-160&&x<G.camX+G.cw/G.s+160)){G.swT=G.t;G.ld=1}
  if((G.chk+=dt)>15){G.chk=0;gCheck()}gStep(dt);gFollow(dt);if(G.glow&&G.t>G.glow.until)G.glow=null;if(!G.pm)gBrush(dt);if(G.edge&&G.pm){G.camX+=G.edge*dt*220/G.s;gCamClamp();G.pm.x=gclamp(G.pm.x+G.edge*dt*220/G.s,20,GWID()-20);G.ld=1;gPMInfo()}
- if(G.wob.size){for(const [key,w] of G.wob){w.t-=dt;if(w.t<=0)G.wob.delete(key)}G.ld=1}if(G.ld||G.resOn){G.ld=0;G.cls=gClusters();gLayer()}G.pmd=0;const c=gx;c.setTransform(1,0,0,1,0,0);c.drawImage(G.lay,0,0);c.setTransform(G.dpr,0,0,G.dpr,0,0);gDrawActs(c);gAmb(c);gWxDraw(c);gGhost(c);gFocusMark(c);gBadges(c)}
+ G.wobOn=0;if(G.wob.size){for(const [key,w] of G.wob){w.t-=dt;if(w.t<=0)G.wob.delete(key)}G.wobOn=1}if(G.ld||((G.resOn||G.wobOn)&&G.t-(G.rbT||0)>=Math.max(.1,Math.min(.8,G.fdt*4-.07)))){G.ld=0;G.rbT=G.t;G.cls=gClusters();gLayer();G.lbx=G.camX;G.lby=G.camY;G.lbs=G.s}G.pmd=0;const c=gx;c.setTransform(1,0,0,1,0,0);c.drawImage(G.lay,0,0);c.setTransform(G.dpr,0,0,G.dpr,0,0);gDrawActs(c);gAmb(c);gWxDraw(c);gGhost(c);gFocusMark(c);gBadges(c)}
 /* touch: drag to look around, pinch or slider to zoom, tap a plant, group badge or visitor */
 const gpts=new Map();let gdrag=null,gpinch=null;
 gcv.addEventListener('pointerdown',e=>{try{gcv.setPointerCapture(e.pointerId)}catch(_){}const r=gcv.getBoundingClientRect();gpts.set(e.pointerId,[e.clientX-r.left,e.clientY-r.top]);
@@ -8427,7 +8427,7 @@ function groveStop(){if(!G.on)return;gxClose();G.on=0;MUS.loopCb=null;gWxSnd(fal
 /* ---------- plants that react: a secret brushing past, or a tap ---------- */
 /* a plant bends away and wobbles back; small plants bend more and faster, big trees only a little and slowly */
 function gPoke(key,k,st,dir,str){if(!P[k])return;const now=G.t,cd=G.wcd.get(key)||-9;if(str<1&&now-cd<2.2)return;G.wcd.set(key,now);const h=Math.max(20,gPH(k,st)),amp=gclamp(16/h,.035,.3)*(str||1),f=gclamp(5.5/Math.sqrt(h),.6,1.8),dur=gclamp(.9+h/220,1,2.4);
- G.wob.set(key,{amp,dir:dir||1,f,dur,t:dur});G.ld=1;if(str>=1)gRustle(k,h,1);else if(now-(G.bsT||-9)>.7){G.bsT=now;gRustle(k,h,.55)}}
+ G.wob.set(key,{amp,dir:dir||1,f,dur,t:dur});if(str>=1)gRustle(k,h,1);else if(now-(G.bsT||-9)>.7){G.bsT=now;gRustle(k,h,.55)}}
 /* secrets brush the plants they pass; checked a few times a second, only for plants near the secret's row */
 function gBrush(dt){if((G.bt=(G.bt||0)+dt)<.15)return;G.bt=0;const g=gst();for(const a of G.acts){if(!a.res||!a.mov&&a.wait>0)continue;const hw=Math.max(12,(gbb(a.res).w||60)*(P[a.res].scale||1)*.32);
   const near=(key,k,ln,x,st)=>{const L=GLANE[ln];if(Math.abs(L.y-a.y)>26)return;if(Math.abs(x-a.x)<hw)gPoke(key,k,st,x<a.x?-1:1,.8)};
@@ -8462,7 +8462,7 @@ function gActiveSheet(){const g=gst(),acts=G.acts.filter(a=>a.v);const by=GROUPS
  b=>{gTabsBind(b,gGroupFns);b.querySelectorAll('[data-av]').forEach(el=>el.onclick=()=>{const a=G.acts[+el.dataset.av];gSheetClose();if(a)gFocus(a)})})}
 function gFocusV(vid){const a=G.acts.find(x=>x.v&&(x.v.base||x.v.id)===vid);if(a)gFocus(a);else gActiveSheet()}
 function gFocus(a){const g=gst(),v=a.v,i=g.nw.indexOf(v.base||v.id);if(i>=0){g.nw.splice(i,1);save();gBang()}
- G.fol={a,until:G.t+10,ts:gclamp(105/Math.max(4,v.sz*(GXH.a?1.82:1)),Math.max(G.minS,1.2),Math.min(G.maxS,7))};G.glow={a,until:G.t+10};G.ld=1}
+ G.fol={a,until:G.t+10,ts:gclamp(105/Math.max(4,v.sz*(GXH.a?1.82:1)),Math.max(G.minS,1.2),Math.min(G.maxS,4))};G.glow={a,until:G.t+10};G.ld=1}
 /* the visitor you jumped to: dim the scene around it, paint it last (over plants and mist) and larger when it is small, ring it and name it */
 function gFocusMark(c){const f=G.fol,gw=G.glow,fp=G.fp;const a=f&&G.acts.includes(f.a)?f.a:(gw&&gw.a&&G.t<gw.until&&G.acts.includes(gw.a)?gw.a:null);if(!a||!a.v)return;const un=(f&&f.a===a?f.until:gw.until),fa=Math.min(1,(un-G.t)/1.2,(G.t-un+10)*2.5);if(fa<=0)return;
  const ls=.95,X0=gX(a.x),Y0=gY(a.y+(a.yo||0)),L0=a.v.sz*G.s*ls*(a.gxd||1),k=gclamp(78/Math.max(L0,1),1,3);G.fk=k;const L=L0*k,r=Math.max(36,L*.7),cy=Y0-Math.max(L,2)*.45,X=X0;if(X<-r||X>G.cw+r||cy<-r||cy>G.ch+r)return;
@@ -8473,7 +8473,7 @@ function gFocusMark(c){const f=G.fol,gw=G.glow,fp=G.fp;const a=f&&G.acts.include
  const nm=a.v.n,tw=(c.font='700 13px system-ui,sans-serif',c.measureText(nm).width)+18,tx=gclamp(X-tw/2,6,G.cw-tw-6),ty=Math.max(56,cy-r-34);c.fillStyle='rgba(255,248,230,.95)';c.strokeStyle='rgba(40,30,10,.5)';c.lineWidth=1.5;c.beginPath();c.roundRect(tx,ty,tw,24,12);c.fill();c.stroke();
  c.beginPath();c.moveTo(X-6,ty+23);c.lineTo(X+6,ty+23);c.lineTo(X,ty+31);c.closePath();c.fill();c.fillStyle='#2d2a22';c.textBaseline='middle';c.textAlign='center';c.fillText(nm,tx+tw/2,ty+12.5);c.restore()}
 function gFollow(dt){const f=G.fol;if(!f)return;if(G.t>f.until||!G.acts.includes(f.a)){G.fol=null;return}const k=Math.min(1,dt*5),a=f.a,L=Math.max(14,a.v.sz*G.s);
- G.s+=(f.ts-G.s)*k;const tx=a.x-G.cw/(2*G.s),ty=a.y-a.v.sz*.45*(a.gxd||1)*(G.fk||1)-G.ch*.47/G.s;G.camX+=(tx-G.camX)*k;G.camY+=(ty-G.camY)*k;gCamClamp();gSyncSlider();G.ld=1}
+ G.s+=(f.ts-G.s)*k;const tx=a.x-G.cw/(2*G.s),ty=a.y-a.v.sz*.45*(a.gxd||1)*(G.fk||1)-G.ch*.47/G.s;G.camX+=(tx-G.camX)*k;G.camY+=(ty-G.camY)*k;gCamClamp();gSyncSlider();if(G.lbs==null||Math.abs(G.camX-G.lbx)*G.s>1.2||Math.abs(G.camY-G.lby)*G.s>1.2||Math.abs(G.s/G.lbs-1)>.004)G.ld=1}
 function gRefresh(){$('#gSeeds').textContent=`${gfmt(S.seeds)} Seeds`;const dw=$('#gDewN');if(dw)dw.textContent=gfmt(wst().dew);gBang();G.ld=1}
 const gChip=gr=>`<span class="gchip" style="background:${gr.col}">${gr.n}</span>`;
 const gPic=k=>`<img alt="" src="${gOwned(k)?portrait(k):silhouette(k)}">`;
