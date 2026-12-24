@@ -147,7 +147,7 @@ select{font:inherit;font-size:16px;border-radius:6px;border:0;padding:6px;backgr
 #gwrap{flex:1;position:relative;min-height:0;background:#cde8f0}
 #gcv{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .gIco{position:relative;background:var(--card);border-radius:8px;min-width:48px;padding:0 8px;box-shadow:var(--sh);display:flex;align-items:center;justify-content:center}
-.gBang{position:absolute;top:-7px;right:-10px;min-width:20px;height:18px;padding:0 6px;border-radius:9px;background:#d9302a;color:#fff;font-style:normal;font-size:11px;font-weight:800;line-height:18px;text-align:center;box-shadow:0 1px 3px #0006}
+.gCnt{position:absolute;top:-9px;right:-9px;min-width:18px;height:18px;padding:0 4px;border-radius:11px;background:#2e9b3a;border:2px solid #fff;color:#fff;font-style:normal;font-size:12px;font-weight:800;line-height:18px;text-align:center;box-shadow:0 1px 3px #0006;box-sizing:content-box}.gBang{position:absolute;top:-7px;right:-10px;min-width:20px;height:18px;padding:0 6px;border-radius:9px;background:#d9302a;color:#fff;font-style:normal;font-size:11px;font-weight:800;line-height:18px;text-align:center;box-shadow:0 1px 3px #0006}
 #gZoom{position:absolute;left:10px;bottom:62px;display:flex;flex-direction:column;align-items:center;gap:6px;background:#fff8eacc;border-radius:22px;padding:6px 4px;box-shadow:var(--sh)}
 #gZoom button{width:36px;min-height:36px;border-radius:50%;background:var(--card);font-size:22px;font-weight:700;padding:0;box-shadow:var(--sh)}
 #gZoom[hidden]{display:none}#gZoom .zt{width:36px;height:150px;position:relative}#gzs{position:absolute;left:50%;top:50%;width:150px;transform:translate(-50%,-50%) rotate(-90deg);accent-color:#2e7a32;margin:0}
@@ -221,7 +221,7 @@ select{font:inherit;font-size:16px;border-radius:6px;border:0;padding:6px;backgr
  <section id="grove" class="screen">
   <div id="gwrap"><canvas id="gcv"></canvas>
    <button class="gfab" id="groveBack" aria-label="Back">‹</button>
-   <div id="gHud"><span id="gWx" style="display:none"></span><span id="gSeeds"></span><span id="gDew" aria-label="Dewdrops"><svg width="12" height="15" viewBox="0 0 12 15" aria-hidden="true"><path d="M6 1C4 5 1.5 7.5 1.5 10a4.5 4.5 0 0 0 9 0C10.5 7.5 8 5 6 1z" fill="#5aa8d8"/><ellipse cx="4.3" cy="9.6" rx="1.1" ry="1.8" fill="#d8f0ff"/></svg><b id="gDewN"></b></span><button class="gIco" id="gActive" aria-label="Active visitors"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M4 15c2-5 7-7 11-5l4-3 1 3-3 2c0 5-4 8-9 8-2 0-4-1-5-2 2 0 4-1 5-2-2 0-3-1-4-1z" fill="#c9852f"/><circle cx="17.5" cy="10.5" r="1" fill="#2d2a22"/><path d="M7 21l-2 3M11 21l0 3" stroke="#2d2a22" stroke-width="1.4" stroke-linecap="round"/></svg></button><button class="gIco" id="gBook" aria-label="Compendium, new visitors to read"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M3 5c3-1.5 6-1.5 10 1v16c-4-2.5-7-2.5-10-1z" fill="#4f9a3f"/><path d="M23 5c-3-1.5-6-1.5-10 1v16c4-2.5 7-2.5 10-1z" fill="#2e7a32"/><path d="M16 3h3v9l-1.5-1.3L16 12z" fill="#d9302a"/></svg><i class="gBang" style="display:none">New</i></button></div>
+   <div id="gHud"><span id="gWx" style="display:none"></span><span id="gSeeds"></span><span id="gDew" aria-label="Dewdrops"><svg width="12" height="15" viewBox="0 0 12 15" aria-hidden="true"><path d="M6 1C4 5 1.5 7.5 1.5 10a4.5 4.5 0 0 0 9 0C10.5 7.5 8 5 6 1z" fill="#5aa8d8"/><ellipse cx="4.3" cy="9.6" rx="1.1" ry="1.8" fill="#d8f0ff"/></svg><b id="gDewN"></b></span><button class="gIco" id="gActive" aria-label="Active visitors"><i class="gCnt" id="gActCnt" style="display:none"></i><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M4 15c2-5 7-7 11-5l4-3 1 3-3 2c0 5-4 8-9 8-2 0-4-1-5-2 2 0 4-1 5-2-2 0-3-1-4-1z" fill="#c9852f"/><circle cx="17.5" cy="10.5" r="1" fill="#2d2a22"/><path d="M7 21l-2 3M11 21l0 3" stroke="#2d2a22" stroke-width="1.4" stroke-linecap="round"/></svg></button><button class="gIco" id="gBook" aria-label="Compendium, new visitors to read"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M3 5c3-1.5 6-1.5 10 1v16c-4-2.5-7-2.5-10-1z" fill="#4f9a3f"/><path d="M23 5c-3-1.5-6-1.5-10 1v16c4-2.5 7-2.5 10-1z" fill="#2e7a32"/><path d="M16 3h3v9l-1.5-1.3L16 12z" fill="#d9302a"/></svg><i class="gBang" style="display:none">New</i></button></div>
    <div id="gToast" role="status"><span id="gToastT"></span><button id="gToastX" aria-label="Close">✕</button></div>
    <button class="gfab" id="gGround" style="display:none;left:50%;transform:translateX(-50%);bottom:10px;width:auto;border-radius:22px;padding:0 14px;font-size:15px">Back to the ground</button>
    <button class="gfab" id="gZt" aria-label="Zoom" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="9" cy="9" r="6" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M13.5 13.5 19 19" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
@@ -7992,7 +7992,7 @@ function gCheck(){const g=gst(),w=GW6(),cls=gClusters();let fresh=[],ch=0;for(co
  else if(ch&&G.on&&G.wx!=='clear')gToast((G.wx==='storm'?'A thunderstorm rolls over the Grove. Storm visitors are out.':'Rain is falling on the Grove. Rain visitors are out.')+dt);
  else if(dg)gToast(`Visitors brought ${dg} Dewdrops.`,gActiveSheet);return ch}
 function gNextIn(){const ms=(GW6()+1)*216e5+gTZ()-Date.now();const h=Math.floor(ms/36e5),m=Math.ceil(ms%36e5/6e4);return h?`${h} h ${m} min`:`${m} min`}
-function gBang(){const n=gst().nw.length;document.querySelectorAll('.gBang').forEach(e=>e.style.display=n?'':'none')}
+function gBang(){const n=gst().nw.length;document.querySelectorAll('.gBang').forEach(e=>e.style.display=n?'':'none');const ac=document.getElementById('gActCnt');if(ac){const m=G.acts?G.acts.filter(a=>a.v).length:0;ac.textContent=m;ac.style.display=m?'':'none'}}
 function gBuy(price,what,fn){if(S.seeds<price){modal(`<h2>Not enough Seeds</h2><p>${what} costs ${gfmt(price)} Seeds. You have ${gfmt(S.seeds)}.</p>`,[['OK','',()=>{}]]);return}
  modal(`<h2>${what}</h2><p>Spend <b>${gfmt(price)} Seeds</b>? You have ${gfmt(S.seeds)}.</p>`,[['Buy','',()=>{S.seeds-=price;fn();save();gRefresh();play('open',200)}],['Cancel','ghost',()=>{}]])}
 /* Grove music: the start theme or any world track the player has opened, or none */
@@ -8268,7 +8268,7 @@ function gActors(){const g=gst(),cls=G.cls=gClusters(),A=[],Wd=GWID(),ALLT=Objec
  const ch=gResChosen();ch.filter(k=>k!=='cats').forEach((k,i,arr)=>A.push({res:k,x:(i+.5)/arr.length*Wd,y:GLANE[i%3].y,ty:GLANE[i%3].y,tx:(i+.5)/arr.length*Wd,dir:i%2?1:-1,sp:k==='trex'?6:k==='livingmtn'||k==='gaia'?8:10,t:i,wait:1+i,mv:'s'}));
  if(gst().pl.catsugi&&DRAW.catling)for(let i=0;i<4;i++)A.push({cat:1,ci:Math.random()*7|0,x:Math.random()*Wd,lane:i%3,y:GLANE[i%3].y,dir:i%2?1:-1,sp:14,t:i,wait:0,mv:'r',x0:20,x1:Wd-20});
  G.swX=Object.keys(g.pl).filter(k=>P[k]&&P[k].tier==='secret'&&k!=='catsugi').map(k=>g.pl[k][1]);
- G.acts=A}
+ G.acts=A;gBang()}
 /* depth: visitors walk and fly between the three rows like the secrets do. Each has a ground line; whatever stands nearer than that line is drawn over it, and a climber or perched bird shares the row of its tree */
 function gLaneY(z){return GLANE[0].y+z*(GLANE[2].y-GLANE[0].y)/2}
 function gRoamZ(){return GLANE[0].y-2+Math.random()*(GLANE[2].y-GLANE[0].y+8)}
@@ -8284,20 +8284,21 @@ function gStep(dt){for(const a of G.acts){a.t+=dt;if(a.anim){a.anim.t+=dt;if(a.a
  else if(a.mv==='f'){if(!a.fl){a.mov=0;a.wait-=dt;if(a.wait<=0){const p=gPick(a.per,q=>q[2]/(1+Math.abs(q[0]-a.x)/350))||a.per[0];a.fl={sx:a.x,sy:a.y,ex:p[0],ey:p[1],p:0,sl:a.dz,el:p[3],pk:p[4],d:Math.max(.8,Math.hypot(p[0]-a.x,p[1]-a.y)/45)};a.pk=null;a.dir=p[0]>=a.x?1:-1}}
   else{const f=a.fl;f.p+=dt/f.d;const q=Math.min(1,f.p);a.x=f.sx+(f.ex-f.sx)*q;a.y=f.sy+(f.ey-f.sy)*q-Math.sin(q*Math.PI)*30;a.dz=f.sl+(f.el-f.sl)*q;a.mov=2;if(q>=1){a.fl=0;a.pk=f.pk;a.wait=3+Math.random()*7}}}
  else{a.mov=3;a.dz=1+Math.sin(a.t*.12+a.ph);const nx=a.cx+Math.sin(a.t*.5+a.ph)*40;a.dir=nx>=a.x?1:-1;a.x=nx;a.y=a.cy+Math.sin(a.t*1.3+a.ph)*10;if(a.hx0!=null){if(a.tcx==null||Math.abs(a.tcx-a.cx)<4)a.tcx=gRoamX(a);a.cx+=Math.sign(a.tcx-a.cx)*Math.min(Math.abs(a.tcx-a.cx),dt*14)}else a.cx+=Math.sin(a.t*.07+a.ph)*dt*6;a.cx=gclamp(a.cx,a.x0,a.x1)}}}
-function gDrawActs(c){const {s,cw,ch,dpr}=G,by=GLANE[0].y,fy=GLANE[2].y,list=[];
+function gDrawActs(c){const {s,cw,ch,dpr}=G,by=GLANE[0].y,fy=GLANE[2].y,list=[];G.fp=null;
  for(const a of G.acts){if(a.res)continue;const o=gActGeo(a);a.gy=o.gy;a.tk=o.tk;list.push(a)}
  list.sort((p,q)=>p.gy-q.gy+((p.mv==='f'||p.mv==='a')-(q.mv==='f'||q.mv==='a'))*.01);
- for(const a of list){const ls=.9+.1*gclamp((a.gy-by)/(fy-by),0,1),s2=s*ls,X=gX(a.x),Y=gY(a.y+(a.yo||0));let L,box,paint;
+ for(const a of list){const ls=.9+.1*gclamp((a.gy-by)/(fy-by),0,1),s2=s*ls,X=gX(a.x),Y=gY(a.y+(a.yo||0));let L,box,paint,isF=0;
   if(a.cat){const sc=s2;if(X<-200*sc||X>cw+200*sc||Y<-20||Y-330*sc>ch)continue;L=0;box=[X-40*sc,Y-70*sc,X+40*sc,Y+8*sc];paint=c=>{c.save();c.translate(X,Y);c.scale(sc*(a.dir<0?-1:1),sc);paper(c,sc*dpr);try{DRAW.catling(c,a.t,a.wait>0?0:1,0,0,{ci:a.ci||0})}catch(e){}c.restore();flat(c)}}
-  else{const v=a.v;L=v.sz*s2;if(X<-L*2||X>cw+L*2||Y<-L*2||Y>ch+L)continue;
+  else{const v=a.v;L=v.sz*s2;isF=G.fol&&G.fol.a===a&&G.t<G.fol.until?1:0;if(!isF&&(X<-L*2||X>cw+L*2||Y<-L*2||Y>ch+L))continue;
    const gw=G.glow;if(gw&&G.t<gw.until&&(gw.a===a||gw.g===v.g)){const fa=Math.min(1,(gw.until-G.t)/1.5,(G.t-gw.until+10)*2),r=Math.max(30,L*1.1),cy=Y-Math.max(L,2)*.45,al=fa*(.7+.2*Math.sin(G.t*3));const gr=c.createRadialGradient(X,cy,0,X,cy,r);gr.addColorStop(0,`rgba(255,248,200,${al})`);gr.addColorStop(.5,`rgba(255,232,150,${al*.55})`);gr.addColorStop(1,'rgba(255,230,150,0)');c.fillStyle=gr;c.beginPath();c.arc(X,cy,r,0,TAU);c.fill()}
    let fr=0;if(a.mov===2)fr=2+(Math.floor(a.t*9)%2);else if(a.mov===3)fr=v.a==='bird'||v.a==='bat'||v.a==='dino'?2+(Math.floor(a.t*9)%2):Math.floor(a.t*7)%2;else if(a.mov)fr=Math.floor(a.t*6)%2;
-   if(L<1.2){ell(c,X,Y-L*.3,Math.max(.6,L*.4),Math.max(.6,L*.3),v.c[0]);continue}
+   if(L<1.2&&!isF){ell(c,X,Y-L*.3,Math.max(.6,L*.4),Math.max(.6,L*.3),v.c[0]);continue}
    box=[X-L*1.2,Y-L*1.9,X+L*1.2,Y+L*.4];
    paint=c=>{if(a.mv==='w'){ell(c,X,Y+1,L*.55,L*.08,'rgba(90,150,190,.55)')}
-    const gxc=GXH.a?GXH.a.crit(a,v,s2):null;if(gxc){c.save();c.translate(X,Y);if(a.dir<0)c.scale(-1,1);gxc(c);c.restore();return}
+    const gxc=GXH.a?GXH.a.crit(a,v,s2):null;a.gxd=gxc?1.82:1;if(gxc){c.save();c.translate(X,Y);if(a.dir<0)c.scale(-1,1);gxc(c);c.restore();return}
     const sp=gCrit(v,fr,s2*dpr);const f=s2/sp.ppu;c.save();c.translate(X,Y);if(a.dir<0)c.scale(-1,1);c.drawImage(sp.cv,-sp.ox*f,-sp.oy*f,sp.cv.width*f,sp.cv.height*f);c.restore()}}
-  const occ=gOccl(a,box);if(!occ||(G.fol&&G.fol.a===a&&G.t<G.fol.until)){paint(c);continue}/* the visitor you jumped to is shown in front while the camera follows it */
+  if(isF){G.fp={paint,X,Y,L};continue}/* the visitor you jumped to is painted last, over plants and mist (gFocusMark) */
+  const occ=gOccl(a,box);if(!occ){paint(c);continue}
   box=[Math.max(0,box[0]),Math.max(0,box[1]),Math.min(cw,box[2]),Math.min(ch,box[3])];if(box[2]<=box[0]||box[3]<=box[1])continue;
   /* something stands in front of it: paint the visitor on a spare canvas, rub out the shape of whatever is nearer, then lay it down */
   const bw=Math.max(2,Math.ceil((box[2]-box[0])*dpr)),bh=Math.max(2,Math.ceil((box[3]-box[1])*dpr));let oc=G.occ;if(!oc){oc=G.occ=document.createElement('canvas')}if(oc.width<bw||oc.height<bh){oc.width=Math.max(oc.width,bw);oc.height=Math.max(oc.height,bh)}
@@ -8438,15 +8439,18 @@ function gActiveSheet(){const g=gst(),acts=G.acts.filter(a=>a.v);const by=GROUPS
  b=>{gTabsBind(b,gGroupFns);b.querySelectorAll('[data-av]').forEach(el=>el.onclick=()=>{const a=G.acts[+el.dataset.av];gSheetClose();if(a)gFocus(a)})})}
 function gFocusV(vid){const a=G.acts.find(x=>x.v&&(x.v.base||x.v.id)===vid);if(a)gFocus(a);else gActiveSheet()}
 function gFocus(a){const g=gst(),v=a.v,i=g.nw.indexOf(v.base||v.id);if(i>=0){g.nw.splice(i,1);save();gBang()}
- G.fol={a,until:G.t+10,ts:gclamp(Math.max(G.s,140/Math.max(4,v.sz)),G.minS,Math.min(G.maxS,5))};G.glow={a,until:G.t+10};G.ld=1}
-/* a locator over everything while the camera follows a visitor, so it is found even when plants stand in front of it */
-function gFocusMark(c){const f=G.fol,gw=G.glow;const a=f&&G.acts.includes(f.a)?f.a:(gw&&gw.a&&G.t<gw.until&&G.acts.includes(gw.a)?gw.a:null);if(!a||!a.v)return;const un=(f&&f.a===a?f.until:gw.until),fa=Math.min(1,(un-G.t)/1.2);if(fa<=0)return;
- const ls=.95,X=gX(a.x),Y=gY(a.y+(a.yo||0)),L=a.v.sz*G.s*ls,r=Math.max(24,L*.75),cy=Y-Math.max(L,2)*.45;if(X<-r||X>G.cw+r||cy<-r||cy>G.ch+r)return;
- c.save();c.globalAlpha=fa;c.lineWidth=5;c.strokeStyle='rgba(40,30,10,.55)';c.beginPath();c.arc(X,cy,r,0,TAU);c.stroke();c.lineWidth=3;c.strokeStyle='#fff6c8';c.setLineDash([10,8]);c.lineDashOffset=-G.t*30;c.beginPath();c.arc(X,cy,r,0,TAU);c.stroke();c.setLineDash([]);
+ G.fol={a,until:G.t+10,ts:gclamp(105/Math.max(4,v.sz*(GXH.a?1.82:1)),Math.max(G.minS,1.2),Math.min(G.maxS,7))};G.glow={a,until:G.t+10};G.ld=1}
+/* the visitor you jumped to: dim the scene around it, paint it last (over plants and mist) and larger when it is small, ring it and name it */
+function gFocusMark(c){const f=G.fol,gw=G.glow,fp=G.fp;const a=f&&G.acts.includes(f.a)?f.a:(gw&&gw.a&&G.t<gw.until&&G.acts.includes(gw.a)?gw.a:null);if(!a||!a.v)return;const un=(f&&f.a===a?f.until:gw.until),fa=Math.min(1,(un-G.t)/1.2,(G.t-un+10)*2.5);if(fa<=0)return;
+ const ls=.95,X0=gX(a.x),Y0=gY(a.y+(a.yo||0)),L0=a.v.sz*G.s*ls*(a.gxd||1),k=gclamp(78/Math.max(L0,1),1,3);G.fk=k;const L=L0*k,r=Math.max(36,L*.7),cy=Y0-Math.max(L,2)*.45,X=X0;if(X<-r||X>G.cw+r||cy<-r||cy>G.ch+r)return;
+ c.save();c.globalAlpha=fa;const sg=c.createRadialGradient(X,cy,r*1.15,X,cy,r*3.4);sg.addColorStop(0,'rgba(18,22,12,0)');sg.addColorStop(1,'rgba(18,22,12,.55)');c.fillStyle=sg;c.fillRect(0,0,G.cw,G.ch);
+ const fg=c.createRadialGradient(X,cy,0,X,cy,r*1.05);fg.addColorStop(0,'rgba(255,248,205,.55)');fg.addColorStop(1,'rgba(255,240,170,0)');c.fillStyle=fg;c.beginPath();c.arc(X,cy,r*1.05,0,TAU);c.fill();c.globalAlpha=1;
+ if(fp){c.save();c.translate(fp.X,fp.Y);c.scale(k,k);c.translate(-fp.X,-fp.Y);fp.paint(c);c.restore()}
+ c.globalAlpha=fa;c.lineWidth=5;c.strokeStyle='rgba(40,30,10,.55)';c.beginPath();c.arc(X,cy,r,0,TAU);c.stroke();c.lineWidth=3;c.strokeStyle='#fff6c8';c.setLineDash([10,8]);c.lineDashOffset=-G.t*30;c.beginPath();c.arc(X,cy,r,0,TAU);c.stroke();c.setLineDash([]);
  const nm=a.v.n,tw=(c.font='700 13px system-ui,sans-serif',c.measureText(nm).width)+18,tx=gclamp(X-tw/2,6,G.cw-tw-6),ty=Math.max(56,cy-r-34);c.fillStyle='rgba(255,248,230,.95)';c.strokeStyle='rgba(40,30,10,.5)';c.lineWidth=1.5;c.beginPath();c.roundRect(tx,ty,tw,24,12);c.fill();c.stroke();
  c.beginPath();c.moveTo(X-6,ty+23);c.lineTo(X+6,ty+23);c.lineTo(X,ty+31);c.closePath();c.fill();c.fillStyle='#2d2a22';c.textBaseline='middle';c.textAlign='center';c.fillText(nm,tx+tw/2,ty+12.5);c.restore()}
-function gFollow(dt){const f=G.fol;if(!f)return;if(G.t>f.until||!G.acts.includes(f.a)){G.fol=null;return}const k=Math.min(1,dt*3),a=f.a,L=Math.max(14,a.v.sz*G.s);
- G.s+=(f.ts-G.s)*k;const tx=a.x-G.cw/(2*G.s),ty=a.y-a.v.sz*.5-G.ch*.55/G.s;G.camX+=(tx-G.camX)*k;G.camY+=(ty-G.camY)*k;gCamClamp();gSyncSlider();G.ld=1}
+function gFollow(dt){const f=G.fol;if(!f)return;if(G.t>f.until||!G.acts.includes(f.a)){G.fol=null;return}const k=Math.min(1,dt*5),a=f.a,L=Math.max(14,a.v.sz*G.s);
+ G.s+=(f.ts-G.s)*k;const tx=a.x-G.cw/(2*G.s),ty=a.y-a.v.sz*.45*(a.gxd||1)*(G.fk||1)-G.ch*.47/G.s;G.camX+=(tx-G.camX)*k;G.camY+=(ty-G.camY)*k;gCamClamp();gSyncSlider();G.ld=1}
 function gRefresh(){$('#gSeeds').textContent=`${gfmt(S.seeds)} Seeds`;const dw=$('#gDewN');if(dw)dw.textContent=gfmt(wst().dew);gBang();G.ld=1}
 const gChip=gr=>`<span class="gchip" style="background:${gr.col}">${gr.n}</span>`;
 const gPic=k=>`<img alt="" src="${gOwned(k)?portrait(k):silhouette(k)}">`;
