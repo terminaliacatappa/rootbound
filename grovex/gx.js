@@ -81,7 +81,8 @@ root.GROVEX=function(host){
    let f=H/m.h;if(k==='catsugi')f=Math.max(f,.85*Wp/m.w);else if(m.w*f>Wp*1.2)f=Wp*1.2/m.w;
    if(m.oy!=null){f=H/(m.s||m.oy);return(c,X,Y)=>c.drawImage(e.im,0,0,m.w,m.h,X-m.ox*f,Y-m.oy*f,m.w*f,m.h*f)}
    if(m.k)f*=m.k;
-   const fi=m.loop?Math.floor(t*8)%m.n:0;return(c,X,Y)=>sdraw(e,fi,c,X,Y,f,m.fl*m.h*f,1)},
+   const fi=m.loop?Math.floor(t*8)%m.n:0;const sink=(m.mb?m.mb-1:0)*f; // the sprite's empty bottom edge sinks into the ground so it stands on it
+   return(c,X,Y)=>sdraw(e,fi,c,X,Y,f,Math.max(m.fl*m.h*f,0)-sink,1)},
   /* roaming secret: frames follow the walk */
   res(k,a,ps,sc,bb){const e=sget(k);if(!e)return null;const m=e.m,H=-bb.y0*sc,Wp=(bb.x1-bb.x0)*sc;if(!(H>0))return null;
    let f=H/m.h;if(m.w*f>Wp*1.25)f=Wp*1.25/m.w;
@@ -124,7 +125,7 @@ root.GROVEX=function(host){
     (async()=>{try{const ims=[];for(const n of['sky','far','near','ground']){const bl=await (await fetch(url('bg/'+w+'-'+n+'.webp'))).blob();ims.push(await createImageBitmap(bl))}if(dead||bgs.get(w)!==e){ims.forEach(i=>i.close&&i.close());return}e.ims=ims;e.m=m;e.st='ok';host.dirty()}catch(x){e.st='bad'}})()}
    if(e.st!=='ok')return false;
    /* layers are drawn 40 units higher than they were painted, so the near ground (painted separately) meets the skyline */
-   const vw=cw/sc,[sk,fa,ne]=e.ims,U=1.6,top=oy-40*sc,kx=sk.width/1500,y0=top-270*sc,y1=top+250*sc;
+   const vw=cw/sc,[sk,fa,ne]=e.ims,U=1.6,top=oy-(40+(host.drop||0))*sc,kx=sk.width/1500,y0=top-270*sc,y1=top+250*sc;
    /* smooth sky gradient drawn in code (no banding blocks); the image only carries clouds, stars, aurora and sun */
    const gr=c.createLinearGradient(0,y0,0,y1);gr.addColorStop(0,m.top);gr.addColorStop(270/520,m.sky[0][1]);m.sky.forEach(([p,col])=>gr.addColorStop((270+p*250)/520,col));
    c.fillStyle=gr;c.fillRect(0,0,cw,Math.max(0,Math.min(ch,y1+2)));
