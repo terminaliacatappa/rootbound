@@ -12401,7 +12401,7 @@ function leap15(u,dt,key){const L=u.fx.leap,c=s15C(key);if(!u.lp&&u.lpR===undefi
 /* ---- Mandrake ---- */
 function mdSrc(){return src15('mandrake')}
 function mdTear(o){if(o.ghost||o.away)return false;const c=s15C('md'),M=SEC15.md,pot=spot('mandrake');c.tears++;o.ghost=1;o.hp=o.max;o.mdT=0;o.mdRe=pot>=6?22:pot>=4?26:M.reroot;o.lp=null;float(o.x,GY-170,'Tear free!','#c89ad0');fx15({k:'mdTear',x:o.x});return true}
-function mdShriek(o,pct,second){const c=s15C('md'),M=SEC15.md;c.shrieks++;fx15({k:'mdShriek',x:o.x,second:!!second});o.mdFront=B.t+1.5;try{play(second?'Mandrake second scream':'Mandrake shriek',400)}catch(e){}if(S.shake!==0&&!MDV.rm())B.shake=Math.max(B.shake||0,second?.3:.45);for(const h of foes15()){const d=Math.min(M.capAtk*o.atk,Math.max(M.min,pd15(h,pct)));const dm=(h.def.boss||h.def.final)?pd15(h,pct):d;hit(h,dm,null,{noKb:1,noShield:1,quiet:1});c.hits++;c.dmg+=dm;stun15(h,M.stun);h.mdSt=B.t+((h.def.boss||h.def.final)?Math.min(M.stun,SEC15.boss.stun):M.stun)}}
+function mdShriek(o,pct,second){const c=s15C('md'),M=SEC15.md;c.shrieks++;fx15({k:'mdShriek',x:o.x,second:!!second});if(second)fx15({k:'mdEcho',x:o.x});o.mdFront=B.t+1.5;try{play(second?'Mandrake second scream':'Mandrake shriek',400)}catch(e){}if(S.shake!==0&&!MDV.rm())B.shake=Math.max(B.shake||0,second?.3:.45);for(const h of foes15()){const d=Math.min(M.capAtk*o.atk,Math.max(M.min,pd15(h,pct)));const dm=(h.def.boss||h.def.final)?pd15(h,pct):d;hit(h,dm,null,{noKb:1,noShield:1,quiet:1});c.hits++;c.dmg+=dm;stun15(h,M.stun);h.mdSt=B.t+((h.def.boss||h.def.final)?Math.min(M.stun,SEC15.boss.stun):M.stun)}}
 function mdTick(dt){if(!B.defs.mandrake)return;const M=SEC15.md,c=s15C('md'),pot=spot('mandrake');
  for(const u of B.us){if(ANC2)break;if(u.dead||u.k!=='mandrake')continue;
   if(u.ghost){u.mdT+=dt;u.s15=Object.assign(u.s15||{},{tear:Math.min(1,u.mdT/.7),shriek:u.mdT>.5?Math.min(1,(u.mdT-.5)/.9):0,p:pot});
@@ -12410,7 +12410,7 @@ function mdTick(dt){if(!B.defs.mandrake)return;const M=SEC15.md,c=s15C('md'),pot
    if(u.mdT>=M.tearT){B.us.splice(B.us.indexOf(u),1);(B.mdA||(B.mdA=[])).push({u,t:u.mdRe,x:u.x});u.away=1;u.mdS=0;u.mdT=0}continue}
   u.s15=Object.assign(u.s15||{},{hit:u.cryT?Math.max(0,1-(B.t-u.cryT)/.5):0,p:pot,tear:0,shriek:0,reroot:u.rrT>0?Math.min(1,1-u.rrT/.7):0,guard:u.guardT>0});if(u.rrT>0)u.rrT-=dt;if(u.guardT>0)u.guardT-=dt;
   leap15(u,dt,'md')}
- if(B.mdA&&!ANC2)for(const a of B.mdA.slice()){a.t-=dt;if(a.t<=0){B.mdA.splice(B.mdA.indexOf(a),1);const u=a.u;u.away=0;u.ghost=0;u.hp=u.max;u.x=a.x;u.rrT=.7;u.lpC=0;u.lp=null;B.us.push(u);c.reroots++;fx15({k:'mdPop',x:u.x});if(pot>=7)u.guardT=M.p7.guardT;float(u.x,GY-170,'Rooted again!','#c89ad0')}}
+ if(B.mdA&&!ANC2)for(const a of B.mdA.slice()){a.t-=dt;if(a.u.mdS2&&B.t>=a.u.mdS2){a.u.mdS2=0;mdShriek(a.u,M.p7.second,true)}if(a.t<=0){B.mdA.splice(B.mdA.indexOf(a),1);const u=a.u;u.away=0;u.ghost=0;u.hp=u.max;u.x=a.x;u.rrT=.7;u.lpC=0;u.lp=null;B.us.push(u);c.reroots++;fx15({k:'mdPop',x:u.x});if(pot>=7)u.guardT=M.p7.guardT;float(u.x,GY-170,'Rooted again!','#c89ad0')}}
  // death cry (team or field)
  const S=mdSrc(),cfg=S&&S.real?M.field:M.team,m=S&&S.real?AAm('mandrake'):SSm('mandrake'),gap=cfg.gap;
  for(const q of B.us){if(q.dead&&!q[TK('dcSeen')]){q[TK('dcSeen')]=1;if(q.ghost||q.expd)continue;if(B.t>=(B[TK('mdG')]||0)){B[TK('mdG')]=B.t+gap;c.cries++;const pc=cfg.pct*m;for(const h of foes15())hit(h,pd15(h,pc),null,{noKb:1,noShield:1,quiet:1});{const mu=S&&S.real&&S.u&&!S.u.dead?S.u:null;if(mu&&mu.k==='mandrake'){mu.cryT=B.t;mu.mdFront=B.t+.9}fx15({k:'mdCry',x:q.x,mx:mu?mu.x:null});try{play('Mandrake cry',2500)}catch(e){}}}}}}
@@ -12497,6 +12497,7 @@ function s15Draw(c,X,Y,sc){if(!B.s15fx&&!B.tgp&&!B.tgm&&!B.dbP)return;s15Bake();
  if(B.s15fx)for(const f of B.s15fx){const a=tt-f.t;
   if(f.k==='mdShriek'&&a<1.3){try{MDV.shriek(c,X,Y,sc,a,f)}catch(e){}}
   else if(f.k==='mdCry'&&a<1.2){try{MDV.cry(c,X,Y,sc,a,f)}catch(e){}}
+  else if(f.k==='mdEcho'&&a<1.4)at(f.x,GY,()=>{c.save();c.globalAlpha=Math.max(0,.55*(1-a/1.4))*(a<.15?a/.15:1);SG2.KIND.mandrake.draw(c,tt,{tear:1,shriek:1,p:7});c.restore()});
   else if(f.k==='mdTear'&&a<1.1){try{MDV.tear(c,X,Y,sc,a,f)}catch(e){}}
   else if((f.k==='mdPop'||f.k==='mdLand')&&a<.5)at(f.x,GY,()=>f.k==='mdPop'?SG2.KIND.mandrake.pop(c,a):SG2.KIND.mandrake.land(c,a));
   else if(f.k==='dbLand'&&a<.5)at(f.x,GY,()=>SG2.KIND.dragonblood.land(c,a));
