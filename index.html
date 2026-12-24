@@ -7968,7 +7968,7 @@ const gBest=k=>{const g=gst();let b=g.pl[k]?g.pl[k][2]:0;for(const d of g.dp)if(
 const GFMN={auto:'By growth',normal:'Base',flowering:'Bloom',fruiting:'Fruit',shoots:'Shoots'};
 function gForms(k){const f=FORMS[k];if(!f)return[];let p=0;try{p=potOf(k)}catch(e){}return['auto','normal',...Object.keys(f).filter(x=>x!=='normal'&&DRAW[f[x]]&&p>=(FORM_UNLOCK[x]!=null?FORM_UNLOCK[x]:3))]}
 function gClearPlants(gid){const g=gst(),ks=gid?GI[gid].ks:Object.keys(g.pl);let n=0;for(const k of ks){if(g.pl[k]){g.gs[k]=g.pl[k][2];delete g.pl[k];n++}}const before=g.dp.length;g.dp=g.dp.filter(d=>!ks.includes(d[0]));n+=before-g.dp.length;if(g.ap){if(gid)delete g.ap[gid];else g.ap={}}save();G.cls=gClusters();gActors();G.ld=1;return n}
-const GWID=()=>1000+(gst().lv-1)*400;
+const GLVMAX=20,GWID=()=>1000+(gst().lv-1)*400;
 const gTZ=()=>new Date().getTimezoneOffset()*6e4,GW6=()=>Math.floor((Date.now()-gTZ())/216e5),gDay=()=>Math.floor((Date.now()-gTZ())/864e5);
 const gWorldOpen=w=>w<=1||!!S.clr[(w-1)*8-1];
 const gfmt=n=>Math.round(n).toLocaleString('en-US');
@@ -8472,8 +8472,11 @@ function gFocusMark(c){const f=G.fol,gw=G.glow,fp=G.fp;const a=f&&G.acts.include
  c.globalAlpha=fa;c.lineWidth=5;c.strokeStyle='rgba(40,30,10,.55)';c.beginPath();c.arc(X,cy,r,0,TAU);c.stroke();c.lineWidth=3;c.strokeStyle='#fff6c8';c.setLineDash([10,8]);c.lineDashOffset=-G.t*30;c.beginPath();c.arc(X,cy,r,0,TAU);c.stroke();c.setLineDash([]);
  const nm=a.v.n,tw=(c.font='700 13px system-ui,sans-serif',c.measureText(nm).width)+18,tx=gclamp(X-tw/2,6,G.cw-tw-6),ty=Math.max(56,cy-r-34);c.fillStyle='rgba(255,248,230,.95)';c.strokeStyle='rgba(40,30,10,.5)';c.lineWidth=1.5;c.beginPath();c.roundRect(tx,ty,tw,24,12);c.fill();c.stroke();
  c.beginPath();c.moveTo(X-6,ty+23);c.lineTo(X+6,ty+23);c.lineTo(X,ty+31);c.closePath();c.fill();c.fillStyle='#2d2a22';c.textBaseline='middle';c.textAlign='center';c.fillText(nm,tx+tw/2,ty+12.5);c.restore()}
-function gFollow(dt){const f=G.fol;if(!f)return;if(G.t>f.until||!G.acts.includes(f.a)){G.fol=null;return}const k=Math.min(1,dt*5),a=f.a,L=Math.max(14,a.v.sz*G.s);
- G.s+=(f.ts-G.s)*k;const tx=a.x-G.cw/(2*G.s),ty=a.y-a.v.sz*.45*(a.gxd||1)*(G.fk||1)-G.ch*.47/G.s;G.camX+=(tx-G.camX)*k;G.camY+=(ty-G.camY)*k;gCamClamp();gSyncSlider();if(G.lbs==null||Math.abs(G.camX-G.lbx)*G.s>1.2||Math.abs(G.camY-G.lby)*G.s>1.2||Math.abs(G.s/G.lbs-1)>.004)G.ld=1}
+function gFollow(dt){const f=G.fol;if(!f)return;if(G.t>f.until||!G.acts.includes(f.a)){G.fol=null;return}
+ /* the camera snaps to the visitor in one jump (one redraw), then jumps again only when the visitor drifts well off centre */
+ const a=f.a,v=a.v,gm=a.gxd||(GXH.a?1.82:1);if(!f.did){f.did=1;G.s=f.ts;f.set=0}
+ const L=v.sz*G.s*.95*gm,k=gclamp(78/Math.max(L,1),1,3),sx=gX(a.x),sy=gY(a.y+(a.yo||0))-L*k*.45;
+ if(!f.set||Math.abs(sx-G.cw/2)>G.cw*.2||Math.abs(sy-G.ch*.47)>G.ch*.18){f.set=1;G.camX=a.x-G.cw/(2*G.s);G.camY=(a.y+(a.yo||0))-v.sz*.95*gm*k*.45-G.ch*.47/G.s;gCamClamp();gSyncSlider();G.ld=1}}
 function gRefresh(){$('#gSeeds').textContent=`${gfmt(S.seeds)} Seeds`;const dw=$('#gDewN');if(dw)dw.textContent=gfmt(wst().dew);gBang();G.ld=1}
 const gChip=gr=>`<span class="gchip" style="background:${gr.col}">${gr.n}</span>`;
 const gPic=k=>`<img alt="" src="${gOwned(k)?portrait(k):silhouette(k)}">`;
@@ -8643,8 +8646,8 @@ const gTabsBind=(b,fns)=>b.querySelectorAll('[data-gt]').forEach(e=>e.onclick=()
 const gPlaceTabs=cur=>gTabsRow(cur,[['p','Plants'],['d','Decorations']]),gPlaceFns={p:()=>gPicker(),d:()=>gDecor()};
 const gGroupTabs=cur=>gTabsRow(cur,[['g','Plant groups'],['s','Secrets'],['v','Visitors now']]),gGroupFns={g:()=>gGroupsList(),s:()=>gResSheet(),v:()=>gActiveSheet()};
 let gShopTab='hab';
-function gShop(tab){if(tab)gShopTab=tab;if(gShopTab==='mus')gShopTab='hab';const g=gst(),lv=g.lv,ex=lv<10?GP(lv,10):0,T=gShopTab;let h='';
- if(T==='size')h=`<p class="sm">Your Grove is World ${lv} size, ${GWID()} steps wide, with room for ${gResMax()} secret resident${gResMax()>1?'s':''}.</p>${lv<10?`<button class="btn" id="gExp">Grow to World ${lv+1} size<small>${gfmt(ex)} Seeds</small></button>`:'<p class="sm">Your Grove is at its largest.</p>'}`;
+function gShop(tab){if(tab)gShopTab=tab;if(gShopTab==='mus')gShopTab='hab';const g=gst(),lv=g.lv,ex=lv<GLVMAX?GP(lv,10):0,T=gShopTab;let h='';
+ if(T==='size')h=`<p class="sm">Your Grove is World ${lv} size, ${GWID()} steps wide, with room for ${gResMax()} secret resident${gResMax()>1?'s':''}.</p>${lv<GLVMAX?`<button class="btn" id="gExp">Grow to World ${lv+1} size<small>${gfmt(ex)} Seeds</small></button>`:'<p class="sm">Your Grove is at its largest.</p>'}`;
  else if(T==='hab')h=`<p class="sm">Placed like plants, in any row. Features in one row can't overlap. Each draws a kind of visitor and raises Rare and Legendary chances for the groups it suits.</p><div class="gshop">${Object.entries(GFEAT).map(([k,f])=>`<button class="btn ghost" data-ft="${k}">${f.n}<small>x${f.m} Rare and Legendary, draws ${GCATN[f.cat]}</small><small>${gfmt(GP(f.w,f.r))} Seeds</small></button>${g.fo[k]?`<button class="btn alt small" data-pf="${k}">Place a ${f.n.toLowerCase()} (${g.fo[k]} waiting)</button>`:''}`).join('')}</div>`;
  else if(T==='bg'){const bgs=[];for(let w=1;w<=14;w++){const own=g.bgs.includes(w),open=gWorldOpen(w),pr=GP(w,10);bgs.push(`<button class="btn ghost" data-bg="${w}" ${!own&&!open?'disabled':''} aria-pressed="${g.bg===w}">${GBGN[w]}<small>${own?(g.bg===w?'In use':'Use'):open?gfmt(pr)+' Seeds':'Opens with World '+w}</small></button>`)}h=`<div class="gshop">${bgs.join('')}</div>`}
  else h=`<p class="sm"><b>Plant sounds</b> play when you tap a plant or a secret brushes past one.</p><div class="gshop"><button class="btn ghost" id="gPsnd" aria-pressed="${g.psnd!==0}">Plant sounds<small>${g.psnd===0?'Off':'On'}</small></button></div><p class="sm">Music has its own button in the Grove menu.</p>`;
