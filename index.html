@@ -8297,7 +8297,7 @@ function gDrawActs(c){const {s,cw,ch,dpr}=G,by=GLANE[0].y,fy=GLANE[2].y,list=[];
    paint=c=>{if(a.mv==='w'){ell(c,X,Y+1,L*.55,L*.08,'rgba(90,150,190,.55)')}
     const gxc=GXH.a?GXH.a.crit(a,v,s2):null;if(gxc){c.save();c.translate(X,Y);if(a.dir<0)c.scale(-1,1);gxc(c);c.restore();return}
     const sp=gCrit(v,fr,s2*dpr);const f=s2/sp.ppu;c.save();c.translate(X,Y);if(a.dir<0)c.scale(-1,1);c.drawImage(sp.cv,-sp.ox*f,-sp.oy*f,sp.cv.width*f,sp.cv.height*f);c.restore()}}
-  const occ=gOccl(a,box);if(!occ){paint(c);continue}
+  const occ=gOccl(a,box);if(!occ||(G.fol&&G.fol.a===a&&G.t<G.fol.until)){paint(c);continue}/* the visitor you jumped to is shown in front while the camera follows it */
   box=[Math.max(0,box[0]),Math.max(0,box[1]),Math.min(cw,box[2]),Math.min(ch,box[3])];if(box[2]<=box[0]||box[3]<=box[1])continue;
   /* something stands in front of it: paint the visitor on a spare canvas, rub out the shape of whatever is nearer, then lay it down */
   const bw=Math.max(2,Math.ceil((box[2]-box[0])*dpr)),bh=Math.max(2,Math.ceil((box[3]-box[1])*dpr));let oc=G.occ;if(!oc){oc=G.occ=document.createElement('canvas')}if(oc.width<bw||oc.height<bh){oc.width=Math.max(oc.width,bw);oc.height=Math.max(oc.height,bh)}
@@ -8336,7 +8336,7 @@ function gGhost(c){const pm=G.pm;if(!pm)return;const lane=pm.lane;if(pm.o)gDrawO
  if(!pm.f&&!pm.dup){const cl2=gClusters({k:pm.k,x:pm.x});for(const gr of gGroupsOf(pm.k)){const cl=cl2[gr.id];if(!cl.mem.includes(pm.k))continue;const xa=gX(cl.x0-50),xb=gX(cl.x1+50);c.fillStyle=gr.col+'2e';c.fillRect(xa,gY(GY-30),xb-xa,gY(GY+50)-gY(GY-30));c.strokeStyle=gr.col;c.lineWidth=2;c.strokeRect(xa,gY(GY-30),xb-xa,gY(GY+50)-gY(GY-30))}}}
 function gFrame(ts){if(!G.on)return;G.raf=requestAnimationFrame(gFrame);if(gcv.clientWidth&&(Math.abs(gcv.clientWidth-G.cw)>.5||Math.abs(gcv.clientHeight-G.ch)>.5||Math.min(GQ()===0?1:2,devicePixelRatio||1)!==G.dpr)){gFit();G.ld=1}const raw=G.last?(ts-G.last)/1000:0;G.last=ts;G.acc+=Math.min(.1,raw);if(G.acc<1/30&&!G.ld&&!G.pmd)return;const dt=G.acc;G.acc=0;G.t+=dt;G.mk=6;if(G.swX&&G.swX.length&&G.t-(G.swT||0)>.07&&G.swX.some(x=>x>G.camX-160&&x<G.camX+G.cw/G.s+160)){G.swT=G.t;G.ld=1}
  if((G.chk+=dt)>15){G.chk=0;gCheck()}gStep(dt);gFollow(dt);if(G.glow&&G.t>G.glow.until)G.glow=null;if(!G.pm)gBrush(dt);if(G.edge&&G.pm){G.camX+=G.edge*dt*220/G.s;gCamClamp();G.pm.x=gclamp(G.pm.x+G.edge*dt*220/G.s,20,GWID()-20);G.ld=1;gPMInfo()}
- if(G.wob.size){for(const [key,w] of G.wob){w.t-=dt;if(w.t<=0)G.wob.delete(key)}G.ld=1}if(G.ld||G.resOn){G.ld=0;G.cls=gClusters();gLayer()}G.pmd=0;const c=gx;c.setTransform(1,0,0,1,0,0);c.drawImage(G.lay,0,0);c.setTransform(G.dpr,0,0,G.dpr,0,0);gDrawActs(c);gAmb(c);gWxDraw(c);gGhost(c);gBadges(c)}
+ if(G.wob.size){for(const [key,w] of G.wob){w.t-=dt;if(w.t<=0)G.wob.delete(key)}G.ld=1}if(G.ld||G.resOn){G.ld=0;G.cls=gClusters();gLayer()}G.pmd=0;const c=gx;c.setTransform(1,0,0,1,0,0);c.drawImage(G.lay,0,0);c.setTransform(G.dpr,0,0,G.dpr,0,0);gDrawActs(c);gAmb(c);gWxDraw(c);gGhost(c);gFocusMark(c);gBadges(c)}
 /* touch: drag to look around, pinch or slider to zoom, tap a plant, group badge or visitor */
 const gpts=new Map();let gdrag=null,gpinch=null;
 gcv.addEventListener('pointerdown',e=>{try{gcv.setPointerCapture(e.pointerId)}catch(_){}const r=gcv.getBoundingClientRect();gpts.set(e.pointerId,[e.clientX-r.left,e.clientY-r.top]);
@@ -8438,7 +8438,13 @@ function gActiveSheet(){const g=gst(),acts=G.acts.filter(a=>a.v);const by=GROUPS
  b=>{gTabsBind(b,gGroupFns);b.querySelectorAll('[data-av]').forEach(el=>el.onclick=()=>{const a=G.acts[+el.dataset.av];gSheetClose();if(a)gFocus(a)})})}
 function gFocusV(vid){const a=G.acts.find(x=>x.v&&(x.v.base||x.v.id)===vid);if(a)gFocus(a);else gActiveSheet()}
 function gFocus(a){const g=gst(),v=a.v,i=g.nw.indexOf(v.base||v.id);if(i>=0){g.nw.splice(i,1);save();gBang()}
- G.fol={a,until:G.t+10,ts:gclamp(Math.max(G.s,140/Math.max(4,v.sz)),G.minS,Math.min(G.maxS,8))};G.glow={a,until:G.t+10};G.ld=1}
+ G.fol={a,until:G.t+10,ts:gclamp(Math.max(G.s,140/Math.max(4,v.sz)),G.minS,Math.min(G.maxS,5))};G.glow={a,until:G.t+10};G.ld=1}
+/* a locator over everything while the camera follows a visitor, so it is found even when plants stand in front of it */
+function gFocusMark(c){const f=G.fol,gw=G.glow;const a=f&&G.acts.includes(f.a)?f.a:(gw&&gw.a&&G.t<gw.until&&G.acts.includes(gw.a)?gw.a:null);if(!a||!a.v)return;const un=(f&&f.a===a?f.until:gw.until),fa=Math.min(1,(un-G.t)/1.2);if(fa<=0)return;
+ const ls=.95,X=gX(a.x),Y=gY(a.y+(a.yo||0)),L=a.v.sz*G.s*ls,r=Math.max(24,L*.75),cy=Y-Math.max(L,2)*.45;if(X<-r||X>G.cw+r||cy<-r||cy>G.ch+r)return;
+ c.save();c.globalAlpha=fa;c.lineWidth=5;c.strokeStyle='rgba(40,30,10,.55)';c.beginPath();c.arc(X,cy,r,0,TAU);c.stroke();c.lineWidth=3;c.strokeStyle='#fff6c8';c.setLineDash([10,8]);c.lineDashOffset=-G.t*30;c.beginPath();c.arc(X,cy,r,0,TAU);c.stroke();c.setLineDash([]);
+ const nm=a.v.n,tw=(c.font='700 13px system-ui,sans-serif',c.measureText(nm).width)+18,tx=gclamp(X-tw/2,6,G.cw-tw-6),ty=Math.max(56,cy-r-34);c.fillStyle='rgba(255,248,230,.95)';c.strokeStyle='rgba(40,30,10,.5)';c.lineWidth=1.5;c.beginPath();c.roundRect(tx,ty,tw,24,12);c.fill();c.stroke();
+ c.beginPath();c.moveTo(X-6,ty+23);c.lineTo(X+6,ty+23);c.lineTo(X,ty+31);c.closePath();c.fill();c.fillStyle='#2d2a22';c.textBaseline='middle';c.textAlign='center';c.fillText(nm,tx+tw/2,ty+12.5);c.restore()}
 function gFollow(dt){const f=G.fol;if(!f)return;if(G.t>f.until||!G.acts.includes(f.a)){G.fol=null;return}const k=Math.min(1,dt*3),a=f.a,L=Math.max(14,a.v.sz*G.s);
  G.s+=(f.ts-G.s)*k;const tx=a.x-G.cw/(2*G.s),ty=a.y-a.v.sz*.5-G.ch*.55/G.s;G.camX+=(tx-G.camX)*k;G.camY+=(ty-G.camY)*k;gCamClamp();gSyncSlider();G.ld=1}
 function gRefresh(){$('#gSeeds').textContent=`${gfmt(S.seeds)} Seeds`;const dw=$('#gDewN');if(dw)dw.textContent=gfmt(wst().dew);gBang();G.ld=1}
