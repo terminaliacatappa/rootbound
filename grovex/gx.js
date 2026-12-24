@@ -148,10 +148,10 @@ root.GROVEX=function(host){
    c.drawImage(ne,cam*.45*U,0,vw*U,ne.height,0,top,cw,ne.height/U*sc);
    const bt=top+250*sc;if(bt<ch){c.fillStyle=m.bot;c.fillRect(0,bt-1,cw,ch-bt+1)}
    /* the lifted background leaves a gap above the meadow: carry the painted grass up into it, smaller and paler with distance, fading out at the top */
-   const gi=e.ims[3],Y0=oy+206*sc,yb=bt-34*sc,hb=Math.ceil(Y0-yb+3*sc);
+   const gi=e.ims[3],Y0=oy+206*sc,yb=bt-34*sc,hb=Math.ceil(Y0-yb+10*sc);
    if(gi&&hb>3&&yb<ch){if(!e.bc||e.bc.width!==cw||e.bc.height!==hb){e.bc=document.createElement('canvas');e.bc.width=cw;e.bc.height=hb}
-    const q=e.bc.getContext('2d'),s2=sc*.5,Tw=640*s2;q.clearRect(0,0,cw,hb);let x0=-((cam*.6*sc)%Tw+Tw)%Tw-Tw;for(let x=x0;x<cw;x+=Tw)q.drawImage(gi,0,24,gi.width,150,x,0,Tw+1,hb);
-    q.globalCompositeOperation='source-atop';q.globalAlpha=.3;q.fillStyle=m.sky[m.sky.length-1][1];q.fillRect(0,0,cw,hb);q.globalAlpha=1;
+    const q=e.bc.getContext('2d'),s2=sc*.5,Tw=640*s2;q.clearRect(0,0,cw,hb);let x0=-((cam*.6*sc)%Tw+Tw)%Tw-Tw;for(let x=x0;x<cw;x+=Tw)q.drawImage(gi,0,60,gi.width,150,x,0,Tw+1,hb);
+    q.globalCompositeOperation='source-atop';q.globalAlpha=.1;q.fillStyle=m.sky[m.sky.length-1][1];q.fillRect(0,0,cw,hb);q.globalAlpha=1;
     q.globalCompositeOperation='destination-in';const mk=q.createLinearGradient(0,0,0,hb);mk.addColorStop(0,'rgba(0,0,0,0)');mk.addColorStop(.45,"rgba(0,0,0,.8)");mk.addColorStop(.7,"#000");q.fillStyle=mk;q.fillRect(0,0,cw,hb);q.globalCompositeOperation='source-over';
     c.drawImage(e.bc,0,yb)}
    return true},
