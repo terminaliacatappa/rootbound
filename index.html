@@ -5913,7 +5913,7 @@ function builtNecro(k){const u=P[k],pot=potOf(k),fx=JSON.parse(JSON.stringify(u.
  if(pot>=3)st+=.1;if(pot>=4)st+=.1;if(pot>=6)st+=.1;if(pot>=7)st+=.2;if(pot>=2)fx.reviveAll.enrage=45;
  if(pot>=5){st+=.4;fx.rot={r:200,dps:45}}
  if(pot>=6){fx.swallow={every:3,r:200,big:1};fx.reviveAll.enrage=60}
- if(fx.hop){if(pot>=4){fx.hop.landPct=8;fx.hop.landR=200}if(pot>=7){fx.hop.landPct=12;fx.hop.landR=240;fx.hop.push=170;fx.hop.gap=8}}
+ if(fx.hop){if(pot>=2){fx.hop.landPct=12;fx.hop.landR=230}if(pot>=4){fx.hop.landPct=15;fx.hop.landR=260;fx.hop.push=160}if(pot>=7){fx.hop.landPct=22;fx.hop.landR=300;fx.hop.push=220;fx.hop.gap=7;fx.hop.stun=1.5}}
  if(pot>=7){fx.rampage={every:22,dist:320,spd:260};fx.reviveAll.times=3;fx.reviveAll.enrage=80}
  return Object.assign({},u,{hp:Math.round(u.hp*st*wbuff()),atk:Math.round(u.atk*st*wbuff()),fx,maxP:null,pot})}
 const POT_TXT={rare:['+8% HP and Atk','+8% HP and Atk','Cooldown 10% shorter','Ability 25% stronger (no ability: +8% HP and Atk)','+8% HP and Atk','Water cost 10% lower','Ability 50% stronger in total (no ability: +8% HP and Atk)'],
@@ -6475,7 +6475,7 @@ function hit(o,d,src,opt={}){if(o.dead)return;if((o.bsk>0||o.minv>0)&&!o.side&&d
   if(src&&src.weakT>0)d*=1-src.weakPct/100;if(src&&src.aWeak>0)d*=1-src.aWeak/100;
   if(o.fx.thorns&&src&&src.side&&!opt.proj&&src.rng<60)hit(src,o.fx.thorns.dmg,null,{noKb:1,quiet:1})}
  else{if(sf.poison&&src&&!src.side){o.poisT=sf.poison.dur;o.poisD=sf.poison.dps}if(o.vulnT>0)d*=1+o.vulnPct/100;if(src&&src.boost)d*=1+src.boost/100;if(src&&src.mB)d*=1+src.mB/100;if(sf.bonusVsBig&&o.big)d*=1+sf.bonusVsBig/100;if(B.defs.driftbloom&&src&&!src.side&&!src.def.comp&&d>0){src.hc=(src.hc||0)+1;if(src.hc>=(B.dbOn?3:B.defs.driftbloom.pot>=3?4:5)){src.hc=0;addMark(o,1)}}if(o.mk>0)d*=1+.04*Math.min(3,o.mk);if(o.def.shield&&src&&!src.side&&!src.def.comp&&src.rng<110&&!src.area&&!opt.proj&&!opt.noShield){d*=.4;if(!o.shT||o.shT<B.t-1.5){o.shT=B.t;B.fx.push({imp:1,x:o.x+10,y:GY-40,vx:0,vy:0,life:.14,r:14})}}}
- if(!o.side&&src&&src.side&&d>0&&B.defs.hollowredwood)hrBack(o,d,src);if(!o.side&&d>0){if(o.ghost)return;if(o.guardT>0)d*=.75;if(o.k==='mandrake'&&o.hp-d<=0&&mdTear(o))return;if(o.k==='dragonblood')dbStore(o,d)}if(o.side&&d>0&&src&&!src.side){if(B.walls&&src.rng>=110){const w=B.walls.find(w=>w.up&&o.x<w.x-4&&src.x>w.x);if(w){w.hp-=d;return}}if(o.k==='combinedrv'&&src.rng>=110&&!(o.unl>B.t))d*=.4;if(o.k!=='tourguide'&&B.them.some(g=>g.k==='tourguide'&&!g.dead&&Math.abs(g.x-o.x)<160))d*=.8}if(o.side&&d>0){if(o.inv>0)return;if(o.sg&&o.sg.boss&&o.sg.s==='wind')o.sg.dmg=(o.sg.dmg||0)+d}if(!o.side&&d>0){if(o.olCutT>0)d*=.9;if(o.kelpC){d*=1-o.kelpC/100;if(o.kelpR&&src&&src.side&&(src.rng>=110||(src.def&&src.def.ranged)))d*=1-o.kelpR/100}if(o.def.base==='olive'&&o.hp-d<=0&&olStump(o))return}if(o.side&&o.rsh>0&&d>0){const sh=(src&&!src.side&&src.rng<110&&!src.area&&!opt.proj&&!opt.noShield)?.4:1,dd=d*sh;o.rsh-=dd;if(o.rsh>0)return;d=-o.rsh/sh;o.rsh=0}if(!o.side&&o.ancBark&&d>0){o.ancBark=0;B.anc=B.anc||{block:0,cooled:0};B.anc.block++;float(o.x,GY-120,'Blocked','#e0c040');return}const before=o.hp/o.max;o.hp-=d;o.fl=.12;if(!opt.quiet&&d>=18)B.fx.push({imp:1,x:o.x,y:o.fx.float&&!o.side?GY+APO.baseY(B.t):GY-(o.def.hb||54)*.5*(o.def.scale||1)+o.y,vx:0,vy:0,life:.16,r:Math.min(24,8+d/7)});if(d>=120&&S.hstop!==0&&B.speed<2)B.hs=Math.max(B.hs||0,.05);if(src&&src.fx&&src.fx.shove&&!o.side&&!o.fx.noKnockback){if(!src.def.final&&src.def.boss){if(!(o.bsT>0)){o.bsT=2.5;push(o,Math.min(40,src.fx.shove*.3)*(o.big?.4:1))}}else push(o,src.fx.shove*(o.big?.4:1))}const hb=o.def.hb||54;
+ if(!o.side&&src&&src.side&&d>0&&B.defs.hollowredwood)hrBack(o,d,src);if(!o.side&&d>0){if(o.ghost)return;if(o.guardT>0)d*=.75;if(o.hopG>0)d*=.5;if(o.k==='mandrake'&&o.hp-d<=0&&mdTear(o))return;if(o.k==='dragonblood')dbStore(o,d)}if(o.side&&d>0&&src&&!src.side){if(B.walls&&src.rng>=110){const w=B.walls.find(w=>w.up&&o.x<w.x-4&&src.x>w.x);if(w){w.hp-=d;return}}if(o.k==='combinedrv'&&src.rng>=110&&!(o.unl>B.t))d*=.4;if(o.k!=='tourguide'&&B.them.some(g=>g.k==='tourguide'&&!g.dead&&Math.abs(g.x-o.x)<160))d*=.8}if(o.side&&d>0){if(o.inv>0)return;if(o.sg&&o.sg.boss&&o.sg.s==='wind')o.sg.dmg=(o.sg.dmg||0)+d}if(!o.side&&d>0){if(o.olCutT>0)d*=.9;if(o.kelpC){d*=1-o.kelpC/100;if(o.kelpR&&src&&src.side&&(src.rng>=110||(src.def&&src.def.ranged)))d*=1-o.kelpR/100}if(o.def.base==='olive'&&o.hp-d<=0&&olStump(o))return}if(o.side&&o.rsh>0&&d>0){const sh=(src&&!src.side&&src.rng<110&&!src.area&&!opt.proj&&!opt.noShield)?.4:1,dd=d*sh;o.rsh-=dd;if(o.rsh>0)return;d=-o.rsh/sh;o.rsh=0}if(!o.side&&o.ancBark&&d>0){o.ancBark=0;B.anc=B.anc||{block:0,cooled:0};B.anc.block++;float(o.x,GY-120,'Blocked','#e0c040');return}const before=o.hp/o.max;o.hp-=d;o.fl=.12;if(!opt.quiet&&d>=18)B.fx.push({imp:1,x:o.x,y:o.fx.float&&!o.side?GY+APO.baseY(B.t):GY-(o.def.hb||54)*.5*(o.def.scale||1)+o.y,vx:0,vy:0,life:.16,r:Math.min(24,8+d/7)});if(d>=120&&S.hstop!==0&&B.speed<2)B.hs=Math.max(B.hs||0,.05);if(src&&src.fx&&src.fx.shove&&!o.side&&!o.fx.noKnockback){if(!src.def.final&&src.def.boss){if(!(o.bsT>0)){o.bsT=2.5;push(o,Math.min(40,src.fx.shove*.3)*(o.big?.4:1))}}else push(o,src.fx.shove*(o.big?.4:1))}const hb=o.def.hb||54;
  if(!opt.quiet){const bz=B.busy;for(let i=0;i<(bz?1:3);i++)B.fx.push({x:o.x,y:(o.fx.float&&!o.side?GY+APO.baseY(B.t)+(Math.random()-.5)*120:GY-20+o.y-Math.random()*20),vx:(Math.random()-.5)*120,vy:-Math.random()*120,life:.4,col:o.side?'#fff6b0':'#b6ff8a',r:2.5});
   if(!o.side)for(let i=0;i<(hb>70&&!bz?3:1);i++)B.fx.push({leaf:1,x:o.x+(Math.random()-.5)*hb*.6,y:GY-hb*(.5+Math.random()*.4),vx:(Math.random()-.5)*30,vy:-15,life:1.8,col:o.def.lc||'#4caf35',rot:Math.random()*6})}
  if(o.hp<=0&&!o.side&&o.k!=='rimba'&&!o.def.comp){const nx=ketNx();if(!nx&&B.defs.rimba&&!o.nRise){o.nRise=1;o.hp=o.max*(spot('rimba')>=7?1:spot('rimba')>=3?.75:.5);o.held=0;B.fx.push({ring:1,x:o.x,y:GY-6,vx:0,vy:0,life:.6,r:44,col:'170,230,80'});float(o.x,GY-(o.def.hb||54)-14,'Risen!','#7a2a8a');return}if(nx&&(o.nRise||0)<nx.fx.reviveAll.times){o.nRise=(o.nRise||0)+1;if(ancK('rimba')&&!o.ancR){o.ancR=1;o.max*=1.1}o.hp=o.max;o.held=0;if(nx.fx.reviveAll.enrage&&!o.enr){o.enr=1;o.atk*=1+nx.fx.reviveAll.enrage/100}B.fx.push({ring:1,x:o.x,y:GY-6,vx:0,vy:0,life:.6,r:50,col:'170,230,80'});float(o.x,GY-(o.def.hb||54)-14,'Risen!','#7a2a8a');return}}
@@ -6526,20 +6526,21 @@ function aheadOf(u,r){const o=[];for(const h of B.them)if(!h.dead&&u.x-h.x>=-12&
 /* ---------- Leaps for the older secrets (Build 36.16) ----------
    fx.hop: mode 'front' = arc toward the nearest human (like the Mandrake); mode 'back' = arc to just behind the front line (support plants).
    Landing: ring, shake, dust, % of max HP to every human in landR (bosses take 1/8, final bosses 1/20), short stun, optional shove. */
-function hop(u,dt){const H=u.fx.hop;
+function hop(u,dt){const H=u.fx.hop;if(u.hopG>0)u.hopG-=dt;
  if(u.glp){const g=u.glp;g.age+=dt;const f=Math.min(1,g.age/H.time);u.x=g.x0+(g.x1-g.x0)*f;
   if(f>=.8&&!g.landed){g.landed=1;hopLand(u,H)}
   if(f>=1){u.glp=null;u.hopC=H.gap}return}
  u.hopC=(u.hopC===undefined?H.gap*.4:u.hopC)-dt;
  if(u.hopC>0||u.age<3||u.stun>0||u.kb>0||u.sl>0||u.held>0||u.ramp>0||u.fear>0)return;
  const mates=B.us.filter(q=>q!==u&&!q.dead&&!q.def.comp&&!q.def.summonOnly&&!q.owner&&!q.husk&&!q.ghost&&!q.away);
+ const lead0=mates.length?Math.min(...mates.map(q=>q.x)):null;
  let x1=null;
  if(H.mode==='back'&&mates.length){const lead=Math.min(...mates.map(q=>q.x));x1=Math.max(u.x-H.range,lead+H.off)}
- else{const near=B.them.filter(h=>!h.dead&&!h.husk&&u.x-h.x>-20).sort((a,b)=>(u.x-a.x)-(u.x-b.x))[0];if(!near)return;if(u.x-near.x<=H.near)return;x1=Math.max(EB+60,u.x-H.range,near.x+60)}
+ else{const near=B.them.filter(h=>!h.dead&&!h.husk&&u.x-h.x>-20).sort((a,b)=>(u.x-a.x)-(u.x-b.x))[0];if(!near)return;if(u.x-near.x<=H.near)return;x1=Math.max(EB+60,u.x-H.range,near.x+(H.short||130));if(lead0!==null)x1=Math.max(x1,lead0-60)}
  if(u.x-x1<(H.min||120))return;
  u.glp={x0:u.x,x1:Math.min(u.x-30,x1),age:0};
  for(let i=0;i<6;i++)B.fx.push({x:u.x+(Math.random()-.5)*60,y:GY-4,vx:(Math.random()-.5)*90,vy:-30-Math.random()*40,life:.5,col:'#b8b0a0',r:2.5+Math.random()*1.5})}
-function hopLand(u,H){const R=H.landR||60;B.shake=Math.max(B.shake||0,H.shake||.15);
+function hopLand(u,H){const R=H.landR||60;if(H.mode!=='back')u.hopG=2.5;B.shake=Math.max(B.shake||0,H.shake||.15);
  B.fx.push({ring:1,x:u.x,y:GY-6,vx:0,vy:0,life:.7,r:R,col:H.col||'190,150,90'});
  for(let i=0;i<10;i++)B.fx.push({x:u.x+(Math.random()-.5)*R*1.4,y:GY-4,vx:(Math.random()-.5)*160,vy:-50-Math.random()*70,life:.6,col:i%2?'#b8b0a0':'#8a7a5a',r:2.5+Math.random()*2});
  if(!H.landPct)return;
@@ -13560,7 +13561,7 @@ function m2Draw(c,X,Y,sc){if(!B||typeof MYF==='undefined')return;if(GQ()===0){m2
 
 /* ---------- Build 36.16: leaps for the older secrets ---------- */
 (function(){const T={
- rimba:{mode:'front',range:620,time:.95,arc:85,sw:120,gap:10,near:240,landR:170,landPct:6,stun:.9,push:90,shake:.35,col:'130,60,150',t:'It leaps toward the front line, and every landing splashes the humans around it.'},
+ rimba:{mode:'front',range:620,time:.95,arc:85,sw:120,gap:9,near:200,landR:200,landPct:9,stun:1.1,push:120,shake:.35,col:'130,60,150',t:'It leaps toward the front line, and every landing splashes the humans around it.'},
  catsugi:{mode:'back',off:130,range:520,time:1.1,arc:120,gap:14,landR:90,landPct:1.5,stun:.4,shake:.15,t:'It leaps to just behind the front line.'},
  mire:{mode:'front',range:480,time:1,arc:80,sw:100,gap:14,near:260,landR:120,landPct:3,stun:.6,shake:.3,col:'90,150,70',t:'It leaps toward the front line and its landing shakes the humans there.'},
  livingmtn:{mode:'front',range:420,time:1.25,arc:70,sw:130,gap:16,near:260,landR:170,landPct:4,stun:.8,push:60,shake:.5,t:'It heaves itself toward the front line in a slow, heavy leap; the landing shoves the humans nearby.'},
