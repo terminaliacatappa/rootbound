@@ -158,17 +158,24 @@ function open(o){
   c.save();c.translate(cx,cy);c.rotate(cam.rot);c.drawImage(DISC,-rr,-rr,rr*2,rr*2);c.restore();
   c.lineWidth=Math.max(1.5,8*sc);c.strokeStyle='#5c9a45';c.beginPath();c.arc(cx,cy,rr-4*sc,0,TAU);c.stroke();
   /* each garden's own world bent round its stretch of the rim: scenery, ground and a little sky (drawn on a layer, then faded at the top and bottom) */
-  {const off0=T*SPEED;const sl=Math.max(30,12/sc)*(EL.sl||1),KV=.7,FADE=60,FS=Math.max(3,2.5/sc);let any=0;const L=LY.getContext('2d');L.setTransform(1,0,0,1,0,0);L.clearRect(0,0,LY.width,LY.height);
-   const ov0=Math.max(3.5,5/(sc*DPR)); /* neighbouring slices overlap by several pixels, so the edges never leave a faint line (the old 1 px overlap did) */
+  {const off0=T*SPEED;const sl=Math.max(30,12/sc)*(EL.sl||1),KV=.7,FADE=60;let any=0;const L=LY.getContext('2d');L.setTransform(1,0,0,1,0,0);L.clearRect(0,0,LY.width,LY.height);
+   const CG=typeof L.createConicGradient==='function',FS=Math.max(3,2.5/sc);
+   const ov0=Math.max(3.5,5/(sc*DPR)); /* neighbouring slices overlap by several pixels, so the edges never leave a faint line */
    for(const g of SEG){const im=STRIP[g.g];if(!ok(im))continue;const Q=im.naturalWidth/1500;
-    for(let a0=g.s0;a0<g.e;){const edge=Math.min(a0-g.s0,g.e-a0)<FADE,step=edge?Math.min(sl,FS):sl,slw=Math.min(step,g.e-a0),mid=a0+slw/2,th=((mid+off0)%C+C)%C/RC+cam.rot,sn=Math.sin(th),cs=Math.cos(th),x=cx+sn*rr,y=cy-cs*rr,mg2=300*sc+40;
+    for(let a0=g.s0;a0<g.e;){const edge=!CG&&Math.min(a0-g.s0,g.e-a0)<FADE,step=edge?Math.min(sl,FS):sl,slw=Math.min(step,g.e-a0),mid=a0+slw/2,th=((mid+off0)%C+C)%C/RC+cam.rot,sn=Math.sin(th),cs=Math.cos(th),x=cx+sn*rr,y=cy-cs*rr,mg2=300*sc+40;
      const a1=a0,ov=edge?Math.min(ov0,slw*.4):ov0;a0+=slw;
      if(x<-mg2||x>W+mg2||y<-mg2||y>H+mg2)continue;
-     const fe=Math.min(1,(mid-g.s0)/FADE,(g.e-mid)/FADE);if(fe<=0)continue;
+     const fe=CG?1:Math.min(1,(mid-g.s0)/FADE,(g.e-mid)/FADE);if(fe<=0)continue;
      const su=(((a1-g.s0)/KV)%1150+1150)%1150+320;const sx=(su-ov/KV)*Q,sw=(slw+2*ov)/KV*Q;
      L.globalAlpha=Math.max(.05,fe);L.setTransform(DPR*sc*cs,DPR*sc*sn,-DPR*sc*sn,DPR*sc*cs,x*DPR,y*DPR);
      L.drawImage(im,sx,0,sw,300*Q,-slw/2-ov,-232*KV,slw+2*ov,300*KV);any=1}}
-   if(any){L.globalAlpha=1;L.setTransform(DPR,0,0,DPR,0,0);const r0=Math.max(0,rr-50*sc),r1=rr+170*sc;
+   if(any){L.globalAlpha=1;L.setTransform(DPR,0,0,DPR,0,0);
+    if(CG){/* one smooth fade round the rim: each garden fades in and out over 60 units, painted by a single angled gradient (no slices, no stripes) */
+     const th0=((off0%C)+C)%C/RC+cam.rot,gr=L.createConicGradient(th0-Math.PI/2,cx,cy);let last=0;
+     const stop=(p,a)=>{const t=Math.min(1,Math.max(last,p/C));last=t;gr.addColorStop(t,'rgba(0,0,0,'+a+')')};
+     for(const g of SEG){stop(g.s0,0);stop(g.s0+FADE,1);stop(g.e-FADE,1);stop(g.e,0)}
+     L.globalCompositeOperation='destination-in';L.fillStyle=gr;L.fillRect(0,0,W,H);L.globalCompositeOperation='source-over'}
+    const r0=Math.max(0,rr-50*sc),r1=rr+170*sc;
     const m=L.createRadialGradient(cx,cy,r0,cx,cy,r1),f=v=>Math.min(1,Math.max(0,(v-r0)/(r1-r0)));
     m.addColorStop(0,'rgba(0,0,0,0)');m.addColorStop(f(rr-36*sc),'rgba(0,0,0,1)');m.addColorStop(f(rr+45*sc),'rgba(0,0,0,1)');m.addColorStop(f(rr+110*sc),'rgba(0,0,0,.45)');m.addColorStop(1,'rgba(0,0,0,0)');
     L.globalCompositeOperation='destination-in';L.fillStyle=m;L.fillRect(0,0,W,H);L.globalCompositeOperation='source-over';
