@@ -6063,12 +6063,12 @@ function detail(k,form='normal'){const it=S.inv[k];if(!it){modal(`<h2>Not grown 
  document.querySelectorAll('#dbox .vtabs button').forEach(bt=>bt.onclick=()=>detail(k,bt.dataset.v));$('#detail').classList.add('on')}
 /* ---------- Seed Pods ---------- */
 
-const BUILD='36.0';
+const BUILD='36.1';
 if(/github\.io$/.test(location.hostname)){fetch(location.pathname,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=/const BUILD='([^']+)'/.exec(t);if(m&&m[1]!==BUILD&&!sessionStorage.getItem('rbReload')){sessionStorage.setItem('rbReload','1');location.replace(location.pathname+'?v='+Date.now()+location.hash)}}).catch(()=>{})}
 /* free secret plant picker (one per player, after clearing World 6) */
 const SECINFO={"rimba": {"pas": "Second bloom: every plant that dies rises once at 50% HP.", "awk": "Plants that die rise at full HP, up to 2 times each, with +30% attack.", "own": "Wakes late: it can only be planted 2 minutes into a battle, and costs 2200 water. Hits every human in reach. Cannot be knocked back.", "ex": "Never staying dead. Strong in late waves and against bosses.", "wk": "Costs a full Rain (2200 water) and only arrives after 2 minutes."}, "catsugi": {"pas": "Cat companions: every plant deployed, other than Neko-sugi itself, brings a cat. That cat carries 1 cat plus 1 per 250 water of the plant's cost (up to 6). Each carried cat adds 60 HP and twice Neko-sugi's attack. Cats have 9 lives: each hit on a cat has a 95% chance to miss while it has lives left, and each miss uses up a life. Cats do not count toward the 45-plant limit. At most 40 cats are on the field; past that, new cats join the smallest cat.", "awk": "Each deploy carries twice as many cats (up to 12), each with +50% HP and attack.", "own": "Throws cats at humans up to 300 away; each lands with a small splash (45). Barely moves. Cannot be knocked back.", "ex": "Swarms, fast small humans, and making cheap plants hit much harder.", "wk": "The tree is slow and costs 1600 water. Weak against big single targets."}, "oasis": {"pas": "Water spring: water refills 8% faster.", "awk": "Water refills 25% faster instead.", "own": "Every 3 s, every plant within 320 heals 180 HP plus 5% of its max HP. Never attacks. Barely moves. Cannot be knocked back.", "ex": "Long fights and expensive plants. It never needs a target.", "wk": "No attack at all, barely moves, and costs 1800 water."}, "gaia": {"pas": "Regrowth: every plant regrows 0.4% of its max HP each second.", "awk": "Plants within 500 of her regrow 1.5% of their max HP each second instead; plants farther away do not regrow.", "own": "Plants within 320 take 20% less damage and heal 110 HP plus 5% of their max HP every 3 s. Every 20 s she throws the sun at the biggest group of humans: every human within 240 takes 30% of its max HP (at least 500; 600 to bosses) and burns for 8 s, and the human base takes 800 if it is in reach. She flies: humans that only fight up close cannot hit her. She drifts straight for the human base. Cannot be knocked back.", "ex": "Keeping a team alive, and bosses.", "wk": "Soft attack, floats ahead of the team, and costs 2000 water."}, "mire": {"pas": "Monsoon charge: the Monsoon charges in 28 s instead of 35 s.", "awk": "The Monsoon charges in about 17 s, and every Monsoon becomes a thunderstorm.", "own": "Vine grab: every 5 s it strikes the 5 nearest humans within 320 for 60 damage, drags them 80 closer and stuns them for 2.5 s. Hits every human in reach. Takes 10% less damage. Cannot be knocked back.", "ex": "Grabbing five humans at a time, and a Monsoon every few seconds.", "wk": "Very slow walker, and costs 2000 water."}, "cloudweaver": {"pas": "Mist veil: 10% of human attacks on plants miss.", "awk": "40% of human attacks on plants miss instead.", "own": "Downpour: every 25 s it heals every plant to full and clears burning, slows and poison. Hits every human in reach. Takes 10% less damage. Cannot be knocked back.", "ex": "Surviving big hits and long fights.", "wk": "Slow, with little damage of its own. Costs 1900 water."}, "livingmtn": {"pas": "Stone roots: the base tree has 15% more HP and takes 15% less damage.", "awk": "The base tree takes 30% less damage instead, and gains another 15% max HP the first time the mountain is planted in a battle.", "own": "Rockfall: every 10 s rocks fall on every human within 260 for 420 damage and stun them for 1.5 s (0.45 s for bosses). Humans that hit it up close take 20 damage back. Takes 30% less damage. Hits every human in reach. Cannot be knocked back.", "ex": "Defence: protecting the base tree. Humans barely scratch it.", "wk": "Crawls very slowly, and costs 2000 water."}, "campion": {"pas": "Permafrost chill: every human moves and attacks 20% slower.", "awk": "Humans move and attack 40% slower instead.", "own": "Frost carpet: while it stands, a carpet of frost grows from the base tree across the map, 22 a second. Humans on the carpet take 40 damage per second (half for bosses). After 8 s on it a human freezes solid for 10 s (4 s for bosses), then cannot freeze again until 8 s after it thaws. The carpet has half of the Campion's max HP, and each hit on it has a 65% chance to miss. When the carpet is destroyed it regrows from the Campion. The Campion never attacks or moves, and can be killed.", "ex": "Holding back huge crowds and bosses. The longer they stay, the worse it gets.", "wk": "Never attacks directly and stays at the base, where it can be killed."}, "trex": {"pas": "Stampede: every plant walks 20% faster.", "awk": "Plants walk 40% faster instead.", "own": "Hungry: below 60% HP it eats a random plant within 350 (never one of the toughest quarter by max HP) and heals to full. Each meal gives +20% attack and 8% faster attacks, compounding, and it grows bigger, up to 15 meals. Fully grown, it still eats below 50% HP. With no plant near to eat, it runs back to one and takes 95% less damage on the way. Every 45 s its tail flower lights up and plants run 50% faster for 10 s on top of the passive. It wades through the first 5 humans without stopping, and humans always hit it first. Only one can be on the field at a time.", "ex": "Fast, huge damage and health. It starts small and quick, and visibly grows with every meal.", "wk": "It eats the team's own plants, even strong ones. Costs 900 water."}, "driftbloom": {"pas": "Latent infection: every plant's 5th hit on a human leaves a hidden spore mark. Each mark makes that human take 4% more damage, up to 3 marks. A human with 3 marks turns into a host and fights its old friends for 12 s, up to 2 hosts at a time.", "awk": "Every 3rd hit leaves a mark instead, and up to 4 hosts can fight for you at once.", "own": "Every 7 s a jet of spores hits the first 5 humans in front of it and leaves a mark on each. Big humans need 6 marks and count as 2 hosts. Bosses can only be turned below 25% health, and before that each mark cuts their attack by 5%, up to 15%. A host drops half the usual water when it dies. Only one can be on the field at a time.", "ex": "Turns the enemy against itself, and makes fast-hitting early plants matter: they build marks quickly.", "wk": "Slow, hits for very little itself and has to stand mid-field to reach anyone. Costs 1200 water."}};
 const POT_SEC={"rimba": ["+40% HP and Atk. Nectar lure: humans within 384 move 30% slower and drift toward it.", "Swallows the nearest small human whole every 6 s (within 160; never bosses). On the field: risen plants return with +45% attack.", "+10% HP and Atk. Every human it kills gives 40 water and heals plants within 220 by 10% of their max HP. In the team: plants rise at 75% HP. A purple aura surrounds it.", "+10% HP and Atk. Vine grab: every 4 s its 4 vines strike the 4 nearest humans within 450 for 260 damage, drag them 90 closer and stun them for 1.5 s.", "+40% HP and Atk. Rot field: humans within 200 take 45 damage per second.", "+10% HP and Atk. Swallows every 3 s (within 200), big humans included, never bosses. On the field: risen plants return with +60% attack.", "+20% HP and Atk. Uproot: every 22 s it tears free and charges 320 forward, swallowing every human in its path except final bosses. In the team: plants rise at full HP. On the field: plants rise up to 3 times with +80% attack. A brilliant halo surrounds it."], "catsugi": ["+25% HP and Atk.", "On the field: cats x1.5, up to 18 per deploy, each with a further +25% HP and attack.", "In the team: cats x1.5, up to 9 per deploy, each with +25% HP and attack. A glowing aura surrounds it.", "+12% HP and Atk.", "+12% HP and Atk.", "+12% HP and Atk.", "+10% HP and Atk. In the team: cats x2, up to 12 per deploy, each with +50% HP and attack. On the field: cats x2.2, up to 26 per deploy, each with +60% HP and attack. A brilliant halo with orbiting sparks surrounds it."], "oasis": ["+25% HP.", "On the field: water refills 37.5% faster. Healing rises to 270 HP plus 5% of max HP every 3 s.", "In the team: water refills 12% faster. A glowing aura surrounds it.", "+12% HP.", "+12% HP.", "+12% HP.", "+10% HP. In the team: water refills 16% faster. On the field: water refills 55% faster, and healing rises to 396 HP plus 5% of max HP every 3 s. A brilliant halo surrounds it."], "gaia": ["+25% HP and Atk.", "On the field: plants near her regrow 2.25% each second. Shelter rises to 26% less damage, and healing to 166 HP plus 5% of max HP every 3 s.", "In the team: plants regrow 0.6% each second. A glowing aura surrounds her.", "+12% HP and Atk.", "+12% HP and Atk.", "+12% HP and Atk.", "+10% HP and Atk. In the team: plants regrow 0.8% each second. On the field: plants near her regrow 3.3% each second, shelter rises to 34% less damage, and healing to 242 HP plus 5% of max HP every 3 s. A brilliant halo surrounds her."], "mire": ["+25% HP and Atk.", "On the field: the Monsoon charges in about 11 s. Vine grab deals 90 damage, and it takes 13% less damage.", "In the team: the Monsoon charges in 24.5 s (about 10 s while it is on the field). A glowing aura surrounds it.", "+12% HP and Atk.", "+12% HP and Atk.", "+12% HP and Atk.", "+10% HP and Atk. In the team: the Monsoon charges in 21 s. On the field: about 6 s. Vine grab deals 132 damage, and it takes 16% less damage. A brilliant halo surrounds it."], "cloudweaver": ["+25% HP and Atk.", "On the field: 60% of human attacks miss, the downpour comes every 17 s, and it takes 13% less damage.", "In the team: 15% of human attacks miss. A glowing aura surrounds it.", "+12% HP and Atk.", "+12% HP and Atk.", "+12% HP and Atk.", "+10% HP and Atk. In the team: 20% of human attacks miss. On the field: 80% miss, the downpour comes every 11 s, and it takes 16% less damage. A brilliant halo surrounds it."], "livingmtn": ["+25% HP and Atk.", "On the field: the base takes 45% less damage and gains 22.5% max HP when it is planted. Rockfall deals 630 damage, thorns 30, and it takes 38% less damage.", "In the team: the base tree has 22.5% more HP and takes 22.5% less damage. A glowing aura surrounds it.", "+12% HP and Atk.", "+12% HP and Atk.", "+12% HP and Atk.", "+10% HP and Atk. In the team: the base has 30% more HP and takes 30% less damage. On the field: the base takes 66% less damage and gains 33% max HP when it is planted. Rockfall deals 924 damage, thorns 44, and it takes 48% less damage. A brilliant halo surrounds it."], "campion": ["+25% HP.", "On the field: humans move and attack 60% slower, and the carpet deals 60 damage per second.", "In the team: humans move and attack 30% slower. A glowing aura surrounds it.", "+12% HP.", "+12% HP.", "+12% HP.", "+10% HP. In the team: humans are 40% slower. On the field: 70% slower (the most possible), the carpet deals 88 damage per second, and humans freeze after 6 s on it, for 12 s. A brilliant halo surrounds it."], "trex": ["+25% HP and Atk.", "On the field: plants walk 60% faster. Stampede comes every 38 s and makes plants 68% faster.", "In the team: plants walk 30% faster. A glowing aura surrounds it.", "+12% HP and Atk.", "+12% HP and Atk.", "+12% HP and Atk.", "+10% HP and Atk. In the team: plants walk 40% faster. On the field: 88% faster, and Stampede comes every 30 s and makes plants 92% faster. A brilliant halo surrounds it."]};
-const NOTES=[["36.0", "Worlds 15 to 20 open, each with a new garden of plants: High Alpine, Mediterranean and Fynbos, Volcanic Island, Prairie and Steppe, Kelp Forest and Open Ocean, and the Overgrown Megacity. Every world has new enemies with attacks you can answer, and from stage 4 the big ones also stomp and quake. Each garden's Mythic has its own power: Bristlecone grows rings, Olive leaves a stump that sprouts saplings, Opuntia lays thorn pads, Bur Oak answers fire with acorns, Giant Kelp grows a forest and Kudzu binds the plants beside it. Six new secret plants: Tatzelwurm, Mandrake, Dragon-Blood Tree, Tallgrass Giant, Umibozu Kelp and Skyroot. Canopy Climb opens after World 20, with a new run each day. Tree Rings are a harder way to replay each world, with a weekly Ring Trial, and Heartwood buys looks and Ancient forms in the Heartwood shop. After World 10 the home screen shows a new Ketapang ascension scene. The game now opens with a Welcome back button, so your first tap starts the music, and The Ketapang plays its own gamelan theme when you plant it."],
+const NOTES=[["36.1", "The Ketapang now has a Radiant slam. Ten seconds into a fight and then every 30 seconds, it glides over the thickest crowd of humans and dives. The impact hits everything around it, ground pillars of light rise across the field, then beams fall from the sky and each one ends in a delayed explosion. Everything it touches burns. In a Monsoon the slam is wider and hits harder, and the Ancient form brings more pillars and beams."],["36.0", "Worlds 15 to 20 open, each with a new garden of plants: High Alpine, Mediterranean and Fynbos, Volcanic Island, Prairie and Steppe, Kelp Forest and Open Ocean, and the Overgrown Megacity. Every world has new enemies with attacks you can answer, and from stage 4 the big ones also stomp and quake. Each garden's Mythic has its own power: Bristlecone grows rings, Olive leaves a stump that sprouts saplings, Opuntia lays thorn pads, Bur Oak answers fire with acorns, Giant Kelp grows a forest and Kudzu binds the plants beside it. Six new secret plants: Tatzelwurm, Mandrake, Dragon-Blood Tree, Tallgrass Giant, Umibozu Kelp and Skyroot. Canopy Climb opens after World 20, with a new run each day. Tree Rings are a harder way to replay each world, with a weekly Ring Trial, and Heartwood buys looks and Ancient forms in the Heartwood shop. After World 10 the home screen shows a new Ketapang ascension scene. The game now opens with a Welcome back button, so your first tap starts the music, and The Ketapang plays its own gamelan theme when you plant it."],
 ["35.14", "New menu background after World 10: the living Ketapang rises through black space past endless dead Ketapangs. Each time the home menu opens it shows this or the scrolling Ketapang scene, half and half. Drag sideways to look around. It plays the Ketapang gamelan theme, repeating after a short pause."],["35.13", "Grove: 45 new decorations, 3 for each habitat, from the Wishing Well (a fish-stake trap, a torii gate, an inuksuk, a longhouse and more). The Wishing Well can now pick decorations from one habitat. In Grove X all 64 decorations are painted."],["35.12", "Grove X: 21 plants (prickly pear, passionflower, heliconia, lemongrass, beach morning glory and more), all 17 Shop features and the ground details are repainted. The kapok and pine are sharper, the desert oasis sits in the ground, and the durian fruit shows in front of its leaves."],["35.11", "Grove X: 19 trees (angsana, bungor, rambutan, durian, cempedak, makrut, shorea, camphor, mangrove, bakau, seapoison, noni, jelutong, tembusu, fig, lovi, ramin, stone oak, karst fig) have fuller crowns with no bald gap in the middle."],["35.10", "Grove: backgrounds for Worlds 12, 13 and 14 (Fire Country, Sunken Coast, Redwood Giants) in the Shop. In Grove X every world has a painted background (sky, hills, trees and ground) instead of paper cut-outs; only the one in use is loaded."],["35.9", "Small fixes and polish."],
 ["35.8", "Small fixes and polish."],
 ["35.7", "Grove: Auto-plant lets neighbouring habitats overlap a little, so their ground patches blend with no bare strip between them. Plants you already placed never move. Menus tidied: the Grove menu now has Plant, Groups, Wishing Well, Shop and Settings. Plant holds Plants and Decorations tabs with Auto-plant and Clear all at the top (Clear all keeps growth, cultivars, morphs, Seeds and Dewdrops, can also put away decorations, and has a 30 second Undo). Groups holds Plant groups, Secrets and Visitors now. Settings is one sheet with folding sections, shared by Home and the Grove, and now holds plant sounds and Grove music."],["35.6", "Small fixes and polish."],
@@ -10655,17 +10655,207 @@ TIERS.apo={n:'Apotheotic',c:'#f4f1e6',sap:500,glow:'#ffffff',l:'#fffdf2'};
 {const st=document.createElement('style');st.textContent='.gc[style*="#f4f1e6"]{box-shadow:0 0 12px #fff,0 0 3px #ffe9a0;animation:apoG 2.2s ease-in-out infinite}@keyframes apoG{50%{box-shadow:0 0 22px #fff,0 0 8px #ffd98a}}';document.head.appendChild(st)}
 let APOK=0;function APOB(){if(!APOK){APOK=1;APO.bake({gs:2.28,dpr:Math.min(2,window.devicePixelRatio||1),seed:11})}}
 DRAW.theketapang=(c,t)=>{APOB();APO.draw(c,t,{})};
+/* The Ketapang (Apotheotic): RADIANT SLAM attack art (Artist, 2026-12-24). Private, for the update after 36.0. Does NOT edit apotheotic.js.
+   Needs apotheotic.js (APO, baked first) and, optionally, fire.js (FIRE) for burning ground tufts.
+   Same transform as APO.draw: origin = ground under the unit, y up is negative, units are game units.
+   Timeline (seconds from start; matches worlds12-20/the-ketapang-spec.md section 9):
+     0 to .8 glow builds to bright white, tree rises 14 px | .8 to 1.15 dive (ease in) | 1.15 impact: shock ring, white flash, burning ground, ground cracks,
+     screen shake .2 s | 1.15 to 2.0 slow rise back (eased) | 1.4 + .25 (i-1): pillar pair i erupts at x = +-90 i (rise .15, hold .2, fade .2) | ends 3.75.
+   Seeds (fruits) are SEPARATE: each follows the tree with its own damped spring (time constant about .45 s, slightly different per fruit):
+     they hang above during the dive, sink, overshoot below the tree, then trail back up behind it. Ring radius widens up to +25% while they lag.
+   API:  const S = SLAM.create({R:260, pairs:7, step:.25});  S.start(t);  each frame: S.update(dt, t); if (S.active) S.draw(c, t, {fruits, shield...}) else APO.draw(...)
+         S.tt = time since start, S.active, S.shake() 0..1, S.T = beats, S.pillarAt(i) = start time of pillar pair i (1-based), S.impactAt.
+   All radii and ages are clamped, so age 0 is safe. */
+const SLAM=(()=>{const PI=Math.PI,TAU=PI*2;
+const sm=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)},cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const hs=x=>{const v=Math.sin(x*12.9898+4.1)*43758.5453;return v-Math.floor(v)};
+const T={glow:.8,dive:.8,impact:1.15,rebound:.2,rise1:2.0,pil0:1.4,step:.25,pilRise:.15,pilHold:.2,pilFade:.2,end:3.75,shakeDur:.2};
+const R_UP=96,LIFT=14,NORMAL=170;
+let P=null,WH=null;
+function bakeAll(){const B=APO.B;if(!B)throw new Error('APO.bake first');if(P&&WH&&WH.src===B.tree)return;
+ const mk=(w,h)=>{const cv=document.createElement('canvas');cv.width=w;cv.height=h;return cv};
+ /* pillar of light: 64 x 440, soft edges, white core, warm sides, fades at the top */
+ const pc=mk(64,440),g=pc.getContext('2d');let lg=g.createLinearGradient(0,440,0,0);lg.addColorStop(0,'rgba(255,252,235,1)');lg.addColorStop(.4,'rgba(255,246,208,.85)');lg.addColorStop(.8,'rgba(255,232,170,.35)');lg.addColorStop(1,'rgba(255,225,150,0)');g.fillStyle=lg;g.fillRect(0,0,64,440);
+ g.globalCompositeOperation='destination-in';const hg=g.createLinearGradient(0,0,64,0);hg.addColorStop(0,'rgba(0,0,0,0)');hg.addColorStop(.28,'rgba(0,0,0,.85)');hg.addColorStop(.5,'rgba(0,0,0,1)');hg.addColorStop(.72,'rgba(0,0,0,.85)');hg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=hg;g.fillRect(0,0,64,440);
+ const core=mk(24,440),k=core.getContext('2d');lg=k.createLinearGradient(0,440,0,0);lg.addColorStop(0,'rgba(255,255,255,1)');lg.addColorStop(.6,'rgba(255,255,255,.9)');lg.addColorStop(1,'rgba(255,255,255,0)');k.fillStyle=lg;k.fillRect(0,0,24,440);k.globalCompositeOperation='destination-in';const cg=k.createLinearGradient(0,0,24,0);cg.addColorStop(0,'rgba(0,0,0,0)');cg.addColorStop(.5,'rgba(0,0,0,1)');cg.addColorStop(1,'rgba(0,0,0,0)');k.fillStyle=cg;k.fillRect(0,0,24,440);
+ P={col:pc,core};
+ /* white silhouette of the tree for the bright-white glow */
+ const t=B.tree,w=mk(t.width,t.height),wc=w.getContext('2d');wc.drawImage(t,0,0);wc.globalCompositeOperation='source-in';wc.fillStyle='#fffdf4';wc.fillRect(0,0,w.width,w.height);WH={cv:w,src:t}}
+/* tree height above ground (trunk base clearance, without roots) at slam time tt; tn = the normal hover height at game time t */
+function heightAt(tt,tn){
+ if(tt<T.glow){const u=sm(tt/T.glow);return tn*(1-u)+(NORMAL+7+LIFT)*u}
+ if(tt<T.impact){const d=cl((tt-T.dive)/(T.impact-T.dive));return(NORMAL+7+LIFT)*(1-d*d)+(-12)*d*d}
+ if(tt<T.impact+T.rebound)return-12+12*sm((tt-T.impact)/T.rebound);
+ if(tt<T.rise1){const u=sm((tt-T.impact-T.rebound)/(T.rise1-T.impact-T.rebound));return tn*u}
+ return tn}
+const normalH=t=>NORMAL+(Math.sin(t*TAU/3.5)*.5+.5)*14;
+function create(o){o=o||{};const S={tt:-1,active:false,R:o.R||260,pairs:o.pairs||7,step:o.step||T.step,T,fr:[],gt:0,by:0,life:T.end};
+ S.impactAt=T.impact;S.pillarAt=i=>T.pil0+S.step*(i-1);S.end=()=>{let m=S.pillarsEnd();for(const k of S.strikes)m=Math.max(m,k.at+SK.L);return m+.05};
+ /* sky beams: [{x (px from tree, +right), at (s since start; must be >= S.pillarsEnd()), ang (deg from vertical, 20..30, + = from upper left); hit time = at+SK.hit(.4)}]. Game picks targets and passes them to start(t,list); default is random. Beams start only after the last ground pillar has faded. */
+ S.pillarsEnd=()=>S.pillarAt(S.pairs)+.5;
+ S.randomStrikes=(n,xs)=>{n=n==null?(S.pairs>7?14:10):n;const a=[];let at=S.pillarsEnd();for(let i=0;i<n;i++){a.push({x:xs&&xs.length?xs[i%xs.length]:Math.round((Math.random()*2-1)*700),at:+at.toFixed(3),ang:+(20+Math.random()*10).toFixed(1)});at+=.15+Math.random()*.65}return a};
+ S.strikes=[];
+ const baseAbs=(tt,t)=>-(heightAt(tt,normalH(t))+R_UP*APO.B.gs/2.28);
+ S.start=(t,strikes)=>{S.strikes=strikes||S.randomStrikes();S.bt=S.blasts();S.tt=0;S.active=true;S.gt=t||0;const by=baseAbs(0,S.gt);S.fr=[];for(let i=0;i<9;i++){const h=hs(i*3.7+1);S.fr.push({a:by,v:0,om:2.2*(.86+.28*h),ze:.52+.2*hs(i*5.1),ph:hs(i*9.3)*TAU})}};
+ S.update=(dt,t)=>{if(!S.active)return;dt=Math.min(dt,.05);S.tt+=dt;S.gt=t;const n=Math.ceil(dt/.008),h=dt/n;for(let s=0;s<n;s++){const tt=S.tt-dt+h*(s+1),by=baseAbs(tt,t);for(const f of S.fr){const acc=f.om*f.om*(by-f.a)-2*f.ze*f.om*f.v;f.v+=acc*h;f.a+=f.v*h}}
+  if(S.tt>S.end()){S.active=false}};
+ S.blasts=()=>{const o=[];let last=-9;for(const k of S.strikes){const b=k.at+SK.hit+SK.delay;if(b-last>=SK.shakeGap){o.push(b);last=b}}return o};
+ S.shake=()=>{if(!S.active)return 0;const a=S.tt-T.impact;let m=a<0||a>T.shakeDur?0:1-a/T.shakeDur;if(S.bt)for(const b of S.bt){const d=S.tt-b;if(d>=0&&d<SK.shakeDur)m=Math.max(m,.3*(1-d/SK.shakeDur))}return m};
+ S.glowAt=()=>{const tt=S.tt;return tt<T.glow?sm(tt/T.glow):tt<T.impact?1:1-sm((tt-T.impact)/.9)};
+ S.draw=(c,t,o2)=>{if(!S.active)return null;o2=o2||{};bakeAll();const B=APO.B,gs=B.gs,tt=S.tt,H=heightAt(tt,normalH(t)),by=-(H+R_UP*gs/2.28),g=S.glowAt(),cr=-75*gs;
+  /* 1. ground: cracks, blast ring and fire, scorch */
+  const ia=tt-T.impact;if(ia>=0){cracks(c,ia,S.R);APO.blast(c,1,0,-26,0,S.R*(o2.R2||1),ia);groundFire(c,t,ia,S.R)}
+  /* wind-up ground ring (marks the radius) */
+  if(tt<T.impact){const u=sm(tt/T.glow);c.save();c.globalAlpha=.25+.55*u;c.beginPath();c.ellipse(0,-2,S.R*(.35+.65*u),S.R*(.35+.65*u)*.18,0,0,TAU);c.strokeStyle='rgba(255,252,225,1)';c.lineWidth=3+3*u;c.setLineDash([14,10]);c.lineDashOffset=-t*30;c.stroke();c.setLineDash([]);c.beginPath();c.ellipse(0,-2,S.R*u*.97,S.R*u*.97*.18,0,0,TAU);c.fillStyle='rgba(255,240,190,'+(.1+.12*u)+')';c.fill();c.restore()}
+  /* 2. pillars (both sides) */
+  for(const k of S.strikes){const a=tt-k.at;if(a>=SK.hit&&a<SK.L)mark(c,k.x,a-SK.hit,k.at)}
+  for(const k of S.strikes){const a=tt-k.at;if(a>=0&&a<SK.bL)strike(c,k.x,a,k.at,k.ang)}
+  for(let i=1;i<=S.pairs;i++){const age=tt-S.pillarAt(i);if(age>=0&&age<T.pilRise+T.pilHold+T.pilFade){pillar(c,-90*i,age,i,t);pillar(c,90*i,age,i+.5,t)}}
+  /* 3. fruits behind, the tree, white glow, fruits in front */
+  const fl=o2.fruits||dflt(),pos=fl.map((f,k)=>{const idx=f.slot==null?k:f.slot,st=S.fr[idx%9],sl=APO.slot('ring',idx,t),lag=st.a-by,L=cl(Math.abs(lag)/110),x=sl.x*(1+.25*L)+Math.sin(t*1.7+st.ph)*6*L,y=st.a+sl.y+Math.sin(t*2.3+st.ph)*4*L;return{f,sl,st,x,y,L}});
+  for(const q of pos)if(!q.sl.front)fruitDraw(c,q,t);
+  const r=APO.draw(c,t,Object.assign({},o2,{hover:H,bob:0,fruits:[]}));
+  const cx=0,cyy=by+cr;
+  c.save();c.translate(0,by);c.globalAlpha=cl(g*.72);c.drawImage(WH.cv,-B.ox/B.dpr,-B.oy/B.dpr,WH.cv.width/B.dpr,WH.cv.height/B.dpr);c.restore();
+  c.save();c.globalCompositeOperation='lighter';c.globalAlpha=cl(g*.55);c.drawImage(B.halo,cx-300,cyy+30-300,600,600);c.globalAlpha=cl(g*.45);c.drawImage(B.halo,cx-170,cyy+30-170,340,340);c.restore();
+  motes(c,t,tt,by,g);
+  for(const q of pos)if(q.sl.front)fruitDraw(c,q,t);
+  /* 4. impact flash */
+  if(ia>=0&&ia<.35){const k=ia/.35;c.save();c.globalCompositeOperation='lighter';c.globalAlpha=(1-k)*(1-k)*.8;c.drawImage(B.halo,-420,-210,840,420);c.globalAlpha=(1-k)*.7;c.drawImage(B.halo,-260,-130,520,260);c.restore()}
+  return r};
+ function dflt(){const a=[];for(let i=0;i<9;i++)a.push({kind:i%3,slot:i,age:9});return a}
+ function fruitDraw(c,q,t){const f=q.f,sp=Math.abs(q.st.v),sz=74*q.sl.s*(q.sl.front?1:.82);
+  if(sp>60){c.save();c.globalCompositeOperation='lighter';c.lineCap='round';const len=Math.min(70,sp*.1),sg=q.st.v>0?-1:1;c.strokeStyle='rgba(255,246,210,'+cl(sp/700,0,.55)+')';c.lineWidth=7;c.beginPath();c.moveTo(q.x,q.y);c.lineTo(q.x,q.y+sg*len);c.stroke();c.strokeStyle='rgba(255,255,255,'+cl(sp/500,0,.7)+')';c.lineWidth=2.4;c.stroke();c.restore()}
+  APO.fruit(c,f.kind,q.x,q.y,sz,t*1.4+(f.slot||0)+q.st.v*.002,t,f.age==null?9:f.age)}
+ return S}
+/* ground cracks: jagged glowing lines from the impact point, laid on the lane ellipse; age since impact */
+function cracks(c,age,R){const a=cl(age/2.4);if(a>=1)return;const grow=sm(age/.25),fade=a<.35?1:1-(a-.35)/.65;c.save();c.globalCompositeOperation='lighter';c.lineCap='round';c.lineJoin='round';
+ for(let pass=0;pass<2;pass++){c.lineWidth=pass?1.6:6;c.strokeStyle=pass?'rgba(255,255,235,'+fade+')':'rgba(255,150,50,'+.5*fade+')';
+  for(let i=0;i<10;i++){const an=i/10*TAU+hs(i)*.3,L=R*(.5+.45*hs(i+4))*grow;c.beginPath();c.moveTo(0,-2);let x=0,y=0,d=an;for(let s=1;s<=7;s++){d+=(hs(i*7+s)-.5)*.9;x+=Math.cos(d)*L/7;y+=Math.sin(d)*L/7*.22;c.lineTo(x,y-2)}c.stroke()}}
+ c.restore()}
+/* burning ground: flame tufts all round the blast, flicker for about 3 s (game's FIRE.flames when loaded) */
+function groundFire(c,t,age,R){if(typeof FIRE==='undefined'||age<.25)return;const a=cl((age-.25)/.4),fade=age<2.4?1:cl(1-(age-2.4)/.9);if(fade<=0)return;c.save();c.globalAlpha=a*fade;for(let i=0;i<9;i++){const an=i/9*TAU+hs(i)*.5,d=R*(.35+.55*hs(i+3));c.save();c.translate(Math.cos(an)*d,Math.sin(an)*d*.2);FIRE.flames(c,t+i,26,38+14*hs(i),2);c.restore()}c.restore()}
+/* one pillar: age 0..0.55 (rise .15, hold .2, fade .2); x = ground position, i for variation */
+/* sky beam (Designer 9.6): faint ground glow column 0.25 s as warning, then full beam as wide as a pillar: fall .15, hold .2, fade .2, slanted 20-30 deg from the upper left. Hit at age .4. */
+let BM=null;function beamSprite(){if(BM)return BM;const W=96,Hh=256,cv=document.createElement('canvas');cv.width=W;cv.height=Hh;const g=cv.getContext('2d');
+ let h=g.createLinearGradient(0,0,W,0);h.addColorStop(0,'rgba(255,236,170,0)');h.addColorStop(.22,'rgba(255,240,185,.55)');h.addColorStop(.5,'rgba(255,252,235,1)');h.addColorStop(.78,'rgba(255,240,185,.55)');h.addColorStop(1,'rgba(255,236,170,0)');g.fillStyle=h;g.fillRect(0,0,W,Hh);
+ g.globalCompositeOperation='destination-in';let v=g.createLinearGradient(0,0,0,Hh);v.addColorStop(0,'rgba(0,0,0,1)');v.addColorStop(.75,'rgba(0,0,0,.8)');v.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=v;g.fillRect(0,0,W,Hh);return BM=cv}
+const SK={warn:.25,fall:.15,hold:.2,fade:.2,L:2.0,bL:.8,H:1000,hit:.4,delay:.8,burst:.8,R:120,hitR:70,shakeDur:.1,shakeGap:.25};
+function strike(c,x,age,seed,ang){if(!(age>=0&&age<SK.bL))return;const sl=Math.tan((ang==null?20+hs(seed*7)*10:ang)*PI/180),H=SK.H;
+ c.save();c.translate(x,0);c.globalCompositeOperation='lighter';
+ if(age<SK.warn){const u=age/SK.warn,al=.25+.3*u;c.globalAlpha=al;c.drawImage(P.col,-70,-200,140,200);c.globalAlpha=al*1.4;c.drawImage(APO.B.halo,-70,-14,140,28)}
+ else{const a=age-SK.warn,f=a<SK.fall?1-Math.pow(1-a/SK.fall,2):1,al=a<SK.fall+SK.hold?1:Math.max(0,1-(a-SK.fall-SK.hold)/SK.fade),w=(44+8*Math.sin(a*40+seed*5))*(1+.15*(1-al)),h=H*f,fl=.9+.1*Math.sin(a*60+seed*3);
+  c.transform(1,0,sl,1,0,0);
+  if(f>=1){const u=Math.min(1,(a-SK.fall)/.25),r=16+54*u;c.globalAlpha=al*.8;c.drawImage(APO.B.halo,-70,-16,140,34);c.globalAlpha=al;c.beginPath();c.ellipse(0,-2,r,4+12*u,0,0,TAU);c.strokeStyle='rgba(255,250,225,'+(.9*al)+')';c.lineWidth=3;c.stroke()}
+  {c.save();c.beginPath();c.rect(-w,-H,w*2,h);c.clip();c.globalAlpha=al*fl;c.drawImage(P.col,-w*.75,-H,w*1.5,H);c.globalAlpha=al*fl*.95;c.drawImage(P.core,-w*.18,-H,w*.36,H);c.globalAlpha=al*fl*.6;c.drawImage(P.core,-w*.18,-H,w*.36,H);c.restore()}
+  if(f<1){c.globalAlpha=.95;c.drawImage(APO.B.halo,-w*1.1,-H+h-22,w*2.2,44)}
+  else{c.globalAlpha=al;for(let k=0;k<4;k++){const ph=(a*2.6+hs(seed*5+k))%1;APO.star(c,(hs(k+seed)-.5)*w*.7,-H*.9+ph*H*.85,4+3*hs(k),(1-ph)*.9*al,a*6+k)}}}
+ c.restore()}
+let BL=null;function blobs(){if(BL)return BL;const mk=(st)=>{const cv=document.createElement('canvas');cv.width=cv.height=96;const g=cv.getContext('2d'),r=g.createRadialGradient(48,48,0,48,48,48);for(const [p,col] of st)r.addColorStop(p,col);g.fillStyle=r;g.fillRect(0,0,96,96);return cv};
+ return BL={w:mk([[0,'rgba(255,255,248,1)'],[.35,'rgba(255,238,170,.85)'],[.7,'rgba(255,205,110,.35)'],[1,'rgba(255,190,90,0)']]),o:mk([[0,'rgba(255,196,96,.95)'],[.4,'rgba(255,140,50,.6)'],[.75,'rgba(230,90,30,.22)'],[1,'rgba(200,70,20,0)']])}}
+/* where a sky beam landed: white-hot spot charges for SK.delay, then bursts (age = s since the beam hit). Explosion time = at+hit+delay (S.bt = times that shake, one per .25 s, amplitude .3). */
+function mark(c,x,age,seed){const D=SK.delay,R=SK.R;c.save();c.translate(x,0);c.globalCompositeOperation='lighter';
+ if(age<D){const u=age/D,pu=.5+.5*Math.sin(age*(14+30*u*u)),r=12+26*u*u+4*pu,al=Math.min(1,age*8)*(.6+.4*pu);
+  c.globalAlpha=al*.55;c.drawImage(APO.B.halo,-r*2.2,-r*.55-3,r*4.4,r*1.1);
+  c.globalAlpha=al;c.beginPath();c.ellipse(0,-2,r*.7,r*.7*.22,0,0,TAU);c.fillStyle='rgba(255,252,240,1)';c.fill();
+  c.strokeStyle='rgba(255,246,200,'+(.9*al*u+.2)+')';c.lineWidth=2;c.beginPath();for(let k=0;k<7;k++){const an=hs(seed*3+k)*TAU,l=r*(.9+1.4*u*hs(k+seed));c.moveTo(Math.cos(an)*r*.3,-2+Math.sin(an)*r*.07);c.lineTo(Math.cos(an)*l,-2+Math.sin(an)*l*.22)}c.stroke();
+  c.beginPath();c.ellipse(0,-2,R*(1-u)+4,(R*(1-u)+4)*.2,0,0,TAU);c.globalAlpha=.25+.4*u;c.strokeStyle='rgba(255,240,190,1)';c.lineWidth=2;c.setLineDash([6,6]);c.stroke();c.setLineDash([])}
+ else{const a=age-D,B=SK.burst;if(a<B){const u=a/B,fa=Math.max(0,1-a/.5),e=1-Math.pow(1-Math.min(1,a/.1),3),sw=e*(1+.18*Math.min(1,a/.5)),cool=Math.min(1,a/.45),al=1-u;const Bs=blobs();
+  /* fireball: dome of billows, white-gold core cooling to orange */
+  const Rx=R*.78,Hp=105*sw;
+  for(let k=0;k<10;k++){const th=(.08+.84*hs(seed+k*1.3))*PI,rho=.3+.7*hs(k*2.9+seed),wob=1+.12*Math.sin(a*14+k*2),sz=(30+16*hs(k+5+seed))*(.5+.5*e)*wob*(1+.25*cool),bx=Math.cos(th)*rho*Rx*e,by=-Math.sin(th)*rho*Hp-sz*.15;
+   c.globalAlpha=fa*.9*(1-cool*.55);c.drawImage(Bs.w,bx-sz,by-sz,sz*2,sz*2);c.globalAlpha=fa*(.15+.85*cool)*.9;c.drawImage(Bs.o,bx-sz,by-sz,sz*2,sz*2)}
+  {const sz=48*(.4+.6*e);c.globalAlpha=Math.max(0,1-a/.25);c.drawImage(Bs.w,-sz*1.4,-sz*1.1-Hp*.25,sz*2.8,sz*2.2)}
+  c.globalAlpha=Math.max(0,1-a/.14);c.drawImage(APO.B.halo,-R*1.5,-R*.6,R*3,R*.95);
+  /* ring */
+  const re=1-Math.pow(1-Math.min(1,a/.3),3);c.globalAlpha=al*.9;c.beginPath();c.ellipse(0,-2,R*re+8,(R*re+8)*.2,0,0,TAU);c.strokeStyle='rgba(255,248,215,1)';c.lineWidth=5*(1-u)+1;c.stroke();
+  /* flung light */
+  c.globalAlpha=al;for(let k=0;k<6;k++){const an=(hs(seed+k*2.3)-.5)*2.2,v=260+200*hs(k*3+seed),px=Math.sin(an)*v*a*.9,py=-Math.cos(an)*v*a+300*a*a;APO.star(c,px,py-4,9+7*hs(k+9),al,a*8+k)}
+  /* soil chunks and embers in arcs */
+  for(let k=0;k<12;k++){const an=(hs(seed*2+k*1.7)-.5)*2.4,v=240+280*hs(k*5+seed),px=Math.sin(an)*v*a*.85,py=-Math.cos(an)*v*a+640*a*a,soil=k<6,z=soil?7+5*hs(k+seed):4;c.globalAlpha=soil?Math.min(1,al*1.6):al;c.globalCompositeOperation=soil?'source-over':'lighter';c.fillStyle=soil?'rgb('+(70+hs(k)*30|0)+',48,30)':'rgb(255,'+(150+hs(k)*80|0)+',60)';c.fillRect(px-z/2,py-z/2,z,z*.8)}
+  /* glowing dust puffs left behind */
+  c.globalCompositeOperation='lighter';const dp=Math.max(0,Math.min(1,(a-.12)/.2))*(1-Math.max(0,(a-.3)/(B-.3)));for(let k=0;k<3;k++){const dx=(k-1)*R*.5+(hs(seed+k)-.5)*30,r=22+10*hs(k+seed);c.globalAlpha=dp*.5;c.drawImage(Bs.o,dx-r,-r*1.2-8-a*18,r*2,r*1.6)}
+ }}
+ c.restore()}
+function pillar(c,x,age,i,t){const L=T.pilRise+T.pilHold+T.pilFade;if(age<0||age>=L)return;const up=age<T.pilRise?1-Math.pow(1-age/T.pilRise,3):1,al=age<T.pilRise+T.pilHold?1:1-(age-T.pilRise-T.pilHold)/T.pilFade,w=(44+8*Math.sin(age*40+i))*(age<T.pilRise?.6+.4*up:1)*(1+.15*(1-al)),h=380*up,fl=.9+.1*Math.sin(age*60+i*3);
+ c.save();c.translate(x,0);c.globalCompositeOperation='lighter';
+ /* base flare and ring */
+ c.globalAlpha=al*.8;c.drawImage(APO.B.halo,-70,-16,140,34);
+ c.globalAlpha=al;c.beginPath();c.ellipse(0,-2,16+54*Math.min(1,age/.25),4+12*Math.min(1,age/.25),0,0,TAU);c.strokeStyle='rgba(255,250,225,'+(.9*al)+')';c.lineWidth=3;c.stroke();
+ c.globalAlpha=al*fl;c.drawImage(P.col,-w*.75,-h,w*1.5,h);c.globalAlpha=al*fl*.95;c.drawImage(P.core,-w*.18,-h,w*.36,h);
+ /* sparks climbing the beam */
+ c.globalAlpha=al;for(let k=0;k<5;k++){const ph=(age*2.2+hs(i*5+k))%1;APO.star(c,(hs(k+i)-.5)*w*.7,-ph*h*.9,4+3*hs(k),(1-ph)*.9*al,age*6+k)}
+ c.restore()}
+/* sparkles lifting off the glowing tree while it charges */
+function motes(c,t,tt,by,g){if(g<=.02)return;const cr=by-75*APO.B.gs;for(let i=0;i<14;i++){const ph=(tt*.9+hs(i*3.1))%1,an=hs(i*7.7)*TAU,r=60+hs(i*5.3)*110;APO.star(c,Math.cos(an)*r,cr+30+Math.sin(an)*r*.7-ph*70,6+7*hs(i),Math.sin(ph*PI)*g,t*2+i)}}
+return{create,T,cracks,pillar,strike,mark,SK,heightAt,normalH,prewarm:bakeAll}})();
+
 const KET_R=150,KET_RNG=900;
 function kc(){return B.ketapang||(B.ketapang={shieldsLeft:30,hitsTaken:0,fruitsLanded:0,bursts:0,fruitDmg:0,burned:0,burnDmg:0,ghostOn:[],fieldOn:[]})}
 function builtKet(){const b=built('ketapang'),K=P.theketapang;return Object.assign({},b,{k:'theketapang',n:K.n,sn:K.sn,sci:K.sci,tier:'apo',role:K.role,cost:750,rng:520,spd:20,big:1,area:0,base:'theketapang',fx:{...K.fx},hb:K.hb,d:K.d,pot:0})}
-function ketInit(u){if(!u.kv){APOB();u.kv=APO.volley({R:KET_R});u.shl=30;u.mon=0;u.shT=-99}}
+function ketInit(u){if(!u.kv){APOB();u.kv=APO.volley({R:KET_R});u.shl=30;u.mon=0;u.shT=-99;u.rsl={S:null,next:B.t+SLM.first}}}
 function ketBurn(h){if(h.dead||h.husk||h.fh)return;h.fh=1;h.fhD=Math.max(8,h.max*.012);kc().burned++}
 function ketLand(u,info){const x=u.x-info.x,kk=kc();kk.fruitsLanded++;for(const h of B.them.slice())if(!h.dead&&Math.abs(h.x-x)<=info.R){const b=h.hp;hit(h,u.atk,u,{noKb:1,noShield:1,fruit:1});kk.fruitDmg+=Math.max(0,b-Math.max(0,h.hp));ketBurn(h)}
  if(Math.abs(x-(EB+50))<=info.R)hitBase(B.eb,u.atk,0);B.shake=Math.max(B.shake||0,.12);play('boom',200)}
-function ketTick(u,dt){ketInit(u);const kk=kc();kk.shieldsLeft=u.shl;u.mon+=((B.rainT>0?1:0)-u.mon)*Math.min(1,dt*3);
+function ketTick(u,dt){ketInit(u);const kk=kc();try{slamTick(u,dt)}catch(e){u.rsl.S=null;u.rsl.next=B.t+SLM.every;console.log('slam',e)}kk.shieldsLeft=u.shl;u.mon+=((B.rainT>0?1:0)-u.mon)*Math.min(1,dt*3);
  const tg=B.them.filter(h=>!h.dead&&!h.husk&&u.x-h.x>-60&&u.x-h.x<KET_RNG).sort((a,b)=>(u.x-a.x)-(u.x-b.x));
- u.kv.update(dt,k=>{if(!tg.length)return null;const h=tg[k%tg.length];const gy=(h.y-u.y)*.6;return{x:u.x-h.x,y:gy-(h.def.hb||54)*.5*(h.def.scale||1),gy}},info=>ketLand(u,info))}
-function ketDrawUnit(c,u){ketInit(u);const o={monsoon:u.mon,hitAge:B.t-u.shT,hitAng:u.hitAng||0};if(u.shl>0)o.shield=u.shl;else o.breakAge=B.t-u.shT;c.save();c.shadowColor='rgba(0,0,0,0)';c.shadowBlur=0;c.shadowOffsetX=0;c.shadowOffsetY=0;u.kv.draw(c,B.t,o);c.restore()}
+ u.kv.update(dt,k=>{if(!tg.length||u.rsl.pause)return null;const h=tg[k%tg.length];const gy=(h.y-u.y)*.6;return{x:u.x-h.x,y:gy-(h.def.hb||54)*.5*(h.def.scale||1),gy}},info=>ketLand(u,info))}
+
+/* ---- Radiant slam (spec section 9) ---- */
+const SLM={first:10,every:30,R:260,pct:40,floor:8,pil:12,ray:18,blast:14,burn:8,monR:1.25,monD:1.25};
+let SLK=0;
+function slamCt(){const k=kc();return k.slam||(k.slam={slams:0,crowd:0,humansHit:0,slamDmg:0,pillarHits:0,pillarDmg:0,burns:0,rays:0,rayHits:0,rayDmg:0,blasts:0,blastHits:0,blastDmg:0})}
+function slamBurn(h,ct){if(h.dead||h.husk)return;h.fhD=Math.max(h.fhD||0,6+pd15(h,3));if(!h.fh||h.fhT){h.fh=1;h.fhT=B.t+SLM.burn}ct.burns++}
+function slamHit(u,h,pct,flat,mm,ct,key,fl){const b=h.hp;let d=pd15(h,pct,mm)+flat;if(fl&&!h.def.boss&&!h.def.final)d=Math.max(d,fl);hit(h,d,u,{noKb:1,noShield:1,quiet:1});const dealt=Math.max(0,b-Math.max(0,h.hp));ct[key+'Dmg']+=dealt;slamBurn(h,ct);return dealt}
+function slamArea(u,gx,R,pct,flat,mm,ct,hk,key,fl){let n=0;for(const h of B.them.slice()){if(h.dead||h.husk)continue;if(Math.abs(h.x-gx)<=R){slamHit(u,h,pct,flat,mm,ct,key,fl);n++}}ct[hk]+=n;return n}
+function slamStart(u,sl,ct){
+ const tg=B.them.filter(h=>!h.dead&&!h.husk&&h.x>EB&&h.x<PB&&u.x-h.x>-60&&u.x-h.x<1200);
+ if(!tg.length){sl.next=B.t+1.5;return}
+ let best=tg[0],bn=-1;for(const h of tg){let n=0;for(const q of tg)if(Math.abs(q.x-h.x)<=SLM.R)n+=(q.def.boss||q.def.final)?2:1;if(n>bn){bn=n;best=h}}
+ const mon=B.rainT>0,anc=(typeof ancWorn==='function')&&!!ancWorn(u),mm=mon?SLM.monD:1;
+ const ix=Math.max(EB+300,Math.min(u.x,best.x));
+ const S=SLAM.create({R:SLM.R*(mon?SLM.monR:1),pairs:anc?9:7,step:mon?.2:.25});
+ S.start(B.t,S.randomStrikes(anc?(mon?16:14):(mon?12:10),[0]));
+ for(const k of S.strikes){k.set=0;k.gx=ix;k.x=0}
+ Object.assign(sl,{S,t0:B.t,x0:u.x,ix,mm,mon,anc,pt:0,pause:1,done:{}});
+ u.rsl=sl;ct.slams++;ct.crowd+=bn;play('seed',60)}
+function slamPick(u,sl,k,i){const hs=B.them.filter(h=>!h.dead&&!h.husk&&h.x>EB&&h.x<PB);let gx;
+ if(i%2==0&&hs.length){gx=hs[Math.floor(Math.random()*hs.length)].x}else{gx=sl.ix+(Math.random()*2-1)*700;if(i%2==0&&B.them.length==0)gx=sl.ix}
+ gx=Math.max(EB+30,Math.min(PB-30,gx));k.gx=gx;k.x=sl.ix-gx;k.set=1}
+function slamTick(u,dt){const sl=u.rsl;if(!sl)return;const ct=slamCt();
+ if(!sl.S){if(B.t>=sl.next&&!u.dead)slamStart(u,sl,ct);if(!sl.S){sl.pause=0;return}}
+ const S=sl.S;
+ if(!S.active){sl.S=null;sl.pause=0;sl.next=sl.t0+SLM.every;return}
+ if(sl.t0==null)sl.t0=B.t;
+ let rem=dt;while(rem>1e-6&&S.active){const d=Math.min(.05,rem);rem-=d;slamStep(u,sl,S,d,ct)}}
+function slamStep(u,sl,S,dt,ct){const pt=S.tt;S.update(dt,B.t);const tt=S.tt,mm=sl.mm,atk=u.atk;
+ u.held=Math.max(u.held||0,.3);
+ // glide to the target during the wind-up, then stay put
+ if(tt<SLAM.T.glow){const e=tt/SLAM.T.glow,s=e*e*(3-2*e);u.x=sl.x0+(sl.ix-sl.x0)*s}else u.x=sl.ix;
+ sl.pause=tt<SLAM.T.impact+.45;
+ B.shake=Math.max(B.shake||0,S.shake()*.25);
+ const ev=(a)=>pt<a&&tt>=a;
+ const R=S.R;
+ if(ev(SLAM.T.impact)){slamArea(u,sl.ix,R,SLM.pct,0,mm,ct,'humansHit','slam',SLM.floor*atk*mm);
+   for(const h of B.them){if(h.dead||h.husk)continue;if(Math.abs(h.x-sl.ix)<=120)stun15(h,1)}
+   play('boom',200)}
+ for(let i=1;i<=S.pairs;i++){const a=S.pillarAt(i)+.15;if(ev(a))for(const sd of[-1,1]){const gx=sl.ix-sd*90*i;slamArea(u,gx,70,SLM.pil,2*atk,mm,ct,'pillarHits','pillar')}}
+ // strikes
+ S.strikes.forEach((k,i)=>{
+  if(!k.set&&tt>=k.at-.02)slamPick(u,sl,k,i);
+  if(k.set){k.x=sl.ix-k.gx;
+   if(!k.cnt){if(ev(k.at)){ct.rays++;k.cnt=1}}
+   if(ev(k.at+SLAM.SK.hit)){slamArea(u,k.gx,SLAM.SK.hitR,SLM.ray,2*atk,mm,ct,'rayHits','ray')}
+   if(ev(k.at+SLAM.SK.hit+SLAM.SK.delay)){ct.blasts++;slamArea(u,k.gx,SLAM.SK.R,SLM.blast,2*atk,mm,ct,'blastHits','blast');play('boom',120)}}});
+}
+function slamDraw(c,u,o){const sl=u.rsl,S=sl.S,V=u.kv;if(u.dead){S.active=false;sl.S=null;sl.pause=0;u.kv.draw(c,B.t,o);return}
+ try{const m=c.getTransform(),f=Math.abs(m.d)||1;SLAM.SK.H=Math.max(1000,Math.min(3200,m.f/f+200))}catch(e){}
+ const fl=V.fr.filter(f=>!f.gone).map(f=>({kind:f.kind,slot:f.slot,age:V.t-f.born}));
+ S.draw(c,B.t,Object.assign({fruits:fl,orbit:V.orbit},o));
+ for(const m of V.mus)APO.muzzle(c,m.kind,m.x,m.y,m.age);
+ for(const s of V.shots)APO.shot(c,s.kind,s.x,s.y,s.ang,B.t,s.trail,'comet');
+ for(const i of V.imps)APO.blast(c,i.kind,i.x,i.y,i.gy,i.R,i.age)}
+function ketDrawUnit(c,u){ketInit(u);const o={monsoon:u.mon,hitAge:B.t-u.shT,hitAng:u.hitAng||0};if(u.shl>0)o.shield=u.shl;else o.breakAge=B.t-u.shT;c.save();c.shadowColor='rgba(0,0,0,0)';c.shadowBlur=0;c.shadowOffsetX=0;c.shadowOffsetY=0;if(u.rsl&&u.rsl.S&&u.rsl.S.active)slamDraw(c,u,o);else u.kv.draw(c,B.t,o);c.restore()}
 function fOn(k){return B.us.some(q=>!q.dead&&(q.k===k||q.k==='theketapang'&&B.defs[k]))}
 function ketNx(){const r=B.us.find(x=>!x.dead&&x.k==='rimba');if(r)return r;const d=B.defs.rimba;if(d&&d.fx&&d.fx.reviveAll&&B.us.some(x=>!x.dead&&x.k==='theketapang'))return{fx:d.fx};return null}
 function ketGhosts(){if(!B.defs.theketapang)return;const kk=kc();for(const k in S.inv){if(P[k]&&P[k].tier==='secret'&&!B.defs[k]){try{const d=built(k);Object.defineProperty(B.defs,k,{value:d,enumerable:false,configurable:true,writable:true});kk.ghostOn.push(k)}catch(e){}}}}
