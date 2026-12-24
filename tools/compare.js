@@ -6,8 +6,8 @@
  * Math.random and Date.now, then compares: a rich old-style save after reload, 400 Seed Pod pulls, nine seeded
  * battles (state after 900 steps), a Grove auto-plant plan, console errors and load time.
  * Needs Playwright (npm i -g playwright) and Chromium. Battle pixels are NOT compared: some drawing depends on
- * real time, so two runs of the SAME build already differ. Stage 159 (the World 20 final boss) can also differ
- * between two runs of one build; the other eight stages are deterministic. */
+ * real time, so two runs of the SAME build already differ. Stages 71 and 159 (a close fight and the World 20 final boss) can also differ
+ * between two runs of one build; the other stages are deterministic. */
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const OLD = path.resolve(process.argv[2]), NEW = path.resolve(process.argv[3]);

@@ -15,6 +15,6 @@ deliberate change.
    each is inside its own function scope, but it makes searching noisy.
 6. **Random home screen**: after World 10 the home screen picks the ascension menu or the normal one at random
    (plus the 15% Overture); this made screenshot comparisons noisy, not a bug.
-7. **Late-game battle nondeterminism**: in a seeded test, the World 20 final-boss stage (index 159) gives slightly
+7. **Late-game battle nondeterminism**: in a seeded test, stage 159 (the World 20 final boss) and sometimes stage 71 give slightly
    different results between two runs of the SAME build. Something in that fight uses real time. Not new.
 8. The Telegram SDK, Google Fonts and the github.io host name are hard-coded (see APK-NOTES.md).
