@@ -6008,7 +6008,7 @@ function settings(){const sw=(k,n,on)=>`<button class="btn ${on?'':'ghost'} smal
  document.querySelectorAll('.gqB').forEach(b=>b.onclick=()=>{S.gfx=b.dataset.q==='a'?null:+b.dataset.q;if(S.gfx==null)QL.wait=4000;save();try{fit()}catch(e){}settings()});document.querySelectorAll('.setSec').forEach(d=>d.addEventListener('toggle',()=>{window.setOpen=window.setOpen||{};window.setOpen[d.dataset.s]=d.open?1:0}));{const gm=document.getElementById('setGM');if(gm)gm.onclick=()=>{$('#modal').classList.remove('on');gMusicSheet()}}document.querySelectorAll('.setT').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(k==='psnd'){const g=gst();g.psnd=g.psnd===0?1:0;save();settings();return}if(k==='snd')S.snd^=1;else if(k==='legacy'||k==='perf')S[k]=S[k]?0:1;else S[k]=S[k]===0?1:0;save();settings();MUS.apply();if(k==='snd')play('confirm')});
  $('#vMus').oninput=e=>{S.vMus=e.target.value/100;MUS.vol()};$('#vMus').onchange=save;$('#vSfx').oninput=e=>{S.vSfx=e.target.value/100};$('#vSfx').onchange=e=>{save();play('tap')};
  $('#tutMenu').onclick=()=>{$('#modal').classList.remove('on');S.tutHome=0;save();menuTour()};
- $('#tut11').onclick=()=>{$('#modal').classList.remove('on');S.tut11=0;save();startBattle(0)};{const eb=document.getElementById('esB');if(eb)eb.onclick=()=>{$('#modal').classList.remove('on');esOpen(0)};const et=document.getElementById('esT');if(et)et.onclick=()=>{$('#modal').classList.remove('on');esTut(0)}}}
+ $('#tut11').onclick=()=>{$('#modal').classList.remove('on');S.tut11=0;save();startBattle(0)};{const eb=document.getElementById('esB');if(eb)eb.onclick=()=>{$('#modal').classList.remove('on');esOpen(0)};const et=document.getElementById('esT');if(et)et.onclick=()=>{$('#modal').classList.remove('on');ES.from='settings';esTut(0)}}}
 $('#snd').onclick=settings;
 /* ---------- coach marks (tutorials) ---------- */
 function coach(sel,text,opt={}){return new Promise(res=>{let ov=$('#coach');if(!ov){ov=document.createElement('div');ov.id='coach';document.getElementById('app').append(ov)}
@@ -13589,7 +13589,7 @@ function esOpen(first,force){
  if(ES.on||!(S.clr[159]||force))return;ES.on=true;
  let sec=document.getElementById('endscene');if(!sec){sec=document.createElement('section');sec.id='endscene';sec.className='screen';document.getElementById('grove').after(sec)}
  const go=()=>{if(!ES.on)return;try{ascFree()}catch(e){}show('endscene');MUS.want(null);
-  ES.h=RBEndScene.open({root:sec,base:'endscene/',q:Math.min(3,GQ()),vol:S.vMus,muted:!S.snd||S.mus===0,music:'ketapang-overture.mp3',openLink:esLink,onFail:esFail,onExit:()=>{ES.on=false;ES.h=null;S.endSeen=1;save();show('home');setTimeout(()=>esTut(0),450)}})};
+  ES.h=RBEndScene.open({root:sec,base:'endscene/',q:Math.min(3,GQ()),vol:S.vMus,muted:!S.snd||S.mus===0,music:'ketapang-overture.mp3',openLink:esLink,onFail:esFail,onExit:()=>{ES.on=false;ES.h=null;S.endSeen=1;save();show('home');ES.from='scene';setTimeout(()=>esTut(0),450)}})};
  if(window.RBEndScene)return go();
  const s=document.createElement('script');s.src='endscene/endscene.js';s.onload=go;s.onerror=esFail;document.head.appendChild(s)}
 /* the endgame tutorial: four short pages, each with a picture from the game, a badge for when it opens and reward chips; the detail is in a fold-out */
@@ -13605,10 +13605,10 @@ function esTut(i){
   more:'The Heartwood shop is on the Tree Rings screen. Wear an Ancient form or take it off whenever you like. The Ketapang\'s passives add to the real secrets already in your team or on the field.'},
  {end:1}];
  const p=pages[i],btns=[],dots=pages.map((_,n)=>n===i?'●':'○').join(' ');let body;
- if(p.end){body=`<div class="etW"><h2>Thank you for playing!</h2><p class="etLn">The plants made it home, and so did you.</p><p class="etLn">Cleared everything? Send @tcatappa a DM on Telegram to share your clear status!</p><p style="margin:4px 0"><a class="etDm" href="https://t.me/tcatappa" data-tg="1">Message @tcatappa</a></p><div class="etDots">${dots}</div></div>`}
+ if(p.end){body=`<div class="etW"><h2>Thank you for playing!</h2><p class="etLn">The plants made it home, and so did you.</p><p class="etLn">You cleared World 20! Send @tcatappa a DM on Telegram to share your clear status!</p><p style="margin:4px 0"><a class="etDm" href="https://t.me/tcatappa" data-tg="1">Message @tcatappa</a></p><div class="etDots">${dots}</div></div>`}
  else body=`<div class="etW"><span class="etBd ${p.bd[0]==='ok'?'etOk':'etWarn'}">${p.bd[1]}</span><h2>${p.h}</h2><img class="etPic" src="endscene/tut-${p.pic}.webp" alt=""><p class="etLn">${p.ln}</p><div class="etBest">${p.best}</div><div class="etCh">${p.ch.map(x=>'<span>'+x+'</span>').join('')}</div><details><summary>How it works</summary><p>${p.more}</p></details><div class="etDots">${dots}</div></div>`;
  if(i<pages.length-1)btns.push(['Next','alt',()=>esTut(i+1)]);else btns.push([ccOpen()?'Open Canopy Climb':'Done','alt',()=>{if(ccOpen())ccScreen()}]);
- if(i>0)btns.push(['Back','ghost',()=>esTut(i-1)]);else btns.push(['Skip','ghost',()=>{}]);
+ if(i>0)btns.push(['Back','ghost',()=>esTut(i-1)]);else btns.push(['Skip','ghost',()=>{}]);if(p.end)btns.push([ES.from==='settings'?'Done':'Main menu','ghost',()=>{}]);
  modal(body,btns)}
 if(/#endscene\b/.test(location.hash))setTimeout(()=>esOpen(0,true),1500);
 if(/#endtut\b/.test(location.hash))setTimeout(()=>esTut(0),1500);

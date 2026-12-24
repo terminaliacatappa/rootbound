@@ -49,7 +49,7 @@ function open(o){
 #esLoad small{font-size:13px;opacity:.65;color:#fff8ea;min-height:1.4em}`;
  document.head.appendChild(st);
  const el=document.createElement('div');el.id='esRoot';
- el.innerHTML='<canvas id="esCv"></canvas><div id="esThanks">Thanks for playing!<span>-tcatappa</span></div><div id="esDm">Cleared everything? Send <a href="https://t.me/tcatappa" id="esDmA">@tcatappa</a> a DM on Telegram to share your clear status!</div><div id="esHint">Drag to roll the circle. Pinch to zoom.</div><div id="esCtl"><button id="esZi" aria-label="Zoom in">+</button><button id="esZo" aria-label="Zoom out">&minus;</button><button id="esMus" aria-label="Music" aria-pressed="true">&#9835;</button></div><button id="esX" aria-label="Close">&#10005;</button><div id="esLoad"><h1>Rootbound</h1><p>The plants march home.</p><small id="esProg">Gathering the plants&hellip;</small></div>';
+ el.innerHTML='<canvas id="esCv"></canvas><div id="esThanks">Thanks for playing!<span>-tcatappa</span></div><div id="esDm">You cleared World 20! Send <a href="https://t.me/tcatappa" id="esDmA">@tcatappa</a> a DM on Telegram to share your clear status!</div><div id="esHint">Drag to roll the circle. Pinch to zoom.</div><div id="esCtl"><button id="esZi" aria-label="Zoom in">+</button><button id="esZo" aria-label="Zoom out">&minus;</button><button id="esMus" aria-label="Music" aria-pressed="true">&#9835;</button></div><button id="esX" aria-label="Close">&#10005;</button><div id="esLoad"><h1>Rootbound</h1><p>The plants march home.</p><small id="esProg">Gathering the plants&hellip;</small></div>';
  root.appendChild(el);
  const $=s=>el.querySelector(s);
  const cv=$('#esCv'),c=cv.getContext('2d',{alpha:false});
