@@ -412,7 +412,7 @@ window.rgInit=function(){
  let d=B.defs.regent;if(!d)try{d=built('regent')}catch(e){return}
  if(team&&innerWidth<=innerHeight){try{setZoom(Math.max(minZ,Math.min(Z,cw/(640*BASE))))}catch(e){}}
  const km=d.hp/P.regent.hp,mk2=k=>Object.assign({},P[k],{hp:Math.round(P[k].hp*km),atk:Math.round(P[k].atk*km)});
- B.rg={d,inTeam:team,awake:0,aw:0,rise:team?1:0,wound:0,pool:d.hp,hands:[],by:null,regDeployed:0,biteAt:1e9,bitten:0,awakeT:0,tHusk:NUM.huskT,tSlam:NUM.slamT,tPalm:NUM.palmT,sl:null,pm:null,mb:null,moonBite:0,flash:0,nap:0,
+ B.rg={dmK:'regent',d,inTeam:team,awake:0,aw:0,rise:team?1:0,wound:0,pool:d.hp,hands:[],by:null,regDeployed:0,biteAt:1e9,bitten:0,awakeT:0,tHusk:NUM.huskT,tSlam:NUM.slamT,tPalm:NUM.palmT,sl:null,pm:null,mb:null,moonBite:0,flash:0,nap:0,
   arms:{L:{cur:'cup',prev:null,bl:1},R:{cur:'claw',prev:null,bl:1}},kd:{huskling:mk2('huskling'),shadewalker:mk2('shadewalker'),redwing:mk2('redwing'),firstborn:mk2('firstborn')},baked:0,stat:{slams:0,palms:0,kids:0,bites:0,sleeps:0}};
  B.cds.regent=0;
 };
@@ -437,7 +437,8 @@ function startBite(R){R.bitten=1;R.mb={t:0,pcs:[],done:0,dark:0,chomp:0};R.stat.
  const hs=B.them.filter(h=>!h.dead),n=GQ()>=2?18:12;for(let i=0;i<n;i++){let x;if(hs.length&&rnd()<.7)x=hs[rnd()*hs.length|0].x+(rnd()-.5)*80;else x=EB+60+rnd()*(PB-EB-120);R.mb.pcs.push({x:Math.max(EB+30,Math.min(PB-30,x)),t0:2.0+i*(3.4/n)+rnd()*.1,fall:.8,done:0,a:rnd()*6})}}
 function pieceHit(R,p){const dmg=R.d.atk*7;pieceFx(p);if(potOf('regent')>=3){const q=rgKid('huskling',p.x);if(q){q.born=B.t;pop(q.x)}}for(const h of B.them){if(h.dead||Math.abs(h.x-p.x)>125)continue;const fin=h.def.final,bos=h.def.boss;hit(h,dmg+h.max*(fin?.01:bos?.03:.12),null,{noKb:1});if(!h.dead&&!fin&&!bos)push(h,60)}
  B.shake=Math.max(B.shake,.18);play('rgLd',110);B.fx.push({ring:1,x:p.x,y:GY-6,vx:0,vy:0,life:.6,r:125,col:'170,255,160'});if(GQ()>=2)for(let i=0;i<8;i++)B.fx.push({x:p.x+(rnd()-.5)*80,y:GY-rnd()*14,vx:(rnd()-.5)*140,vy:-50-rnd()*90,life:.7,col:i%2?'#b6ffb0':'#6fd070',r:2.4})}
-window.rgTick=function(dt){const R=B.rg;if(!R)return;const t=B.t;
+window.rgTick=function(dt){return dmAs('regent',()=>rgTick0(dt))};
+function rgTick0(dt){const R=B.rg;if(!R)return;const t=B.t;
  R.aw=Math.max(0,Math.min(1,R.aw+(R.awake?1:-1)*dt/1.2));if(R.rise<1&&(R.inTeam||R.awake))R.rise=Math.min(1,R.rise+dt/1.6);R.flash=Math.max(0,R.flash-dt*1.2);
  for(const s of['L','R']){const a=R.arms[s];if(a.bl<1)a.bl=Math.min(1,a.bl+dt/(a.dur||.35))}
  if(R.moonBite>0&&R.moonBite<1)R.moonBite=Math.min(1,R.moonBite+dt/.45);

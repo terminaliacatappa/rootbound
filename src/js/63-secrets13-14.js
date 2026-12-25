@@ -20,7 +20,7 @@ function twC(){return B.tw||(B.tw={waves:0,hurtHits:0,hurtDmg:0,healed:0,cooled:
 function hrC(){return B.hr||(B.hr={spears:0,hits:0,dmg:0,burns:0,reflect:0,volleys:0})}
 function twWave(x,o){(B.tws||(B.tws=[])).push(Object.assign({x,band:SEC13.tw.band,speed:SEC13.tw.speed,hit:new Set(),life:0},o));twC().waves++}
 function twHurtPct(h,pct,boss,min,cap){const f=h.def.final?.5:h.def.boss?boss/pct:1;let d=h.max*pct/100*(h.def.final?.5:h.def.boss?boss/pct:1);if(!h.def.boss&&!h.def.final){d=Math.max(min||0,d);if(cap)d=Math.min(cap,d)}return d}
-function twPass(w,dt){if(w.owner){const o=DM.k,c=DM.c;DM.k=dmKey(w.owner);try{return twPass0(w,dt)}finally{DM.k=o;DM.c=c}}return twPass0(w,dt)}
+function twPass(w,dt){return dmAs(w.owner?dmKey(w.owner):dmHost('tidewalker'),()=>twPass0(w,dt))}
 function twPass0(w,dt){const x0=w.x;w.x-=w.speed*dt;w.life+=dt;const c=twC();
  for(const h of B.them){if(h.dead||h.husk||w.hit.has(h))continue;if(h.x<=x0+w.band&&h.x>=w.x){w.hit.add(h);const d=Math.min(h.max*SEC13.tw.cap/100,twHurtPct(h,w.hurt,w.boss,w.min,w.capAtk&&w.atk?w.capAtk*w.atk:0));hit(h,d,null,{noKb:1,noShield:1,quiet:1});c.hurtHits++;c.hurtDmg+=d}}
  for(const q of B.us){if(q.dead||q.husk||q.owner||q.def.comp||q===w.owner||w.healed.has(q))continue;if(q.x<=x0+w.band&&q.x>=w.x){w.healed.add(q);if(q.burn>0)c.cooled++;const a=q.max*w.heal/100;c.healed+=a;healFx(q,a)}}}
