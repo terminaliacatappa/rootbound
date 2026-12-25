@@ -489,7 +489,7 @@ window.rgDeployBtn=function(u){const R=B.rg;if(!R||B.over||B.paused)return;
  if(B.mods.budget&&u.cost>B.mods.budget){play('poor',250);float(PB-80,GY-150,'Over budget!','#c43a2a');return}
  if(R.awake){play('poor',250);float(PB-80,GY-150,'Limited: only 1 '+(P.regent.sn||P.regent.n),'#a83a2a');return}
  if(B.water<u.cost||(B.cds.regent||0)>0){play('poor',250);return}
- B.water-=ccPay(u);B.cds.regent=u.cd;fnEv('plant');play('seed',60);R.regDeployed=1;rgWake('deploy');if(!B.auto)B.rec.push([B.t,'regent']);return true};
+ B.water-=ccPay(u);B.cds.regent=u.cd;fnEv('plant');play('seed',60);R.regDeployed=1;try{stUse('regent')}catch(e){}rgWake('deploy');if(!B.auto)B.rec.push([B.t,'regent']);return true};
 window.rgKet=function(){const R=B.rg;if(!R)return;if(!R.bitten)R.biteAt=Math.min(R.biteAt,B.t+NUM.bite);if(!R.awake)rgWake('ket');else{float(PB-300,GY-210,'The Ketapang answers. The broods come twice as fast.','#8affb0')}};
 window.rgBiteNow=function(){const R=B.rg;if(!R)return;if(!R.awake)rgWake('deploy');R.biteAt=B.t};
 /* ----- screen passes (drawn in true screen space, plants face right) ----- */
