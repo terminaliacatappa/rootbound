@@ -28,7 +28,7 @@ function esStats(){
  const st=S.st,since=st&&st.since?new Date(st.since).toISOString().slice(0,10):'',fmt=t=>{const m=Math.round(t/60);return m<1?'under 1 min':m<60?m+' min':Math.floor(m/60)+' h '+(m%60)+' m'},nm=k=>(P[k]&&(P[k].sn||P[k].n))||k;
  const all=CARDS.filter(k=>hasArt(k)),unl=all.filter(k=>S.inv[k]).length;
  let rs=0;const rc={};for(const k in S.recs||{}){const r=S.recs[k];rs+=r.secs||0;for(const p of r.team||[])rc[p]=(rc[p]||0)+1}
- const o={unl:unl,tot:all.length,wins:S.wins||0,losses:S.losses||0,time:'',fav:''};
+ const o={unl:unl,tot:all.length,wins:S.wins||0,losses:S.losses||0,time:'',fav:'',climb:S.cc&&S.cc.best>0?'Canopy Climb: highest floor '+S.cc.best:''};
  const ct=st?st.t||0:0;
  if(ct>=60)o.time='Time in battle '+fmt(ct)+' (real time, counted since '+since+')';else if(rs>=60)o.time='Not counted before '+(since||'this update')+'. Saved Auto runs: '+fmt(rs)+' of game time';
  let uk=null,un=0,ut=0;if(st&&st.use)for(const k in st.use){ut+=st.use[k];if(st.use[k]>un){un=st.use[k];uk=k}}
@@ -48,11 +48,12 @@ function esCard(){
  line('Rootbound',110,64,700,'#fff8ea');
  line('World 20 cleared!',H-640,104,700,'#fff8ea');
  line((nm?nm+'  ·  ':'')+(id?'Telegram ID '+id:'Browser player'),H-540,54,600,'#fff8ea');
- line(worlds+' of 20 worlds  ·  '+stages+' of 160 stages  ·  '+hard+' Hard',H-455,40,500,'#e8dcc0');
- line('Plants unlocked '+ST.unl+' of '+ST.tot+'  ·  Wins '+ST.wins+'  ·  Losses '+ST.losses,H-390,40,500,'#e8dcc0');
- line(ST.time,H-325,38,500,'#e8dcc0');
- line(ST.fav,H-260,38,500,'#e8dcc0');
- line(now.toISOString().slice(0,10),H-175,36,500,'#cdbf9f');
+ line(worlds+' of 20 worlds  ·  '+stages+' of 160 stages  ·  '+hard+' Hard',H-470,40,500,'#e8dcc0');
+ line('Plants unlocked '+ST.unl+' of '+ST.tot+'  ·  Wins '+ST.wins+'  ·  Losses '+ST.losses,H-410,40,500,'#e8dcc0');
+ line(ST.climb,H-350,38,500,'#e8dcc0');
+ line(ST.time,H-290,38,500,'#e8dcc0');
+ line(ST.fav,H-230,38,500,'#e8dcc0');
+ line(now.toISOString().slice(0,10),H-165,36,500,'#cdbf9f');
  line('Thanks for playing! -tcatappa',H-90,46,600,'#fff8ea');
  const url=cv.toDataURL('image/jpeg',.9),txt=esTxt(),chat='https://t.me/tcatappa?text='+encodeURIComponent(txt);
  const say=t=>{const e=document.querySelector('.etLn');if(e)e.textContent=t};
@@ -68,7 +69,7 @@ function esTut(i){
  if(!document.getElementById('esTutCss')){const st=document.createElement('style');st.id='esTutCss';st.textContent='.etW{display:flex;flex-direction:column;gap:7px;text-align:center}.etW h2{margin:0;font-size:26px}.etBd{align-self:center;font-size:12px;font-weight:700;border-radius:12px;padding:2px 12px}.etOk{background:#cfe9c0;color:#26561a}.etWarn{background:#f6e2a8;color:#6a4a00}.etPic{width:100%;border-radius:10px;display:block}.etLn{margin:0;font-size:14px;line-height:1.25}.etBest{background:#f6c445;color:#3a2a00;border-radius:10px;padding:6px 10px;font-weight:700;font-size:15px;line-height:1.25}.etCh{display:flex;flex-wrap:wrap;gap:5px;justify-content:center}.etCh span{background:#efe3c8;border-radius:12px;padding:3px 9px;font-size:13px;font-weight:600}.etW details{text-align:left;font-size:13px}.etW summary{cursor:pointer;font-weight:700;text-align:center}.etW details p{margin:6px 0 0;line-height:1.3}.etDots{font-size:11px;letter-spacing:3px;opacity:.55}.etDm{display:inline-block;background:#2f6fd0;color:#fff;border-radius:10px;padding:8px 16px;font-weight:700;text-decoration:none}';document.head.appendChild(st)}
  const rings=RINGS.map((r,n)=>`${n+1}. <b>${r[0]}</b>`).join(', ');
  const pages=[
- {h:'Canopy Climb',bd:['ok','Open now'],pic:1,ln:'Climb floor after floor with 3 Branches. Win to go up. Lose one and a Branch falls.',best:'🏅 Floor 100: 300 🪵 Heartwood and the title Emergent',ch:['🌱 up to 300 a floor','💧 2 a floor','🪵 1 a floor','📅 Daily: double 🪵','🏁 Floor 10: 5,000 🌱'],
+ {h:'Canopy Climb',bd:['ok','Open now'],pic:1,ln:'Climb floor after floor with 3 Branches. Win to go up. Lose one and a Branch falls.',best:'🏅 Floor 100: 300 🪵 Heartwood and the title Emergent, plus 100,000 Seeds (1,000 pulls) once a week. After 100 the humans grow much faster, with a reward every 25 floors',ch:['🌱 up to 300 a floor','💧 2 a floor','🪵 1 a floor','📅 Daily: double 🪵','🏁 Floor 10: 5,000 🌱'],
   more:'The button is on the main menu. Every 5 floors you pick 1 of 3 blessings that last the whole run. Every 10th floor is a Guardian floor with a final boss: it saves a checkpoint, pays 20 Dewdrops and, the first time, 10 Heartwood. Seeds per floor are 60 plus 2 per floor. Floor 25 pays 30 Heartwood and floor 50 pays 100. The Daily Climb is the same climb for everyone, and a new day starts at 00:00 Singapore time.'},
  {h:'Tree Rings',bd:['warn','Opens after your first Hard world clear'],pic:2,ln:'Replay a world\'s Hard last stage with new enemy rules, five rings deep.',best:'🪵 Ring 5 first clear: 50 Heartwood',ch:['🪵 Ring N: 10 x N','📆 Ring Trial: 30 🪵 + 5 💧','💧 First Hard clear: 8+'],
   more:'Turn on Hard mode at the top of the stage list and clear stage 8 of any world. That world\'s Tree Rings open, and a Tree Rings button shows on the Canopy Climb screen. Each ring stacks new rules on the one before: '+rings+'. A star challenge pays 50% more Heartwood. The Ring Trial picks one world and ring a week from worlds where you cleared Ring 1, and resets Monday 00:00 Singapore time.'},
