@@ -26,15 +26,21 @@ function ccOffer(f,seed,rr){const r=ccRng(seed*57+f*13+(rr||0)*7),have=Object.fr
 const ccLabel=f=>{const L=Math.ceil(f/10),i=(f-1)%10+1;return `Floor ${f}, Layer ${L}: ${CCWN[(L-1)%20+1]}`};
 function ccShare(){const c=ccS(),R=c.run||c.last;return `Rootbound ${R&&R.daily?'Daily '+(''+R.seed).replace(/^(\d{4})(\d\d)(\d\d)$/,'$1-$2-$3'):'Canopy Climb'}: floor ${R?R.f:c.best}`}
 function ccCopy(t){try{navigator.clipboard.writeText(t);float((EB+PB)/2,GY-200,'Copied','#fff')}catch(e){}}
-function ccScreen(){ccSync();const c=ccS(),R=c.run,today=ccToday(),dOk=c.daily.d!==today||!c.daily.ran,ck=[];for(let g=10;g<=c.ck;g+=10)ck.push(g);
+/* Build 36.51: finishing floor 100 on a run that started at floor 1 pays 100,000 Seeds (1,000 pulls) once per week (resets Monday 00:00 Singapore time, same clock as the Daily Climb). Every 25 floors after 100 pays 10,000 Seeds + 100 Heartwood once per account (flags s125..). Players already at floor 100+ are paid when they open the Climb screen (ccBackPay(null,1)). */
+function ccWeek(){ccToday();const c=ccS(),t=Math.max(Date.now()+(c.off||0),c.seen||0);return Math.floor((Math.floor((t+8*36e5)/864e5)+3)/7)}
+function ccWeekLeft(){const c=ccS(),t=Math.max(Date.now()+(c.off||0),c.seen||0),d=Math.floor((t+8*36e5)/864e5),n=7-((d+3)%7),h=Math.max(0,Math.ceil(((d+n)*864e5-8*36e5-t)/36e5));return h>=24?Math.floor(h/24)+' day'+(Math.floor(h/24)===1?'':'s'):h+' hour'+(h===1?'':'s')}
+function ccWeekly(got){const c=ccS(),w=ccWeek();if(c.wk===w)return null;c.wk=w;S.seeds+=100000;if(got)got.seeds+=100000;return 'Weekly floor 100 reward: 100,000 Seeds (1,000 pulls)'}
+function ccBackPay(got,screen){const c=ccS(),out=[];if(screen&&c.best>=100){const m=ccWeekly(got);if(m)out.push(m)}
+ for(let fl=125;fl<=c.best;fl+=25){const k='s'+fl;if(!c.ms[k]){c.ms[k]=1;S.seeds+=10000;c.hw+=100;if(got){got.seeds+=10000;got.hw+=100}out.push('Floor '+fl+': 10,000 Seeds and 100 Heartwood')}}if(out.length)save();return out}
+function ccScreen(){ccSync();const c=ccS(),notes=[],bp=ccBackPay(null,1);if(bp.length)notes.push('<p><b>Canopy Climb rewards paid:</b><br>'+bp.join('<br>')+'</p>');if(c.run&&c.run.f>101){const o=c.run.f;c.run.f=101;c.run.pend=null;c.run.pq=[];c.run.live=0;c.run.ab=0;save();notes.push('<p>Floors past 100 are much harder now, so your saved run moved from floor '+o+' back to floor 101. You keep your Branches and blessings, and your best floor.</p>')}const R=c.run,today=ccToday(),dOk=c.daily.d!==today||!c.daily.ran,ck=[];for(let g=10;g<=Math.min(c.ck,100);g+=10)ck.push(g);
  const btns=[];
  if(R)btns.push(['Continue run (floor '+R.f+')','',()=>ccIntro()]);
  btns.push(['Start run (floor 1)','alt',()=>ccBegin(0,false)]);
  if(dOk)btns.push(['Daily Climb (double Heartwood)','alt',()=>ccBegin(0,true)]);
  if(ck.length)btns.push(['Start at a checkpoint','ghost',()=>ccCk()]);
  if(S.tr||Object.keys(S.hclr||{}).length)btns.push(['Tree Rings and Heartwood shop','alt',()=>ringScreen()]);btns.push(['Back','ghost',()=>{}]);
- modal(`<h2>Canopy Climb</h2><p>Climb floor after floor with three Branches. Win a floor to keep going, lose one and a Branch falls. Every 5 floors you pick a blessing.</p><p><b>Best floor ${c.best}</b> · Checkpoint ${c.ck||'none'} · Heartwood ${c.hw}${c.title?' · Title: Emergent':''}</p>${R?`<p class="sm">A run is saved at floor ${R.f} with ${R.br} Branch${R.br===1?'':'es'}.</p>`:''}<p class="sm">Daily Climb today: ${c.daily.d===today&&c.daily.ran?'best floor '+c.daily.best+' (done)':'not played yet'}.</p>`,btns)}
-function ccCk(){const c=ccS(),btns=[];for(let g=10;g<=c.ck&&btns.length<12;g+=10)btns.push(['Floor '+(g+1),'alt',(x=>()=>ccBegin(x,false))(g)]);btns.push(['Back','ghost',()=>ccScreen()]);modal(`<h2>Checkpoints</h2><p>Start a new run just after a Guardian floor. You pick the blessings you would have had, then climb with 3 Branches.</p>`,btns)}
+ modal(`<h2>Canopy Climb</h2>${notes.join('')}<p>Climb floor after floor with three Branches. Win a floor to keep going, lose one and a Branch falls. Every 5 floors you pick a blessing.</p><p><b>Best floor ${c.best}</b> · Checkpoint ${c.ck||'none'} · Heartwood ${c.hw}${c.title?' · Title: Emergent':''}</p>${R?`<p class="sm">A run is saved at floor ${R.f} with ${R.br} Branch${R.br===1?'':'es'}.</p>`:''}<p class="sm">Weekly floor 100 reward (100,000 Seeds, start from floor 1): ${c.wk===ccWeek()?'claimed, resets in '+ccWeekLeft():'open'}.</p><p class="sm">Daily Climb today: ${c.daily.d===today&&c.daily.ran?'best floor '+c.daily.best+' (done)':'not played yet'}.</p>`,btns)}
+function ccCk(){const c=ccS(),btns=[];for(let g=10;g<=Math.min(c.ck,100)&&btns.length<12;g+=10)btns.push(['Floor '+(g+1),'alt',(x=>()=>ccBegin(x,false))(g)]);btns.push(['Back','ghost',()=>ccScreen()]);modal(`<h2>Checkpoints</h2><p>Start a new run just after a Guardian floor. You pick the blessings you would have had, then climb with 3 Branches.</p>`,btns)}
 function ccBegin(ckF,daily){const c=ccS(),seed=daily?ccToday():Math.floor(Math.random()*1e9);
  const go=(xb)=>{if(xb)c.hw-=10;c.run={f:ckF+1,br:3+(xb?1:0),bless:[],seed,daily:!!daily,ck:ckF,got:{seeds:0,dew:0,hw:0},fl:0};c.runs++;if(daily){if(c.daily.d!==seed)c.daily.best=0;c.daily.d=seed;c.daily.ran=1}save();ccMissed(ckF/5,1)};
  if(c.hw>=10)modal(`<h2>Extra Branch?</h2><p>Spend 10 Heartwood to start with 4 Branches instead of 3. You have ${c.hw}.</p>`,[['Buy extra Branch','alt',()=>go(1)],['No, start now','',()=>go(0)]]);else go(0)}
@@ -54,12 +60,8 @@ function ccGo(){const R=ccS().run;CCRW=ccRng(R.seed*31+R.f*7+1);if(R.live===R.f)
 function ccReward(f){const c=ccS(),R=c.run,g=(f%10===0),first=g&&f>c.ck,dm=R.daily?2:1;const sd=Math.min(300,60+2*f),dw=2+(g?20:0),hw=(1+(first?10:0))*dm;
  S.seeds+=sd;wst().dew+=dw;c.hw+=hw;R.got.seeds+=sd;R.got.dew+=dw;R.got.hw+=hw;R.fl++;fnEv('win');fnEv('floor');fnEv('floorTo',f);if(g)c.ck=Math.max(c.ck,f);c.best=Math.max(c.best,f);if(R.daily)c.daily.best=Math.max(c.daily.best,f);
  const ms=[];const M=(fl,txt,fn)=>{if(c.best>=fl&&!c.ms[fl]){c.ms[fl]=1;fn();ms.push(txt)}};
- M(10,'Floor 10 reward: 5,000 Seeds',()=>{S.seeds+=5000;R.got.seeds+=5000});M(25,'Floor 25 reward: 30 Heartwood',()=>{c.hw+=30;R.got.hw+=30});M(50,'Floor 50 reward: 100 Heartwood',()=>{c.hw+=100;R.got.hw+=100});M(100,'Floor 100 reward: 300 Heartwood, 30,000 Seeds and the title Emergent',()=>{c.hw+=300;R.got.hw+=300;c.title=1;S.seeds+=30000;R.got.seeds+=30000});
- /* Build 36.51: extra Seeds so floors 1 to 100 add up to about 100,000 Seeds (1,000 pulls). Separate flags s25.. so players who passed these floors earlier are paid once on their next win. */
- const SB=(fl,n)=>{const k='s'+fl;if(c.best>=fl&&!c.ms[k]){c.ms[k]=1;S.seeds+=n;R.got.seeds+=n;ms.push('Floor '+fl+' reward: '+n.toLocaleString('en-US')+' Seeds')}};
- SB(25,10000);SB(50,20000);SB(75,20000);
- for(let fl=125;fl<=c.best;fl+=25){const k='s'+fl;if(!c.ms[k]){c.ms[k]=1;S.seeds+=10000;c.hw+=100;R.got.seeds+=10000;R.got.hw+=100;ms.push('Floor '+fl+' reward: 10,000 Seeds and 100 Heartwood')}}
-
+ M(10,'Floor 10 reward: 5,000 Seeds',()=>{S.seeds+=5000;R.got.seeds+=5000});M(25,'Floor 25 reward: 30 Heartwood',()=>{c.hw+=30;R.got.hw+=30});M(50,'Floor 50 reward: 100 Heartwood',()=>{c.hw+=100;R.got.hw+=100});M(100,'Floor 100 reward: 300 Heartwood and the title Emergent',()=>{c.hw+=300;R.got.hw+=300;c.title=1});
+ if(f===100&&R.ck===0){const m=ccWeekly(R.got);if(m)ms.push(m)}for(const m of ccBackPay(R.got))ms.push(m);
  return{sd,dw,hw,ms}}
 function ccEnd(win){const c=ccS(),R=c.run;if(!R)return;R.live=0;R.ab=0;MUS.want(null);const f=R.f;
  if(win){play('win');const secs=B.t||0,n=ccSkipN(secs),r=ccReward(f),ofs=[];for(let k=1;k<=n;k++){const q=ccReward(f+k);r.sd+=q.sd;r.dw+=q.dw;r.hw+=q.hw;r.ms.push(...q.ms)}for(let g=f;g<=f+n;g++)if(g%5===0)ofs.push(g);R.f=f+n+1;const need=ofs.length>0;R.pend=need?{of:ofs[0],rr:0}:null;R.pq=ofs.slice(1);save();const tm=ccTm(secs),sk=n?`Cleared in ${tm}: ${n} floors skipped (${f+1} to ${f+n}).`:'';
