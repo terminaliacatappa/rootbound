@@ -55,9 +55,13 @@ function esCard(){
  line(now.toISOString().slice(0,10),H-175,36,500,'#cdbf9f');
  line('Thanks for playing! -tcatappa',H-90,46,600,'#fff8ea');
  const url=cv.toDataURL('image/jpeg',.9),txt=esTxt(),chat='https://t.me/tcatappa?text='+encodeURIComponent(txt);
- modal(`<div class="etW"><img class="etPic" src="${url}" alt="Clear card" style="max-height:330px;object-fit:contain"><p class="etLn">This is exactly what gets sent. If sharing does not open, press and hold the picture to save it, then open the chat.</p></div>`,[
-  ['Share the card','alt',()=>{cv.toBlob(async b=>{const f=new File([b],'rootbound-clear.jpg',{type:'image/jpeg'});try{if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],text:txt});else{const p=document.querySelector('.etLn');if(p)p.textContent='Sharing a picture is not available here. Press and hold the picture to save it, then tap Open chat.'}}catch(e){}},'image/jpeg',.9)}],
-  ['Open chat with message','alt',()=>esLink(chat)],
+ const say=t=>{const e=document.querySelector('.etLn');if(e)e.textContent=t};
+ const pngP=()=>new Promise((ok,no)=>cv.toBlob(b=>b?ok(b):no(new Error('png')),'image/png'));
+ const copyOpen=()=>{try{if(!(navigator.clipboard&&window.ClipboardItem))throw 0;navigator.clipboard.write([new ClipboardItem({'image/png':pngP()})]).then(()=>{say('Card copied. In the chat, press and hold the message box and choose Paste, then send.');setTimeout(()=>esLink(chat),900)},()=>say('Copying a picture is not allowed here. Use Share the card, or press and hold the picture to save it.'))}catch(e){say('Copying a picture is not available here. Use Share the card, or press and hold the picture to save it.')}};
+ modal(`<div class="etW"><img class="etPic" src="${url}" alt="Clear card" style="max-height:230px;object-fit:contain"><p class="etLn">A Telegram link cannot carry a picture. Tap Copy card, then paste it in the chat (press and hold the message box). Or use Share the card and pick Telegram.</p></div>`,[
+  ['Copy card, then open chat','alt',copyOpen],
+  ['Share the card','alt',()=>{cv.toBlob(async b=>{const f=new File([b],'rootbound-clear.jpg',{type:'image/jpeg'});try{if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],text:txt});else say('Sharing a picture is not available here. Use Copy card, or press and hold the picture to save it.')}catch(e){}},'image/jpeg',.9)}],
+  ['Open chat (text only)','ghost',()=>esLink(chat)],
   ['Back','ghost',()=>{$('#modal').classList.remove('on');if(ES.ct)esTut(3)}]])}
 /* the endgame tutorial: four short pages, each with a picture from the game, a badge for when it opens and reward chips; the detail is in a fold-out */
 function esTut(i){
