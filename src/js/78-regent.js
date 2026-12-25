@@ -403,7 +403,12 @@ DRAW.rghand=()=>{};
 const TAU=Math.PI*2,rnd=Math.random;
 const NUM={huskT:10,slamT:12,palmT:15,growH:15,growS:30,bite:60,nap:20,slamR:230,hold:1.5};
 const alive=R=>B.us.filter(q=>q.owner===R&&!q.dead&&!q.rgH);
+/* potential makes the slam come sooner and hit harder and makes the children hit much harder; the number of children is the same at every potential */
+const rgP=()=>Math.min(7,potOf('regent')||0);
+const slamCd=()=>NUM.slamT-.5*rgP(),palmCd=()=>NUM.palmT;
 const kidCap=()=>GQ()>=2?30:20;
+const BROOD=[['huskling','huskling','redwing','huskling','shadewalker','huskling','redwing','huskling'],['huskling','huskling','shadewalker'],['redwing','redwing','shadewalker','huskling'],['huskling','huskling','huskling','shadewalker','shadewalker','redwing']];
+const broodQ=()=>BROOD[0].slice();
 function vw0(){return cw/sc}
 function viewNow(){return REG.view(cw,ch,oy,sc,B.cam,cw/sc)}
 function setArm(R,side,st,dur){const a=R.arms[side];if(a.cur===st)return;a.prev=a.cur;a.cur=st;a.bl=0;a.dur=dur||.35}
@@ -411,7 +416,7 @@ window.rgInit=function(){
  B.rg=null;const own=S.inv&&S.inv.regent,team=!!(B.defs&&B.defs.regent);if(!team&&!own)return;
  let d=B.defs.regent;if(!d)try{d=built('regent')}catch(e){return}
  if(team&&innerWidth<=innerHeight){try{setZoom(Math.max(minZ,Math.min(Z,cw/(640*BASE))))}catch(e){}}
- const km=d.hp/P.regent.hp,mk2=k=>Object.assign({},P[k],{hp:Math.round(P[k].hp*km),atk:Math.round(P[k].atk*km)});
+ const km=d.hp/P.regent.hp,mk2=k=>Object.assign({},P[k],{hp:Math.round(P[k].hp*km),atk:Math.round(P[k].atk*km*(1.3+.4*rgP()+(rgP()>=7?3:0)))});
  B.rg={dmK:'regent',d,inTeam:team,awake:0,aw:0,rise:team?1:0,wound:0,pool:d.hp,hands:[],by:null,regDeployed:0,biteAt:1e9,bitten:0,awakeT:0,tHusk:NUM.huskT,tSlam:NUM.slamT,tPalm:NUM.palmT,sl:null,pm:null,mb:null,moonBite:0,flash:0,nap:0,
   arms:{L:{cur:'cup',prev:null,bl:1},R:{cur:'claw',prev:null,bl:1}},kd:{huskling:mk2('huskling'),shadewalker:mk2('shadewalker'),redwing:mk2('redwing'),firstborn:mk2('firstborn')},baked:0,stat:{slams:0,palms:0,kids:0,bites:0,sleeps:0}};
  B.cds.regent=0;
@@ -429,7 +434,7 @@ function rgKid(key,x){const R=B.rg;if(alive(R).length>=kidCap())return null;cons
 function pop(x,col){for(let i=0;i<6;i++)B.fx.push({leaf:1,x:x+(rnd()-.5)*30,y:GY-10-rnd()*40,vx:(rnd()-.5)*60,vy:-30-rnd()*40,life:.9,col:i%2?'#b8401f':'#2f7a36',rot:rnd()*6})}
 function upgrade(q,key){const R=B.rg,f=q.hp/q.max,d=R.kd[key];q.k=key;q.def=d;q.fx=d.fx||{};q.max=d.hp;q.hp=Math.max(1,d.hp*f);q.atk=d.atk;q.rng=d.rng;q.spd=d.spd;q.rate=d.rate;q.big=d.big;q.area=d.area;q.rgK=key;q.born2=B.t;q.scl=0;q.grow=1;pop(q.x);B.fx.push({ring:1,x:q.x,y:GY-6,vx:0,vy:0,life:.6,r:60,col:'150,255,150'});if(key==='firstborn'||B.t-(R.lastGF||-9)>1.6){R.lastGF=B.t;float(q.x,GY-(d.hb||60)-14,key==='firstborn'?'The Firstborn!':'It grows','#9fe0a0')};play(key==='firstborn'?'rgFb':'seed',60)}
 function pickCrowd(){const hs=B.them.filter(h=>!h.dead&&h.x>EB+10&&h.x<PB);if(!hs.length)return null;let best=null,bn=-1;for(const h of hs){let n=0;for(const o of hs)if(Math.abs(o.x-h.x)<NUM.slamR*.8)n+=1+(o.def.boss||o.def.final?3:0)+(o.big?1:0);if(n>bn||n===bn&&best&&h.x>best.x){bn=n;best=h}}return best.x}
-function slamHit(R,x){const d=R.d,dmg=d.atk*5;let n=0;for(const h of B.them){if(h.dead||Math.abs(h.x-x)>NUM.slamR)continue;const fin=h.def.final,bos=h.def.boss;hit(h,dmg+h.max*(fin?.012:bos?.03:.1),null,{noKb:1});n++;if(h.dead)continue;if(fin)h.x=Math.max(EB+40,h.x-70);else push(h,bos?150:h.big?210:320)}
+function slamHit(R,x){const d=R.d,dmg=d.atk*8*(1+.3*rgP()+(rgP()>=7?3:0));let n=0;for(const h of B.them){if(h.dead||Math.abs(h.x-x)>NUM.slamR)continue;const fin=h.def.final,bos=h.def.boss;hit(h,dmg+h.max*(fin?.012:bos?.03:rgP()>=7?.15:.1),null,{noKb:1});n++;if(h.dead)continue;if(fin)h.x=Math.max(EB+40,h.x-70);else push(h,bos?150:h.big?210:320)}
  B.shake=.55;B.hs=Math.max(B.hs||0,.06);play('rgS',200);for(let i=0;i<3;i++)B.fx.push({ring:1,x:x,y:GY-6,vx:0,vy:0,life:.7+i*.12,r:NUM.slamR*(1+i*.35),col:i?'150,255,150':'230,200,140'});
  for(let i=0;i<(GQ()>=2?22:8);i++)B.fx.push({x:x+(rnd()-.5)*NUM.slamR*1.6,y:GY-rnd()*20,vx:(rnd()-.5)*160,vy:-60-rnd()*120,life:.8,col:i%2?'#6a4a30':'#8a7a5a',r:2.8});
  for(let i=0;i<10;i++)B.fx.push({leaf:1,x:x+(rnd()-.5)*200,y:GY-30-rnd()*50,vx:(rnd()-.5)*80,vy:-20-rnd()*40,life:1.2,col:i%2?'#b8401f':'#dc6a2e',rot:rnd()*6});return n}
@@ -461,7 +466,7 @@ function rgTick0(dt){const R=B.rg;if(!R)return;const t=B.t;
  if(R.mb){const m=R.mb;m.t+=dt;m.dark=m.t<7.2?Math.min(1,m.t/1.4):Math.max(0,(8.4-m.t)/1.2);if(m.t>=1.0&&!m.chomp){m.chomp=1;R.moonBite=.01;B.shake=Math.max(B.shake,.35);play('rgBt',200);R.flash=1}if(m.t>=2.0&&R.arms.R.cur==='bite')setArm(R,'R','claw',.8);for(const p of m.pcs){if(!p.snd&&m.t>=p.t0){p.snd=1;play('rgFl',160)}if(!p.done&&m.t>=p.t0+p.fall){p.done=1;pieceHit(R,p)}}if(m.t>8.4)R.mb=null}
  /* slam: the left arm rises out of the frame, then a hand falls on the biggest crowd */
  R.tSlam-=dt;
- if(!R.sl&&!R.pm&&!R.mb&&R.tSlam<=0){const x=pickCrowd();if(x!=null&&x>=B.cam-20&&x<=B.cam+cw/sc+20){R.sl={t:0,x,hit:0};R.tSlam=NUM.slamT;R.stat.slams++;play('rgUp',100);setArm(R,'R','up',.8)}else R.tSlam=.5}
+ if(!R.sl&&!R.pm&&!R.mb&&R.tSlam<=0){const x=pickCrowd();if(x!=null&&x>=B.cam-20&&x<=B.cam+cw/sc+20){R.sl={t:0,x,hit:0};R.tSlam=slamCd();R.stat.slams++;play('rgUp',100);setArm(R,'R','up',.8)}else R.tSlam=.5}
  if(R.sl){const s=R.sl;s.t+=dt;if(s.t>=.85&&R.arms.R.cur==='up')setArm(R,'R','reach',.3);if(s.t<.85){const x=pickCrowd();if(x!=null)s.x=x}
   if(s.t>=1.18&&!s.hit){s.hit=1;slamHit(R,s.x);s.hand=rgHand(s.x,R.pool-R.wound)}
   if(s.hand&&s.t<2.9)s.hand.x=s.x;
@@ -469,12 +474,12 @@ function rgTick0(dt){const R=B.rg;if(!R)return;const t=B.t;
   if(s.t>=3.4){if(s.hand)rgKillHand(s.hand);R.sl=null;setArm(R,'R','claw',.5)}}
  /* open palm: the right hand lies on the lane and a brood walks off it */
  R.tPalm-=dt*f;
- if(!R.pm&&!R.sl&&!R.mb&&R.tPalm<=0){if(alive(R).length<kidCap()-3){R.pm={t:0,q:['huskling','huskling','redwing','huskling','shadewalker','huskling','redwing','huskling'],n:0,hand:null};R.tPalm=NUM.palmT;R.stat.palms++;play('rgPm',100);setArm(R,'R','palm')}else R.tPalm=1.5}
+ if(!R.pm&&!R.sl&&!R.mb&&R.tPalm<=0){if(alive(R).length<kidCap()-3){R.pm={t:0,q:broodQ(),n:0,hand:null};R.tPalm=palmCd();R.stat.palms++;play('rgPm',100);setArm(R,'R','palm')}else R.tPalm=1.5}
  if(R.pm){const p=R.pm,v=R.v;p.t+=dt*f;
   if(v){p.x=B.cam+(cw-(v.sx+(870-700)*v.k))/v.sc}
   if(p.t>=.6&&!p.hand&&p.x!=null){p.hand=rgHand(p.x,R.pool-R.wound)}
   if(p.hand&&!p.hand.dead)p.hand.x=p.x;
-  if(p.t>=.9&&p.n<p.q.length&&p.x!=null&&p.t>=.9+p.n*.3){const k=p.q[p.n++];const q=rgKid(k,p.x+(rnd()-.5)*40);if(q){pop(q.x);play('rgBi',60);if(k==='redwing')q.y=(rnd()-.5)*10}}
+  if(p.t>=.9&&p.n<p.q.length&&p.x!=null&&p.t>=.9+p.n*Math.min(.3,2.2/p.q.length)){const k=p.q[p.n++];const q=rgKid(k,p.x+(rnd()-.5)*40);if(q){pop(q.x);play('rgBi',60);if(k==='redwing')q.y=(rnd()-.5)*10}}
   if(p.t>=3.2&&p.hand&&!p.hand.dead){rgKillHand(p.hand);p.hand=null;setArm(R,'R','claw')}
   if(p.t>=3.8){if(p.hand)rgKillHand(p.hand);R.pm=null;setArm(R,'R','claw')}}
 };
@@ -535,8 +540,8 @@ window.rgFront=function(c){const R=B.rg;if(!R||!R.v)return;const v=R.v,M=c.getTr
 /* ===================== The Regent: icon box, potential text, page text ===================== */
 {
 ICB.regent=[-150,-270,200,6];
-POT_SEC.regent=["+25% HP and Attack. Children and the slam grow with it.","Quicker growth: Husklings become Shadewalkers after 10 s instead of 15, and two Firstborn can stand at once.","Moon seeds: every falling moon piece leaves a Huskling where it lands, within the children limit.","+12% HP and Attack.","+12% HP and Attack.","+12% HP and Attack.","+10% HP and Attack. Final look."];
-SECINFO.regent={"pas":"In your team it stands behind the battlefield from the first second, dormant: it cannot be targeted, and a Huskling drops from its branches every 10 s.","awk":"Deploying it wakes it. A hand slams the biggest crowd every 12 s, and an open palm brings a brood every 15 s: five Husklings, two Redwings and a Shadewalker. After a minute awake it devours the moon, and the pieces rain across the whole field.","own":"It never dies. Humans can wound its hands while they are on the lane; enough damage sends it back to sleep until you deploy it again. The children grow: a Huskling that lives 15 s becomes a Shadewalker, and after 30 s more the oldest Shadewalker becomes the Firstborn, one at a time. Deploying The Ketapang wakes it fully, and with both deployed the broods come twice as fast.","ex":"Flooding the lane with growing children while a god smashes the crowd.","wk":"Costs 1200 water. Its hands can be wounded while they are on the lane."};
+POT_SEC.regent=["+25% HP and Attack. Children and the slam grow with it. Every potential makes the slam hit 30% harder and come 0.5 s sooner, and its children hit 40% harder.","Quicker growth: Husklings become Shadewalkers after 10 s instead of 15, and two Firstborn can stand at once.","Moon seeds: every falling moon piece leaves a Huskling where it lands, within the children limit.","+12% HP and Attack.","+12% HP and Attack.","+12% HP and Attack.","+10% HP and Attack. Final look. The slam hits for 15% of a human's max HP and much harder, and its children hit far harder."];
+SECINFO.regent={"pas":"In your team it stands behind the battlefield from the first second, dormant: it cannot be targeted, and a Huskling drops from its branches every 10 s.","awk":"Deploying it wakes it. A hand slams the biggest crowd every 12 s, and an open palm brings a brood every 15 s: five Husklings, two Redwings and a Shadewalker. With potential the slam comes sooner and hits harder, and the children hit harder. After a minute awake it devours the moon, and the pieces rain across the whole field.","own":"It never dies. Humans can wound its hands while they are on the lane; enough damage sends it back to sleep until you deploy it again. The children grow: a Huskling that lives 15 s becomes a Shadewalker, and after 30 s more the oldest Shadewalker becomes the Firstborn, one at a time Up to 30 children can stand at once. Deploying The Ketapang wakes it fully, and with both deployed the broods come twice as fast.","ex":"Flooding the lane with growing children while a god smashes the crowd.","wk":"Costs 1200 water. Its hands can be wounded while they are on the lane."};
 }
 
 
