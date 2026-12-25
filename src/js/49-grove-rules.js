@@ -159,13 +159,15 @@ const GHAB={
  kr:{b:'#c8b888',d:'#a89868',k:['shell','rip','peb','shell','dune','sprout'],den:0.95,st:10},
  cy:{b:'#7a7a7e',d:'#5a5a60',k:['crack','peb','tuft','clover','crack','flw'],den:0.93,st:9},
  kt:{b:'#7a3a2c',d:'#5a2c22',k:['pile','petal','pile','root','petal','sprout','peb'],den:.97,st:9,pal:['#7a2a22','#5a2a20','#8a3a28','#4a3022','#9a4a2a']}};
-function gHabFull(cls){const out=[];for(const gr of GROUPS){const cl=cls[gr.id];if(cl&&cl.n&&cl.n>=Math.min(gr.ks.length,GHREQ[gr.id]||gr.ks.length)&&GHAB[gr.id])out.push({gr,a:cl.x0-70,b:cl.x1+70})}
+/* the habitat list is worked out once per redraw: Grove X asks for it for every blade of grass */
+function gHabFull(cls){if(G.hfM&&G.hfM.c===cls)return G.hfM.v;const v=gHabFull0(cls);if(G.hfOn)G.hfM={c:cls,v};return v}
+function gHabFull0(cls){const out=[];for(const gr of GROUPS){const cl=cls[gr.id];if(cl&&cl.n&&cl.n>=Math.min(gr.ks.length,GHREQ[gr.id]||gr.ks.length)&&GHAB[gr.id])out.push({gr,a:cl.x0-70,b:cl.x1+70})}
  /* decor copies of the group's plants stretch an active habitat: each copy within reach of an edge pushes it out (the unique plants still decide whether it is active) */
  const dp=gst().dp;if(dp.length)for(const h of out){const xs=dp.filter(d=>h.gr.ks.includes(d[0])).map(d=>d[2]).sort((p,q)=>p-q);if(!xs.length)continue;let ch=1;while(ch){ch=0;for(const x of xs){if(x-70<h.a&&x+70>=h.a-120){h.a=x-70;ch=1}if(x+70>h.b&&x-70<=h.b+120){h.b=x+70;ch=1}}}}
  return out}
 function gHabW(h,x){const F=60,d=Math.min(x-h.a,h.b-x);return d<=0?0:Math.min(1,d/F)}
 function gHabGround(c,cls){const L=gHabFull(cls);if(!L.length)return;const s=G.s,y0=GLANE[0].y-12,yb=GLANE[2].y+48,Wd=GWID();
- const xa=Math.max(0,G.camX-20),xb=Math.min(Wd,G.camX+G.cw/s+20),ST=6;
+ const xa=Math.max(0,G.camX-20),xb=Math.min(Wd,G.camX+G.cw/s+20),ST=Math.max(6,Math.ceil(2.5/s));
  const grads=L.map(h=>{const g=c.createLinearGradient(0,gY(y0),0,gY(yb));g.addColorStop(0,GHAB[h.gr.id].b);g.addColorStop(.7,GHAB[h.gr.id].b);g.addColorStop(1,GHAB[h.gr.id].d);return g});
  // strength T is the strongest soft edge; shares follow how deep inside each habitat a point sits
  const wAt=x=>{const f=L.map(h=>gHabW(h,x)),dep=L.map(h=>Math.max(0,Math.min(x-h.a,h.b-x)));const T=Math.max(...f),sd=dep.reduce((p,q)=>p+q,0)||1;return dep.map(d=>T*d/sd)};
@@ -176,12 +178,14 @@ function gHabGround(c,cls){const L=gHabFull(cls);if(!L.length)return;const s=G.s
  // every habitat is painted opaque, mixed by share, then the whole mix gets the soft ends and the fade into the subsoil
  const cv=c.canvas,mk=()=>{const o=document.createElement('canvas');o.width=cv.width;o.height=cv.height;return o};if(!G.habC||G.habC.width!==cv.width||G.habC.height!==cv.height){G.habC=mk();G.habM=mk()}
  const q=G.habC.getContext('2d'),m=G.habM.getContext('2d'),X0=gX(xs[0]),X1=gX(xs[xs.length-1]),Ya=gY(y0),Yb=gY(yb),hmask=(ctx,arr)=>{const hg=ctx.createLinearGradient(X0,0,X1,0);arr.forEach((v,j)=>hg.addColorStop(Math.min(1,j/(xs.length-1)),'rgba(0,0,0,'+v.toFixed(3)+')'));return hg};
- m.setTransform(1,0,0,1,0,0);m.globalCompositeOperation='source-over';m.clearRect(0,0,cv.width,cv.height);m.setTransform(c.getTransform());
- for(let i=0;i<L.length;i++){if(!al[i].some(v=>v>.003))continue;q.setTransform(1,0,0,1,0,0);q.globalCompositeOperation='source-over';q.clearRect(0,0,cv.width,cv.height);q.setTransform(c.getTransform());
-  q.fillStyle=grads[i];q.fillRect(X0,Ya,X1-X0,Yb-Ya);if(GHAB[L[i].gr.id].mow&&!(GXH.a&&GXH.a.deco)){q.fillStyle='rgba(255,255,255,.10)';for(let x=Math.floor(L[i].a/56)*56;x<L[i].b;x+=56)q.fillRect(gX(x),Ya,28*s,Yb-Ya)}q.globalCompositeOperation='destination-in';q.fillStyle=hmask(q,al[i]);q.fillRect(X0,Ya,X1-X0,Yb-Ya);
-  m.save();m.setTransform(1,0,0,1,0,0);m.drawImage(G.habC,0,0);m.restore()}
+ /* only the strip the habitat ground covers is cleared and copied (plus where it was last frame): full-screen passes per habitat made every redraw crawl once many habitats were active */
+ const dp0=G.dpr,RX=Math.max(0,Math.floor(X0*dp0)-2),RY=Math.max(0,Math.floor(Ya*dp0)-2),RX2=Math.min(cv.width,Math.ceil(X1*dp0)+2),RY2=Math.min(cv.height,Math.ceil(Yb*dp0)+2),pr=G.habR||[RX,RY,RX2,RY2],UX=Math.min(RX,pr[0]),UY=Math.min(RY,pr[1]),UW=Math.max(RX2,pr[2])-UX,UH=Math.max(RY2,pr[3])-UY;G.habR=[RX,RY,RX2,RY2];
+ m.setTransform(1,0,0,1,0,0);m.globalCompositeOperation='source-over';m.clearRect(UX,UY,UW,UH);m.setTransform(c.getTransform());
+ for(let i=0;i<L.length;i++){if(!al[i].some(v=>v>.003))continue;q.setTransform(1,0,0,1,0,0);q.globalCompositeOperation='source-over';q.clearRect(UX,UY,UW,UH);q.setTransform(c.getTransform());
+  q.fillStyle=grads[i];q.fillRect(X0,Ya,X1-X0,Yb-Ya);if(GHAB[L[i].gr.id].mow&&!(GXH.a&&GXH.a.deco)){q.fillStyle='rgba(255,255,255,.10)';for(let x=Math.floor(Math.max(L[i].a,xa)/56)*56;x<Math.min(L[i].b,xb);x+=56)q.fillRect(gX(x),Ya,28*s,Yb-Ya)}q.globalCompositeOperation='destination-in';q.fillStyle=hmask(q,al[i]);q.fillRect(X0,Ya,X1-X0,Yb-Ya);
+  m.save();m.setTransform(1,0,0,1,0,0);m.drawImage(G.habC,UX,UY,UW,UH,UX,UY,UW,UH);m.restore()}
  m.globalCompositeOperation='destination-in';m.fillStyle=hmask(m,T);m.fillRect(X0,Ya,X1-X0,Yb-Ya);const vg=m.createLinearGradient(0,Ya,0,Yb);vg.addColorStop(0,'#000');vg.addColorStop(.72,'#000');vg.addColorStop(1,'rgba(0,0,0,0)');m.fillStyle=vg;m.fillRect(X0,Ya,X1-X0,Yb-Ya);m.globalCompositeOperation='source-over';
- c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(G.habM,0,0);c.restore();
+ c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(G.habM,UX,UY,UW,UH,UX,UY,UW,UH);c.restore();
  // details, scattered the same way every time
  for(let i=0;i<L.length;i++){const h=L[i],H=GHAB[h.gr.id];const SP=H.st||17;for(let x=Math.floor(Math.max(h.a,xa)/SP)*SP;x<Math.min(h.b,xb);x+=SP){const r=((x*9301+49297+i*777)%233280)/233280,r2=((x*4271+1013+i*31)%9973)/9973;if(r>(H.den||.62))continue;
    const w=wAt(x)[i];if(w<.15)continue;const kind=H.k[Math.floor(r2*H.k.length)],yy=GLANE[0].y-4+r*(GLANE[2].y+18-GLANE[0].y),X=gX(x+r2*9),Y=gY(yy),z=s*(.8+r2*.5);c.save();c.globalAlpha=w;if(!(GXH.a&&GXH.a.deco&&GXH.a.deco(kind,r2<.5?0:1,c,X,Y,z)))gHabDeco(c,kind,X,Y,z,H,r,r2);c.restore()}}}

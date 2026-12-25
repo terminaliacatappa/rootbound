@@ -573,7 +573,9 @@ const APO = (() => {
 
   /* where each orbiting fruit sits. i = slot 0..8, t seconds. style: ring | helix | fan. Returns x,y (relative to trunk base), front (draw after tree), s (size mult) */
   let KSLN = 9, SLOTX = null;
-  function slot(style, i, t, n = KSLN) {
+  const KOFF = { x: 0, y: 0 }; /* trailing offset: the fruits float behind the tree when it moves */
+  function slot(style, i, t, n) { const q = slot0(style, i, t, n == null ? KSLN : n); return { x: q.x + KOFF.x, y: q.y + KOFF.y, front: q.front, s: q.s, a: q.a }; }
+  function slot0(style, i, t, n) {
     const rg = (i / n) | 0, G = B.gs, cr = crown(), a = (i % n) / n * TAU + t * (style === 'fan' ? .0 : .55) * (rg % 2 ? -1 : 1) + rg * .7;
     if (style === 'helix') {
       const k = i / (n - 1), ang = a * 1.0 + k * 5, y = -20 * G - k * 110 * G, rr = (22 + 8 * Math.sin(k * 3)) * G;
@@ -854,7 +856,7 @@ const APO = (() => {
     c.restore();
   }
   function baseY(t, o) { o = o || {}; const hover = o.hover == null ? 170 : o.hover, bob = o.bob == null ? 14 : o.bob; return -(hover + R_UP * B.gs / 2.28 + (Math.sin(t * Math.PI * 2 / 3.5) * .5 + .5) * bob); }
-  return { setN(v) { KSLN = v; }, setX(f) { SLOTX = f; }, volley, blast, burnOn, bake, draw, baseY, slot, fruit, shot, muzzle, impact, frame, badge, portrait, reveal, star, glow, get B() { return B; } };
+  return { setN(v) { KSLN = v; }, setX(f) { SLOTX = f; }, setOff(x, y) { KOFF.x = x; KOFF.y = y; }, volley, blast, burnOn, bake, draw, baseY, slot, fruit, shot, muzzle, impact, frame, badge, portrait, reveal, star, glow, get B() { return B; } };
 })();
 /*§ Public face of the Ketapang painter: KETA.render({...}) returns a canvas painted once and reused. */
 const KETA = { render, build, BOUNDS: [BX0, BY0, BX1, BY1] };

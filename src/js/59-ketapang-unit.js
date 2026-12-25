@@ -189,13 +189,12 @@ function draw(c,t,o){o=o||{};const p=o.p||0,B=APO.B,by=APO.baseY(t,o),cr=crownY(
  c.save();c.translate(0,by);
  if(p>=7){rays(c,t,cr+10,.16+.04*Math.sin(t*1.3));halo7(c,t,cr,1)}
  else if(p>=3)APO.glow(c,0,cr+10,360,.55+.1*Math.sin(t*1.6),1);
- if(p>=3&&!o.noRing)fruitRing(c,t,false,p>=7,p>=7);
+ 
  c.restore();
  const r=APO.draw(c,t,oo);
  c.save();c.translate(0,by);
  if(p>=3){ /* brighter crown: warm additive copy of the foliage */
   c.save();c.globalCompositeOperation='lighter';c.globalAlpha=(p>=7?.34:.27)*(.85+.15*Math.sin(t*2));c.drawImage(B.tree,-B.ox/B.dpr,-B.oy/B.dpr,B.tree.width/B.dpr,B.tree.height/B.dpr);c.restore()}
- if(p>=3&&!o.noRing)fruitRing(c,t,true,p>=7,p>=7);
  if(p>=7){ /* sparkles on every inner fruit too */
   const fl=o.fruits||[],st=o.orbit||'ring';for(const f of fl){const s=APO.slot(st,f.slot,t);const sz=74*s.s*(s.front?1:.82);APO.star(c,s.x+sz*.22,s.y-sz*.3,sz*.4,.4+.6*Math.abs(Math.sin(t*4.3+f.slot*1.9)),t*1.3+f.slot)}
   for(let i=0;i<10;i++){const ph=(t*.3+hs(i*3.1))%1,an=hs(i*7.7)*TAU;APO.star(c,Math.cos(an)*(120+hs(i)*160),cr+60+Math.sin(an)*(100+hs(i+4)*70)-ph*60,9+8*hs(i+2),Math.sin(ph*PI)*.9,t*2+i)}}
@@ -343,12 +342,16 @@ if(typeof window!=='undefined')window.ELD=ELD;
 const KET_R=150,KET_RNG=900;
 function kc(){return B.ketapang||(B.ketapang={pot:{gp:0,potential:0,elders:{falls:0,husks:0,humansHit:0,dmg:0,healed:0,cooled:0},secondRipples:0,crownWaves:0},shieldsLeft:30,hitsTaken:0,fruitsLanded:0,bursts:0,fruitDmg:0,burned:0,burnDmg:0,ghostOn:[],fieldOn:[]})}
 function builtKet(){const b=built('ketapang'),K=P.theketapang;const kq=ketPot(),ks=ketSt(kq);return Object.assign({},b,{hp:Math.round(b.hp*ks),atk:Math.round(b.atk*ks),k:'theketapang',n:K.n,sn:K.sn,sci:K.sci,tier:'apo',role:K.role,cost:750,rng:520,spd:20,big:1,area:0,base:'theketapang',fx:{...K.fx},hb:K.hb,d:K.d,pot:kq})}
-function ketInit(u){if(!u.kv){APOB();u.kv=APO.volley({R:KET_R});u.shl=ketShMax();u.shMax=u.shl;u.mon=0;u.shT=-99;u.rsl={S:null,next:B.t+ketFirst()};u.dw={on:0,el:0,pend:0,sT:0,sEnd:null,force:0};ketVolMk(u);eldLoad();try{const kk=kc();kk.pot.gp=ketGrowth().gp;kk.pot.potential=ketP()}catch(e){}}}
+function ketInit(u){if(!u.kv){APOB();APO.setOff(0,0);u.kv=APO.volley({R:KET_R});u.shl=ketShMax();u.shMax=u.shl;u.mon=0;u.shT=-99;u.rsl={S:null,next:B.t+ketFirst()};u.dw={on:0,el:0,pend:0,sT:0,sEnd:null,force:0};ketVolMk(u);eldLoad();try{const kk=kc();kk.pot.gp=ketGrowth().gp;kk.pot.potential=ketP()}catch(e){}}}
 function ketBurn(h){if(h.dead||h.husk||h.fh)return;h.fh=1;h.fhD=Math.max(8,h.max*.012);kc().burned++}
 function ketLand(u,info){const x=u.x-info.x,kk=kc();kk.fruitsLanded++;for(const h of B.them.slice())if(!h.dead&&Math.abs(h.x-x)<=info.R){const b=h.hp;hit(h,u.atk*(info.crown?1.5:1),u,{noKb:1,noShield:1,fruit:1});kk.fruitDmg+=Math.max(0,b-Math.max(0,h.hp));ketBurn(h)}
- if(Math.abs(x-(EB+50))<=info.R)hitBase(B.eb,u.atk*(info.crown?1.5:1),0);B.shake=Math.max(B.shake||0,.12);play('boom',200)}
+ if(Math.abs(x-(EB+50))<=info.R)hitBase(B.eb,u.atk*(info.crown?1.5:1),0);B.shake=Math.max(B.shake||0,.12);play('ketF',90)}
 function ketTick(u,dt){ketInit(u);const kk=kc();try{slamTick(u,dt)}catch(e){u.rsl.S=null;u.rsl.next=B.t+ketEvery();console.log('slam',e)}if(u.dw&&u.rsl&&!u.rsl.S&&u.dw.sEnd==null&&u.dw.pend)u.dw.sEnd=B.t;try{dawnTick(u,dt)}catch(e){u.dw.on=0;console.log('dawn',e)}if(ketP()>=5&&u.shl<u.shMax){u.shRg=(u.shRg||0)+dt;if(u.shRg>=8){u.shRg=0;u.shl++;u.grewT=B.t}}else u.shRg=0;if(u.shMax<ketShMax()){u.shl+=ketShMax()-u.shMax;u.shMax=ketShMax()}kk.shieldsLeft=u.shl;u.mon+=((B.rainT>0?1:0)-u.mon)*Math.min(1,dt*3);
  const tg=B.them.filter(h=>!h.dead&&!h.husk&&u.x-h.x>-60&&u.x-h.x<KET_RNG).sort((a,b)=>(u.x-a.x)-(u.x-b.x));
+ {const V=u.kv;if(V.lx==null||Math.abs(u.x-V.lwx)>400){V.lwx=u.x;V.ly=u.y;V.vx=0;V.vy=0}
+  /* springy follow: the fruits trail the tree with a soft delay */
+  const kx=14,dm=5.5;V.vx+=((u.x-V.lwx)*kx-V.vx*dm)*dt;V.lwx+=V.vx*dt;V.vy+=(((u.y-V.ly)*kx)-V.vy*dm)*dt;V.ly+=V.vy*dt;V.lx=1;
+  APO.setOff(Math.max(-140,Math.min(140,u.x-V.lwx)),Math.max(-60,Math.min(60,u.y-V.ly)))}
  u.kv.update(dt,k=>{if(!tg.length||u.rsl.pause)return null;const h=tg[k%tg.length];const gy=(h.y-u.y)*.6;return{x:u.x-h.x,y:gy-(h.def.hb||54)*.5*(h.def.scale||1),gy}},info=>ketLand(u,info))}
 
 /* ---- Radiant slam (spec section 9) ---- */
@@ -368,7 +371,7 @@ function slamStart(u,sl,ct){
  S.start(B.t,S.randomStrikes((anc?ELT.ar:ELT.nr)[kp]+(mon?2:0),[0]));
  for(const k of S.strikes){k.set=0;k.gx=ix;k.x=0}
  Object.assign(sl,{S,t0:B.t,x0:u.x,ix,mm,mon,anc,pt:0,pause:1,done:{},fz:[]});if(u.dw){u.dw.sT=B.t;u.dw.pend=1}if(kp>=7)slamCt(),kc().pot.secondRipples++;
- u.rsl=sl;ct.slams++;ct.crowd+=bn;play('seed',60)}
+ u.rsl=sl;ct.slams++;ct.crowd+=bn;play('ketA',60)}
 function slamPick(u,sl,k,i){const hs=B.them.filter(h=>!h.dead&&!h.husk&&h.x>EB&&h.x<PB);let gx;
  if(i%2==0&&hs.length){gx=hs[Math.floor(Math.random()*hs.length)].x}else{gx=sl.ix+(Math.random()*2-1)*700;if(i%2==0&&B.them.length==0)gx=sl.ix}
  gx=Math.max(EB+30,Math.min(PB-30,gx));k.gx=gx;k.x=sl.ix-gx;k.set=1}
@@ -388,8 +391,8 @@ function slamStep(u,sl,S,dt,ct){const pt=S.tt;S.update(dt,B.t);const tt=S.tt,mm=
  const R=S.R;
  if(ev(SLAM.T.impact)){slamArea(u,sl.ix,R,SLM.pct,0,mm,ct,'humansHit','slam',SLM.floor*atk*mm);
    for(const h of B.them){if(h.dead||h.husk)continue;if(Math.abs(h.x-sl.ix)<=120)stun15(h,1)}
-   play('boom',200)}
- for(let i=1;i<=S.pairs;i++){const a=S.pillarAt(i)+.15;if(ev(a))for(const sd of[-1,1]){const gx=sl.ix-sd*90*i;slamArea(u,gx,70,SLM.pil,2*atk,mm,ct,'pillarHits','pillar')}}
+   play('ketS',200)}
+ for(let i=1;i<=S.pairs;i++){const a=S.pillarAt(i)+.15;if(ev(a))play('ketP'+((i-1)%5),60);if(ev(a))for(const sd of[-1,1]){const gx=sl.ix-sd*90*i;slamArea(u,gx,70,SLM.pil,2*atk,mm,ct,'pillarHits','pillar')}}
  if(S.back)for(let i=1;i<=S.pairs;i++){const a=S.pillarAt(S.pairs)+S.step*(S.pairs-i+1)+.15;if(ev(a))for(const sd of[-1,1]){const gx=sl.ix-sd*90*i;slamArea(u,gx,70,SLM.pil*.6,1.2*atk,mm,ct,'pillarHits','pillar')}}
  if(S.burn>0&&sl.fz.length&&Math.floor(tt*4)!=Math.floor(pt*4))for(const z of sl.fz){if(tt>z.t1)continue;for(const h of B.them){if(h.dead||h.husk)continue;if(Math.abs(h.x-z.x)<=z.R){h.fh=1;h.fhT=B.t+SLM.burn;h.fhD=Math.max(h.fhD||0,6+pd15(h,3))}}}
  // strikes
@@ -398,7 +401,7 @@ function slamStep(u,sl,S,dt,ct){const pt=S.tt;S.update(dt,B.t);const tt=S.tt,mm=
   if(k.set){k.x=sl.ix-k.gx;
    if(!k.cnt){if(ev(k.at)){ct.rays++;k.cnt=1}}
    if(ev(k.at+SLAM.SK.hit)){slamArea(u,k.gx,SLAM.SK.hitR,SLM.ray,2*atk,mm,ct,'rayHits','ray')}
-   if(ev(k.at+SLAM.SK.hit+SLAM.SK.delay)){if(S.burn>0)sl.fz.push({x:k.gx,t1:tt+S.burn,R:S.blastR});ct.blasts++;slamArea(u,k.gx,S.blastR,SLM.blast,2*atk,mm,ct,'blastHits','blast');play('boom',120)}}});
+   if(ev(k.at+SLAM.SK.hit+SLAM.SK.delay)){if(S.burn>0)sl.fz.push({x:k.gx,t1:tt+S.burn,R:S.blastR});ct.blasts++;slamArea(u,k.gx,S.blastR,SLM.blast,2*atk,mm,ct,'blastHits','blast');play('ketB',110)}}});
 }
 function slamDraw(c,u,o){const sl=u.rsl,S=sl.S,V=u.kv;if(u.dead){S.active=false;sl.S=null;sl.pause=0;u.kv.draw(c,B.t,o);return}
  try{const m=c.getTransform(),f=Math.abs(m.d)||1;SLAM.SK.H=Math.max(1000,Math.min(3200,m.f/f+200))}catch(e){}
@@ -439,7 +442,7 @@ function elStart(u,d){const q=ketP(),anc=(typeof ancWorn==='function')&&!!ancWor
  const ax=u.x,far=Math.max(220,ax-(EB+115)),farL=Math.max(220,PB-115-ax),pr=(anc?ELT.pa:ELT.pn)[q];
  const P=ELD.plan({ancient:anc,pairs:pr,far,farL,xl:-(farL+260),xr:far+300});if(GQ()<2)P.far=GQ()<1?[]:P.far.slice(0,28);
  d.P=P;d.ax=ax;d.have=have;d.hk=P.landings.map(L=>({gx:ax-L.x,land:L.at,i:L.i,done:0}));
- B.elV={t0:B.t,P,ax,d,have};kc().pot.elders.falls++;play('seed',60)}
+ B.elV={t0:B.t,P,ax,d,have};kc().pot.elders.falls++;play('ketD',60)}
 function elStep(u,d){const atk=u.atk,ct=kc().pot.elders,sl=slamCt(),q=d.q,cp=ELT.cap[q]*100,hm=ELT.hl[q];
  for(const k of d.hk){
   if(!k.done&&d.el>=k.land){k.done=1;ct.husks++;
@@ -447,7 +450,7 @@ function elStep(u,d){const atk=u.atk,ct=kc().pot.elders,sl=slamCt(),q=d.q,cp=ELT
    ct.humansHit+=n;
    for(const q2 of B.us){if(q2.dead||q2.husk||q2.def.comp||Math.abs(q2.x-k.gx)>200)continue;const mx=q2.max*hm,got=d.hc.get(q2)||0;if(got>=mx)continue;const am=Math.min(q2.max*.04,mx-got);d.hc.set(q2,got+am);d.hAt.set(q2,d.el);if(q2.burn>0)ct.cooled++;const b=q2.hp;healFx(q2,am);ct.healed+=Math.max(0,q2.hp-b)}
    if(!d.fx){d.fx=1;try{fireEvent('elders')}catch(e){}}
-   B.shake=Math.max(B.shake||0,.3);play('boom',120)}}}
+   B.shake=Math.max(B.shake||0,.3);play('ketE',120)}}}
 function elTf(c,v,X,Y,sc){c.translate(X(v.ax),Y(GY));c.scale(-sc,sc)}
 function ketElBack(c,X,Y,sc,cw,ch){const v=B.elV;if(!v)return;const el=B.t-v.t0;if(el<0||el>5.7){if(el>5.7)B.elV=null;return}
  try{ELD.dim(c,el,cw,ch);if(v.have){c.save();elTf(c,v,X,Y,sc);ELD.back(c,el,v.P,B.t);c.restore()}}catch(e){if(!ELS.er){ELS.er=1;console.log('eld back',e)}}}
