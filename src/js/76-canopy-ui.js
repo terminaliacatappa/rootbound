@@ -45,7 +45,7 @@ function ccDraft(of,cb,rr){const c=ccS(),R=c.run,offer=ccOffer(of,R.seed,rr||0);
  modal(`<h2>Pick a blessing</h2><p class="sm">Offer for floor ${of}. Blessings last for the whole run and can be taken up to 3 times.</p>${offer.map(b=>{const n=(R.bless.find(x=>x.id===b.id)||{}).n||0;return `<div style="border:2px solid ${CCRC[b.r]};border-radius:10px;padding:6px 10px;margin:6px 0;text-align:left"><b>${b.n}</b> <small style="color:${CCRC[b.r]}">${CCRN[b.r]}${n?' · you have '+n:''}</small><br><span class="sm">${b.t}</span></div>`}).join('')}`,btns)}
 function ccIntro(skip){const c=ccS(),R=c.run;if(!R){ccScreen();return}if(R.pend){ccDraft(R.pend.of,()=>ccIntro(),R.pend.rr);return}const f=R.f,i=(f-1)%10+1,st=ccStage(f,R.seed),type=i===10?'Guardian floor: a final boss waits here, and clearing it saves a checkpoint.':i===5?'A mini boss floor.':'A normal floor.';
  modal(`<h2>${ccLabel(f)}</h2><p>${type}</p><p>${st.mods.length?'Twists: '+st.mods.map(m=>modInfo(m).n).join(', '):'No twists on this floor.'}</p><p class="sm">Branches ${R.br} · Blessings ${R.bless.reduce((a,b)=>a+b.n,0)}${R.daily?' · Daily Climb':''}</p>`,[['Go','',()=>skip?ccGo():preTeam(()=>ccGo())],['Save and leave','ghost',()=>{save();show('home')}],['Retire','ghost',()=>ccRetire()]])}
-function ccGo(){const R=ccS().run;CCRW=ccRng(R.seed*31+R.f*7+1);if(R.live===R.f){R.ab=(R.ab||0)+1;if(R.ab>=2){R.br--;if(R.br<=0){R.live=0;save();ccFinish('The last Branch fell.');return}if(typeof B!=='undefined'&&B&&B.fx)float((EB+PB)/2,GY-200,'Left mid-floor: a Branch falls','#e04040');save();}}else R.ab=0;R.live=R.f;STAGES[CCI]=ccStage(R.f,R.seed);save();startBattle2(CCI,false)}
+function ccGo(){const R=ccS().run;CCRW=ccRng(R.seed*31+R.f*7+1);if(R.live===R.f){R.ab=(R.ab||0)+1;if(R.ab>=2){R.br--;if(R.br<=0){R.live=0;save();ccFinish('The last Branch fell.');return}if(typeof B!=='undefined'&&B&&B.fx)float((EB+PB)/2,GY-200,'Left mid-floor: a Branch falls','#e04040');save();}}else R.ab=0;R.live=R.f;STAGES[CCI]=ccStage(R.f,R.seed);save();startBattle2(CCI,false);if(R.auto)autoToggle()}
 function ccReward(f){const c=ccS(),R=c.run,g=(f%10===0),first=g&&f>c.ck,dm=R.daily?2:1;const sd=Math.min(300,60+2*f),dw=2+(g?20:0),hw=(1+(first?10:0))*dm;
  S.seeds+=sd;wst().dew+=dw;c.hw+=hw;R.got.seeds+=sd;R.got.dew+=dw;R.got.hw+=hw;R.fl++;fnEv('win');fnEv('floor');fnEv('floorTo',f);if(g)c.ck=Math.max(c.ck,f);c.best=Math.max(c.best,f);if(R.daily)c.daily.best=Math.max(c.daily.best,f);
  const ms=[];const M=(fl,txt,fn)=>{if(c.best>=fl&&!c.ms[fl]){c.ms[fl]=1;fn();ms.push(txt)}};
@@ -53,8 +53,9 @@ function ccReward(f){const c=ccS(),R=c.run,g=(f%10===0),first=g&&f>c.ck,dm=R.dai
  return{sd,dw,hw,ms}}
 function ccEnd(win){const c=ccS(),R=c.run;if(!R)return;R.live=0;R.ab=0;MUS.want(null);const f=R.f;
  if(win){play('win');const r=ccReward(f);R.f=f+1;save();const need=f%5===0;if(need)R.pend={of:f,rr:0};save();
+  if(R.auto){setTimeout(()=>{if(!R.auto)return;float((EB+PB)/2,GY-200,'Floor '+f+' cleared: +'+r.sd+' Seeds, +'+r.hw+' Heartwood','#ffd447')},200);setTimeout(()=>{if(!ccS().run||ccS().run!==R||!R.auto)return;if(need)ccAutoBless(f);ccGo()},1800);return}
   setTimeout(()=>modal(`<h2>Floor ${f} cleared!</h2><p>+${r.sd} Seeds, +${r.dw} Dewdrops, +${r.hw} Heartwood${f%10===0?' (Guardian floor, checkpoint saved)':''}</p>${r.ms.map(m=>`<p><b>${m}</b></p>`).join('')}<p class="sm">Branches left: ${R.br} · Run total: ${R.got.seeds} Seeds, ${R.got.dew} Dewdrops, ${R.got.hw} Heartwood</p>`,[['Next floor','',()=>need?ccDraft(f,()=>ccIntro(1)):ccIntro(1)],['Save and leave','ghost',()=>show('home')],['Retire','ghost',()=>ccRetire()]]),700)}
- else{play('lose');R.br--;save();setTimeout(()=>{if(R.br>0)modal(`<h2>Floor ${f} lost</h2><p>A Branch falls. You have ${R.br} left. Try the same floor again with the same blessings.</p>`,[['Retry floor '+f,'',()=>ccIntro()],['Save and leave','ghost',()=>show('home')],['Retire','ghost',()=>ccRetire()]]);else ccFinish('The last Branch fell.')},700)}}
+ else{play('lose');R.br--;const wasAuto=R.auto;R.auto=0;save();setTimeout(()=>{if(R.br>0&&wasAuto)modal(`<h2>Floor ${f} lost</h2><p>Auto stopped. A Branch falls. You have ${R.br} left. Retry the same floor on Auto, or take over yourself?</p>`,[['Retry on auto','',()=>{R.auto=1;ccGo()}],['Change team, then auto','alt',()=>preTeam(()=>{R.auto=1;ccGo()})],['Play manually','alt',()=>ccIntro()],['Save and leave','ghost',()=>show('home')],['Retire','ghost',()=>ccRetire()]]);else if(R.br>0)modal(`<h2>Floor ${f} lost</h2><p>A Branch falls. You have ${R.br} left. Try the same floor again with the same blessings.</p>`,[['Retry floor '+f,'',()=>ccIntro()],['Save and leave','ghost',()=>show('home')],['Retire','ghost',()=>ccRetire()]]);else ccFinish('The last Branch fell.')},700)}}
 function ccRetire(){ccFinish('You retired from the climb.')}
 function ccFinish(why){const c=ccS(),R=c.run;c.run=null;const reached=R?Math.max(0,R.f-1):0;c.last=Object.assign({},R,{f:reached});save();
  modal(`<h2>Run over</h2><p>${why}</p><p><b>Floors cleared this run: ${R.fl}</b> · Reached floor ${reached}</p><p>Earned ${R.got.seeds} Seeds, ${R.got.dew} Dewdrops and ${R.got.hw} Heartwood.</p><p class="sm">Blessings: ${R.bless.length?R.bless.map(b=>ccBl(b.id).n+(b.n>1?' x'+b.n:'')).join(', '):'none'}.</p>`,[['Copy result to share','alt',()=>{ccCopy(ccShare());ccFinish2()}],['Done','',()=>show('home')]])}
@@ -80,3 +81,34 @@ function ccDied(o){const bl=B.bl;if(o.def.comp||o.def.summonOnly)return;
 function ccBase(b,d){const bl=B.bl;if(bl.ring&&!B.ringD&&b===B.pb&&b.hp-d<=b.max*.5){B.ringD=1;for(const h of B.them)if(!h.dead)hit(h,h.max*.1*bl.ring,null,{quiet:1,noKb:1,noFx:1});float((EB+PB)/2,GY-200,'Ring burst!','#8a4fc4');B.shake=.3;for(let i=0;i<3;i++)B.fx.push({ring:1,x:PB-60,y:GY-6,vx:0,vy:0,life:.8,r:100+i*80,col:'138,79,196'})}}
 
 $('#goCC').onclick=()=>ccScreen();
+
+/* ---- Auto: picks blessings and deploys plants by itself (Canopy Climb only) ---- */
+const CCBPRI=['mythp','roots','sap','second','mast','ever','bark','rmem','seed','overg','mulch','epicp','rarep','quick','leaves','ring','hseed','late','pollen','wind'];
+function ccAutoBless(of){const R=ccS().run,offer=ccOffer(of,R.seed,0);if(!offer.length){R.pend=null;return}
+ offer.sort((a,b)=>(CCBPRI.indexOf(a.id)+(((R.bless.find(x=>x.id===a.id)||{}).n||0)*3))-(CCBPRI.indexOf(b.id)+(((R.bless.find(x=>x.id===b.id)||{}).n||0)*3)));
+ const b=offer[0],e=R.bless.find(x=>x.id===b.id);if(e)e.n++;else R.bless.push({id:b.id,n:1});R.pend=null;save()}
+const CCHEAL=/heal|medic|medicine|support|booster|soothing/i,CCTANK=/tank|wall|guard|blocker|holder|behemoth|mountain|colossus|giant|unmovable|stump|shelter/i;
+function ccAuto(dt){B.aT=(B.aT||0)-dt;if(B.pendM&&B.storm>=1){B.pendM=0;monsoon()}if(B.aT>0)return;B.aT=.4;
+ const en=B.them.filter(h=>!h.dead),own=B.us.filter(u=>!u.dead&&!u.def.comp&&!u.def.summonOnly);
+ const near=en.filter(h=>h.x>PB-720),boss=en.some(h=>h.def&&h.def.boss),front=own.length?Math.min(...own.map(u=>u.x)):PB;
+ const nearFront=en.filter(h=>h.x>front-260).length,danger=near.length>0||nearFront>=3||boss||B.pb.hp<B.pb.max*.6;
+ if(B.storm>=1&&(nearFront>=3||near.length||boss)){monsoon();return}
+ if(B.can<6&&B.water>=canCost()&&(B.can<2||!danger||B.water>maxW()*.8||B.t<30)){buyRain();return}
+ if(B.us.length>=60)return;
+ const ok=Object.keys(B.defs).filter(k=>{const d=B.defs[k];if(B.cds[k]>0||d.cost>maxW())return false;if(B.mods.budget&&d.cost>B.mods.budget)return false;if((d.tier==='secret'||d.tier==='apo')&&B.us.some(q=>q.k===k&&!q.dead))return false;return true});
+ if(!ok.length)return;
+ const aff=ok.filter(k=>B.defs[k].cost<=B.water);
+ const isHeal=k=>{const d=B.defs[k];return !!(d.fx&&(d.fx.healAura||d.fx.bananaHeal))||/heal/i.test(d.role||'')},isTank=k=>CCTANK.test(B.defs[k].role||'')&&!isHeal(k);
+ const tanks=own.filter(u=>isTank(u.k)).length,heals=own.filter(u=>isHeal(u.k)).length,hurt=own.some(u=>u.hp<u.max*.7);
+ const best=l=>l.slice().sort((a,b)=>B.defs[b].cost-B.defs[a].cost)[0];
+ const pickFrom=(f)=>{const l=aff.filter(f);return l.length?best(l):null};
+ let pick=null;
+ if(!aff.length)return;
+ const big=best(ok),holding=!danger&&own.length>=3&&B.defs[big].cost>B.water&&B.water<maxW()*.9&&B.defs[big].cost>=B.defs[best(aff)].cost*1.8;
+ if(holding)return;
+ if(own.length<2)pick=pickFrom(isTank)||best(aff);
+ else if(tanks<2&&danger)pick=pickFrom(isTank);
+ if(!pick&&own.length>=3&&!heals&&(hurt||tanks>=2))pick=pickFrom(isHeal);
+ if(!pick&&tanks<Math.ceil(own.length/3))pick=pickFrom(isTank);
+ if(!pick)pick=best(aff);
+ if(pick)deploy(pick)}

@@ -44,10 +44,11 @@ function startBattle2(si,auto){QL.wait=4000;try{ketSync();if(S.team.some(e=>e.k=
 function buyRain(){if(!B||B.over||B.can>=6)return false;const c=canCost();if(B.water<c){play('poor',250);return false}B.water-=c;B.can++;play('confirm');float(PB-60,GY-170,'Rain up!','#5fd0ff');if(!B.auto)B.rec.push([B.t,'#r']);return true}
 $('#can').onpointerdown=e=>{e.preventDefault();buyRain()};
 const recEnc=r=>r.map(e=>(+e[0].toFixed(1))+':'+e[1]).join(';'),recDec=s=>s?s.split(';').map(x=>{const i=x.indexOf(':');return[+x.slice(0,i),x.slice(i+1)]}):[];
-function autoToggle(){if(!B||B.over)return;const r=(S.recs||{})[B.si]||{team:[],ev:''};if(!(S.recs||{})[B.si]&&!S.clr[B.si])return;B.auto^=1;$('#autoB').classList.toggle('on',!!B.auto);$('#autoB').textContent=B.auto?'Auto: on':'Auto';if(!B.auto){B.speed=B.spd0||1;$('#speed').textContent=B.speed+'x';return}B.spd0=B.speed;B.speed=7;$('#speed').textContent='7x';B.usedAuto=1;
- const same=r.team.slice().sort().join()===Object.keys(B.defs).sort().join();B.autoSimple=!same||!r.ev;B.aev=recDec(r.ev);B.ai=B.aev.findIndex(e=>e[0]>=B.t-.05);if(B.ai<0)B.ai=B.aev.length;B.rT=B.aev.filter(e=>e[1]==='#r').map(e=>e[0]);
- float((EB+PB)/2,GY-200,same&&r.ev?'Auto: replaying your winning run':'Simple Auto (no matching saved run)','#ffd447')}
+function autoToggle(){if(!B||B.over)return;const r=(S.recs||{})[B.si]||{team:[],ev:''};if(!STAGE.cc&&!(S.recs||{})[B.si]&&!S.clr[B.si])return;B.auto^=1;if(STAGE.cc){const R=ccS().run;if(R){R.auto=B.auto;save()}}$('#autoB').classList.toggle('on',!!B.auto);$('#autoB').textContent=B.auto?'Auto: on':'Auto';if(!B.auto){B.speed=B.spd0||1;$('#speed').textContent=B.speed+'x';return}B.spd0=B.speed;B.speed=7;$('#speed').textContent='7x';B.usedAuto=1;
+ const same=r.team.slice().sort().join()===Object.keys(B.defs).sort().join();B.autoSimple=!same||!r.ev||!!STAGE.cc;B.aev=recDec(r.ev);B.ai=B.aev.findIndex(e=>e[0]>=B.t-.05);if(B.ai<0)B.ai=B.aev.length;B.rT=B.aev.filter(e=>e[1]==='#r').map(e=>e[0]);
+ float((EB+PB)/2,GY-200,STAGE.cc?'Auto: climbing on its own':same&&r.ev?'Auto: replaying your winning run':'Simple Auto (no matching saved run)','#ffd447')}
 function autoStep(dt){if(!B.auto||B.over)return;
+ if(STAGE.cc)return ccAuto(dt);
  if(B.pendM&&B.storm>=1){B.pendM=0;monsoon()}
  if(B.autoSimple||B.ai>=B.aev.length){B.aT=(B.aT||0)-dt;if(B.aT>0)return;B.aT=.6;
   if(B.storm>=1&&B.them.some(h=>!h.dead&&h.x>PB-700)){monsoon();return}
