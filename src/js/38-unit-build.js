@@ -7,7 +7,7 @@
 const potOf=k=>k==='theketapang'?ketPot():((S.inv[P[k].base||k]||{}).pot)||0;
 const KGP=[8,14,22,34,50,72,100];
 function ketDups(){const it=S.inv&&S.inv.theketapang;return it?Math.max(0,Math.min(7,(it.copies||1)-1)):0}
-function ketGrowth(){let n=0,s=0;for(const k in S.inv){if(k==='theketapang')continue;const q=P[k];if(q&&q.tier==='secret'){n++;s+=Math.min(7,S.inv[k].pot||0)}}const d=ketDups();return{n,s,d,gp:n+s+12*d}}
+function ketGrowth(){let n=0,s=0;for(const k in S.inv){if(k==='theketapang')continue;const q=P[k];if(q&&(q.tier==='secret'||q.tier==='reg')){n++;s+=Math.min(7,S.inv[k].pot||0)}}const d=ketDups();return{n,s,d,gp:n+s+12*d}}
 function ketPot(){if(typeof KETFORCE==='number'&&KETFORCE>=0)return KETFORCE;const it=S.inv&&S.inv.theketapang;if(!it)return 0;const g=ketGrowth().gp;let q=0;for(let i=0;i<7;i++)if(g>=KGP[i])q=i+1;return Math.max(q,it.hi||0)}
 function ketSync(){const it=S.inv&&S.inv.theketapang;if(!it||(typeof KETFORCE==='number'&&KETFORCE>=0))return;if(!it.mig){it.hi=Math.max(0,Math.min(7,it.pot||0));it.mig=1}const q=ketPot();it.hi=q;it.pot=q}
 function ketGrowthHtml(){const g=ketGrowth(),q=ketPot(),nx=q>=7?null:KGP[q],lo=q?KGP[q-1]:0,pc=nx?Math.max(2,Math.min(100,Math.round((g.gp-lo)/(nx-lo)*100))):100;
@@ -87,9 +87,9 @@ function filterBar(el,st,redraw,withOwned){const chips=[['all','All'],...(withOw
  <label class="sm">Role <select data-s="role"><option value="any">Any</option>${Object.keys(TICON).map(v=>`<option value="${v}" ${st.role===v?'selected':''}>${TICON[v]} ${v}</option>`).join('')}</select></label>
  <label class="sm">Sort <select data-s="sort">${[['tier','Rarity'],['cost','Water cost'],['hp','Health'],['atk','Attack'],['rng','Reach'],['spd','Speed'],['pot','Potential'],['new','Newest'],['wa','World 1 → 20'],['wd','World 20 → 1']].map(([v,t])=>`<option value="${v}" ${st.sort===v?'selected':''}>${t}</option>`).join('')}</select></label>`;
  el.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{st.tier=b.dataset.f;redraw()});el.querySelectorAll('select').forEach(x=>x.onchange=()=>{st[x.dataset.s]=x.value;redraw()})}
-function applyFilt(ks,st){ks=ks.filter(k=>k!=='regent'||S.inv.regent);const tr={apo:-1,secret:-1,mythic:0,epic:1,rare:2},pot=k=>(S.inv[k]||{}).pot||0;
+function applyFilt(ks,st){ks=ks.filter(k=>k!=='regent'||S.inv.regent);const tr={apo:-1,secret:-1,reg:-1,mythic:0,epic:1,rare:2},pot=k=>(S.inv[k]||{}).pot||0;
  ks=ks.filter(k=>(st.tier==='all'||(st.tier==='owned'?S.inv[k]:(P[k].tier==='apo'||P[k].tier==='reg'?'secret':P[k].tier)===st.tier))&&(st.pot==='any'||(S.inv[k]&&pot(k)>=+st.pot))&&(!st.role||st.role==='any'||(FORMS[k]?Object.values(FORMS[k]):[k]).some(id=>TAGA(P[id]).some(x=>x[0]===st.role))));
- const so=st.sort,v=(k,f)=>P[k][f]||0,wo=k=>{const b=bnOf(k),sec=P[k].tier==='secret'||P[k].tier==='apo';if(sec&&b==='std')return so==='wd'?-1:99;return(b==='std'?1:+b.slice(1))+(sec?.5:0)};
+ const so=st.sort,v=(k,f)=>P[k][f]||0,wo=k=>{const b=bnOf(k),sec=P[k].tier==='secret'||P[k].tier==='apo'||P[k].tier==='reg';if(sec&&b==='std')return so==='wd'?-1:99;return(b==='std'?1:+b.slice(1))+(sec?.5:0)};
  return ks.sort((a,b)=>so==='tier'?(tr[P[a].tier]-tr[P[b].tier])||(P[a].cost-P[b].cost):so==='new'?((S.inv[b]||{}).got||0)-((S.inv[a]||{}).got||0):so==='wa'||so==='wd'?((wo(a)-wo(b))*(so==='wd'?-1:1))||(tr[P[a].tier]-tr[P[b].tier])||(P[a].cost-P[b].cost):so==='pot'?pot(b)-pot(a):so==='cost'?v(a,'cost')-v(b,'cost'):v(b,so)-v(a,so))}
 const pips=n=>`<span class="pips" aria-label="Potential ${n} of 7">${[1,2,3,4,5,6,7].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</span>`;
 const cardArt=k=>hasArt(k)?portrait(k):silhouette(k);

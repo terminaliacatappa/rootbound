@@ -57,7 +57,7 @@ for(let w=12;w<=20;w++){let n=0;for(let i=1;i<7&&n<2;i++){const st=STAGES[(w-1)*
 /* ---------- Hard mode for every world (tuned for accounts about 3 worlds ahead) ---------- */
 const HARD_BAN=['litter','mist','sprinkler','fog','dark','bog','deepbog','scorch','drought','budget','gust','dryspell'],HARD_ADD=['rush','fireworks','surge','sandstorm','hunter','tribe','clearcut'];
 const CHAL={nosec:['No secrets','Secret plants are not allowed'],rare:['Rares and Epics only','No Mythic or secret plants']};
-function chalOK(u){const c=STAGE.chal;if(!c)return true;if(c==='nosec')return u.tier!=='secret';if(c==='rare')return u.tier!=='secret'&&u.tier!=='mythic';return true}
+function chalOK(u){const c=STAGE.chal;if(!c)return true;if(c==='nosec')return u.tier!=='secret'&&u.tier!=='reg';if(c==='rare')return u.tier!=='secret'&&u.tier!=='reg'&&u.tier!=='mythic';return true}
 const HC={21:.75,5:1.25,8:1.25,10:1.5,11:1.2,12:1.43,13:1.5,14:.88,15:1.25,16:.94,17:.85,18:.89,19:.99,20:.75};/* per-world correction from playtests */
 function hardF(N){const wb=Math.min(20,N+2),r=(1+.1*wb)/(1+.1*(N-1));return Math.max(1.4,r*1.08*1.15)}
 function hardStage(i){const src=STAGES[i],st=JSON.parse(JSON.stringify(src)),N=src.world||1,F=hardF(N),k=i%8;

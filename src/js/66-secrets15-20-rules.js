@@ -119,7 +119,7 @@ function skBolt(x,tg,mul,atk,extra,nochain){const c=s15C('sk'),K=SEC15.sk,pot=sp
  fx15({k:'skRod',rx:rod.x,top:GY-(rod.def.hb||600),nodes,big,seed:Math.random()*999|0})}
 function skVolley(u,mul,atk,extraN,teamMode){const fo=foes15();if(!fo.length)return;const first=fo.slice().sort((a,b)=>b.hp-a.hp)[0];skBolt(u.x,first,mul,atk,0);for(let i=0;i<extraN;i++){const o=fo.filter(h=>h!==first&&!h.dead);const t=o.length?o[Math.random()*o.length|0]:first;skBolt(u.x,t,mul,atk,1)}}
 function skTick(dt){const def=B.defs.skyroot;if(!def)return;const K=SEC15.sk,pot=spot('skyroot'),S=src15('skyroot'),atk=def.atk||70,real=S&&S.real&&S.u,c=s15C('sk');
- const others=B.us.filter(q=>!q.dead&&(P[q.k]&&(P[q.k].tier==='secret'||P[q.k].tier==='apo'))&&q.k!=='skyroot'&&!q.ghost).length;
+ const others=B.us.filter(q=>!q.dead&&(P[q.k]&&(P[q.k].tier==='secret'||P[q.k].tier==='apo'))&&q.k!=='skyroot'&&!q.ghost).length+((B.rg&&B.rg.awake)?1:0);
  if(real){real.s15=Object.assign(real.s15||{},{p:pot,call:real.skC>0?Math.min(1,real.skC/.6):0});if(real.skC>0)real.skC-=dt;
   real.skB=(real.skB===undefined?2:real.skB)-dt;if(real.skB<=0){real.skB=pot>=6?2.2:pot>=4?2.6:K.every;real.skC=.6;skVolley(real,K.mul,real.atk,others)}
   if(pot>=7){real.skS=(real.skS===undefined?K.storm.every:real.skS)-dt;if(real.skS<=0){real.skS=K.storm.every;c.storms++;fx15({k:'skStorm',x:real.x});float(real.x,GY-330,'Thunderhead!','#7ad0ff');for(let i=0;i<K.storm.n;i++)setTimeout(()=>{},0),(B.skq||(B.skq=[])).push({t:B.t+i*K.storm.over/K.storm.n,atk:real.atk})}}}
@@ -127,7 +127,7 @@ function skTick(dt){const def=B.defs.skyroot;if(!def)return;const K=SEC15.sk,pot
  if(B.rainT>0){B.skMT=(B.skMT===undefined?.2:B.skMT)-dt;if(B.skMT<=0){const mire=B.us.some(q=>!q.dead&&q.k==='mire'&&!q.ghost);B.skMT=mire?K.monsoon.mireEvery:K.monsoon.every;const fo=foes15();if(fo.length){const tg=Math.random()<.5?fo.slice().sort((a,b)=>b.hp-a.hp)[0]:fo[Math.random()*fo.length|0];skBolt(0,tg,K.monsoon.mul*(S?AAm('skyroot'):SSm('skyroot')),atk,1)}}}else B.skMT=.2
  // static charge (team) or field passive
  const field=!!S,m=field?AAm('skyroot'):SSm('skyroot'),cfg=field?K.field:K.team;B[TK('skP')]=(B[TK('skP')]===undefined?cfg.every*.5:B[TK('skP')])-dt;
- if(B[TK('skP')]<=0){B[TK('skP')]=cfg.every;const nT=field?B.us.filter(q=>!q.dead&&(P[q.k]&&(P[q.k].tier==='secret'||P[q.k].tier==='apo'))&&q.k!=='skyroot').length:Object.keys(B.defs).filter(k=>P[k]&&P[k].tier==='secret'&&k!=='skyroot').length;skVolley(S?S.u:{x:PB},cfg.mul*m,atk,nT)}
+ if(B[TK('skP')]<=0){B[TK('skP')]=cfg.every;const nT=field?B.us.filter(q=>!q.dead&&(P[q.k]&&(P[q.k].tier==='secret'||P[q.k].tier==='apo'))&&q.k!=='skyroot').length+((B.rg&&B.rg.awake)?1:0):Object.keys(B.defs).filter(k=>P[k]&&(P[k].tier==='secret'||P[k].tier==='reg')&&k!=='skyroot').length;skVolley(S?S.u:{x:PB},cfg.mul*m,atk,nT)}
  if(B.skq){for(const q of B.skq){if(!q.d&&B.t>=q.t){q.d=1;const fo=foes15();if(fo.length)skBolt(0,fo[Math.random()*fo.length|0],K.storm.mul,q.atk,1)}}B.skq=B.skq.filter(q=>!q.d)}}
 /* ---- shared tick and draw ---- */
 function s15Tick(dt){if(!B.us)return;dmAs(ANC2?'theketapang':'mandrake',()=>mdTick(dt));dmAs(ANC2?'theketapang':'dragonblood',()=>dbTick(dt));dmAs(ANC2?'theketapang':'tallgrass',()=>tgTick(dt));dmAs(ANC2?'theketapang':'skyroot',()=>skTick(dt));if(B.s15fx)B.s15fx=B.s15fx.filter(f=>B.t-f.t<(f.k==='mdCry'||f.k==='mdDef'||f.k==='mdWhip'||f.k==='mdStomp'?1.6:8))}

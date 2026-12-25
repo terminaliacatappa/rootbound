@@ -413,11 +413,11 @@ function vw0(){return cw/sc}
 function viewNow(){return REG.view(cw,ch,oy,sc,B.cam,cw/sc)}
 function setArm(R,side,st,dur){const a=R.arms[side];if(a.cur===st)return;a.prev=a.cur;a.cur=st;a.bl=0;a.dur=dur||.35}
 window.rgInit=function(){
- B.rg=null;const own=S.inv&&S.inv.regent,team=!!(B.defs&&B.defs.regent);if(!team&&!own)return;
+ B.rg=null;const own=S.inv&&S.inv.regent,team=!!(B.defs&&B.defs.regent),show=team||(!!own&&!!(B.defs&&B.defs.theketapang));if(!show&&!own)return;
  let d=B.defs.regent;if(!d)try{d=built('regent')}catch(e){return}
- if(team&&innerWidth<=innerHeight){try{setZoom(Math.max(minZ,Math.min(Z,cw/(640*BASE))))}catch(e){}}
+ if(show&&innerWidth<=innerHeight){try{setZoom(Math.max(minZ,Math.min(Z,cw/(640*BASE))))}catch(e){}}
  const km=d.hp/P.regent.hp,mk2=k=>Object.assign({},P[k],{hp:Math.round(P[k].hp*km),atk:Math.round(P[k].atk*km*(1.3+.4*rgP()+(rgP()>=7?3:0)))});
- B.rg={dmK:'regent',d,inTeam:team,awake:0,aw:0,rise:team?1:0,wound:0,pool:d.hp,hands:[],by:null,regDeployed:0,biteAt:1e9,bitten:0,awakeT:0,tHusk:NUM.huskT,tSlam:NUM.slamT,tPalm:NUM.palmT,sl:null,pm:null,mb:null,moonBite:0,flash:0,nap:0,
+ B.rg={dmK:'regent',d,inTeam:show,awake:0,aw:0,rise:show?1:0,wound:0,pool:d.hp,hands:[],by:null,regDeployed:0,biteAt:1e9,bitten:0,awakeT:0,tHusk:NUM.huskT,tSlam:NUM.slamT,tPalm:NUM.palmT,sl:null,pm:null,mb:null,moonBite:0,flash:0,nap:0,
   arms:{L:{cur:'cup',prev:null,bl:1},R:{cur:'claw',prev:null,bl:1}},kd:{huskling:mk2('huskling'),shadewalker:mk2('shadewalker'),redwing:mk2('redwing'),firstborn:mk2('firstborn')},baked:0,stat:{slams:0,palms:0,kids:0,bites:0,sleeps:0}};
  B.cds.regent=0;
 };
@@ -485,6 +485,8 @@ function rgTick0(dt){const R=B.rg;if(!R)return;const t=B.t;
 };
 /* deploy button: it was on the field from the first second, so deploying only wakes it */
 window.rgDeployBtn=function(u){const R=B.rg;if(!R||B.over||B.paused)return;
+ if(STAGE.chal&&!chalOK(u)){play('poor',250);float(PB-80,GY-150,'Not allowed in this challenge','#a83a2a');return}
+ if(B.mods.budget&&u.cost>B.mods.budget){play('poor',250);float(PB-80,GY-150,'Over budget!','#c43a2a');return}
  if(R.awake){play('poor',250);float(PB-80,GY-150,'Limited: only 1 '+(P.regent.sn||P.regent.n),'#a83a2a');return}
  if(B.water<u.cost||(B.cds.regent||0)>0){play('poor',250);return}
  B.water-=ccPay(u);B.cds.regent=u.cd;fnEv('plant');play('seed',60);R.regDeployed=1;rgWake('deploy');if(!B.auto)B.rec.push([B.t,'regent']);return true};
@@ -541,7 +543,7 @@ window.rgFront=function(c){const R=B.rg;if(!R||!R.v)return;const v=R.v,M=c.getTr
 {
 ICB.regent=[-150,-270,200,6];
 POT_SEC.regent=["+25% HP and Attack. Children and the slam grow with it. Every potential makes the slam hit 30% harder and come 0.5 s sooner, and its children hit 40% harder.","Quicker growth: Husklings become Shadewalkers after 10 s instead of 15, and two Firstborn can stand at once.","Moon seeds: every falling moon piece leaves a Huskling where it lands, within the children limit.","+12% HP and Attack.","+12% HP and Attack.","+12% HP and Attack.","+10% HP and Attack. Final look. The slam hits for 15% of a human's max HP and much harder, and its children hit far harder."];
-SECINFO.regent={"pas":"In your team it stands behind the battlefield from the first second, dormant: it cannot be targeted, and a Huskling drops from its branches every 10 s.","awk":"Deploying it wakes it. A hand slams the biggest crowd every 12 s, and an open palm brings a brood every 15 s: five Husklings, two Redwings and a Shadewalker. With potential the slam comes sooner and hits harder, and the children hit harder. After a minute awake it devours the moon, and the pieces rain across the whole field.","own":"It never dies. Humans can wound its hands while they are on the lane; enough damage sends it back to sleep until you deploy it again. The children grow: a Huskling that lives 15 s becomes a Shadewalker, and after 30 s more the oldest Shadewalker becomes the Firstborn, one at a time Up to 30 children can stand at once. Deploying The Ketapang wakes it fully, and with both deployed the broods come twice as fast.","ex":"Flooding the lane with growing children while a god smashes the crowd.","wk":"Costs 1200 water. Its hands can be wounded while they are on the lane."};
+SECINFO.regent={"pas":"It is already on screen: in your team, or whenever The Ketapang is in your team and you own it, it stands behind the battlefield from the first second, dormant. It cannot be targeted, and a Huskling drops from its branches every 10 s.","awk":"Deploying it wakes it. A hand slams the biggest crowd every 12 s, and an open palm brings a brood every 15 s: five Husklings, two Redwings and a Shadewalker. With potential the slam comes sooner and hits harder, and the children hit harder. After a minute awake it devours the moon, and the pieces rain across the whole field.","own":"It never dies. Humans can wound its hands while they are on the lane; enough damage sends it back to sleep until you deploy it again. The children grow: a Huskling that lives 15 s becomes a Shadewalker, and after 30 s more the oldest Shadewalker becomes the Firstborn, one at a time Up to 30 children can stand at once. Deploying The Ketapang wakes it fully, and with both deployed the broods come twice as fast.","ex":"Flooding the lane with growing children while a god smashes the crowd.","wk":"Costs 1200 water. Its hands can be wounded while they are on the lane."};
 }
 
 
