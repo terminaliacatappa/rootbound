@@ -30,7 +30,7 @@ function arBeat(u,dt){if(u.away)return;const f=m2Form(u),pot=spot(u.k);u.arN=u.a
  if(f==='fruiting')for(const h of B.them)if(!h.dead&&!h.husk&&Math.abs(h.x-u.x)<=360)push(h,(h.def.boss||h.def.final)?40:130);
  m2Fx({k:'pulse',x:u.x,dur:1.1,big:great?1:0});float(u.x,GY-(u.def.hb||195)-14,great?'Great beat!':'Thump','#e86a3a')}
 function g21Tick(dt){if(!B||!B.us||B.over)return;
- for(const u of B.us){if(u.dead||u.husk)continue;
+ for(const u of B.us){if(u.dead||u.husk)continue;DM.k=dmKey(u);
   if(u.fx.cureAura){const c=u.fx.cureAura;u.cuT=(u.cuT||0)-dt;if(u.cuT<=0){u.cuT=c.every;for(const q of B.us)if(!q.dead&&!q.husk&&Math.abs(q.x-u.x)<=c.r){if(q.burn>0){q.burn=0;q.damp=3;fireC().cleanses++;float(q.x,GY-(q.def.hb||54)-28,'Cured!','#5ee07a')}if(q.poisT>0)q.poisT=0}}}
   if(u.def&&u.def.base==='arjuna'&&!u.side)arBeat(u,dt)}}
 /* Olive */
@@ -41,7 +41,7 @@ function olStump(o){const f=m2Form(o),allow=f==='fruiting'?2:1,used=o.olU||0;if(
  float(o.x,GY-150,'Stump! Shoots grow','#7a9a3a');return true}
 function oakCool(q){if(q.burn>0||q.damp>0){q.burn=0;q.damp=3;M2C('bo').cooled++;float(q.x,GY-(q.def.hb||54)-28,'Cooled!','#5ee07a');m2Fx({k:'steam',x:q.x,dur:.9,h:q.def.hb||80})}}
 function oakAcorn(o,tg,dmg,spl){(B.m2p||(B.m2p=[])).push({o,tg,t:0,dur:.5,dmg,spl,x0:o.x,y0:-(o.def.hb||54)*.6,big:dmg>o.atk*4.5});M2C('bo').acorns++}
-function oakHit(q,src){if(!B||!B.us||q.side||q.dead)return;for(const o of B.us){if(o.dead||m2Base(o)!=='buroak')continue;const pot=spot(o.k),rng=pot>=5?480:400;if(Math.abs(o.x-q.x)>rng||(o.boT||0)>B.t)continue;
+function oakHit(q,src){if(!B||!B.us||q.side||q.dead)return;for(const o of B.us){if(o.dead||m2Base(o)!=='buroak')continue;DM.k=dmKey(o);const pot=spot(o.k),rng=pot>=5?480:400;if(Math.abs(o.x-q.x)>rng||(o.boT||0)>B.t)continue;
   o.boT=B.t+(pot>=6?3:pot>=2?3.5:4);const c=M2C('bo');c.triggers++;const f=m2Form(o),mul=pot>=4?5:4;let tg=(src&&typeof src==='object'&&src.side&&!src.dead)?src:null;const foes=B.them.filter(h=>!h.dead&&!h.husk&&h.hp>0).sort((a,b)=>Math.abs(a.x-o.x)-Math.abs(b.x-o.x));if(!tg)tg=foes[0];
   if(pot>=7){for(const h of foes.slice(0,5))oakAcorn(o,h,o.atk*mul*.8,f==='flowering'?50:0);for(const w of B.us)if(!w.dead&&!w.side&&Math.abs(w.x-o.x)<=rng)oakCool(w)}
   else{if(tg)oakAcorn(o,tg,o.atk*mul,f==='flowering'?50:0);if(f==='fruiting'){healFx(q,q.max*.05)}else oakCool(q)}
@@ -52,7 +52,7 @@ const gkLen=u=>spot(u.k)>=5?560:480,gkStep=u=>spot(u.k)>=2?2.5:3,gkDmg=u=>spot(u
 const opBoom=pd=>{const own=pd.u,pot=spot(own.k),R=90;M2C('op').bursts++;m2Fx({k:'opb',x:pd.x,dur:.7,R});const d=2*own.atk;for(const h of B.them)if(!h.dead&&!h.husk&&Math.abs(h.x-pd.x)<=R){hit(h,d,own,{noKb:1,quiet:1});M2C('op').dmg+=d}for(const q of B.us)if(m2Live(q)&&q.hp<q.max&&Math.abs(q.x-pd.x)<=R+70){const a=q.max*(pot>=4?.08:.06);healFx(q,a)}};
 function m2Tick(dt){if(!B||!B.us||!B.them)return;m2Sync();const t=B.t;
  // 1) rings
- for(const u of B.us){if(u.dead||u.husk||!m2Base(u))continue;const b=m2Base(u),pot=spot(u.k);
+ for(const u of B.us){if(u.dead||u.husk||!m2Base(u))continue;DM.k=dmKey(u);const b=m2Base(u),pot=spot(u.k);
   if(b==='bristlecone'){m2Own(u);const mx=bcMax(u);u.bcT=(u.bcT||0)+dt;if(u.bcT>=bcEvery(u)){u.bcT=0;if((u.bcR||0)<mx){u.bcR=(u.bcR||0)+1;M2C('bc').rings++;float(u.x,GY-(u.def.hb||150)-14,'Ring '+u.bcR,'#e8c860');m2Fx({k:'pulse',x:u.x,dur:.8})}}
    M2C('bc').maxRings=Math.max(M2C('bc').maxRings,u.bcR||0);const r=u.bcR||0;
    if(u.m2g0){u.fx.guardAura.r=Math.min(420,u.m2g0[0]+20*r);u.fx.guardAura.dmgCutPct=Math.min(25,u.m2g0[1]+r)}
@@ -75,14 +75,14 @@ function m2Tick(dt){if(!B||!B.us||!B.them)return;m2Sync();const t=B.t;
    if(pot>=7){m2Fx({k:'ring',x:u.x,dur:8});for(const q of B.us)if(m2Live(q)&&Math.abs(q.x-a.x)<300)q.olCutT=8}}}
  for(const q of B.us)if(q.fullT>0){q.fullT-=dt;q.hp=q.max}
  // saplings
- for(const q of B.us){if(!q.olSap||q.dead)continue;q.life-=dt;q.mT+=dt;if(q.mT>=1){q.mT=0;for(const w of B.us)if(m2Live(w)&&w.hp<w.max&&Math.abs(w.x-q.x)<=160){const a=w.max*q.mend/100;M2C('ol').healed+=a;healFx(w,a)}}if(q.life<=0)hit(q,q.max*10,null,{noKb:1,quiet:1})}
+ for(const q of B.us){if(!q.olSap||q.dead)continue;DM.k=dmKey(q);q.life-=dt;q.mT+=dt;if(q.mT>=1){q.mT=0;for(const w of B.us)if(m2Live(w)&&w.hp<w.max&&Math.abs(w.x-q.x)<=160){const a=w.max*q.mend/100;M2C('ol').healed+=a;healFx(w,a)}}if(q.life<=0)hit(q,q.max*10,null,{noKb:1,quiet:1,noDm:1})}
  // 3) opuntia pads
- if(B.opP){for(const pd of B.opP.slice()){const own=pd.u,age=t-pd.t0,pot=spot(own.k),R=pot>=7?60:40,mul=pot>=5?2:1.5;let gone=age>=pd.life||pd.hp<=0;
+ if(B.opP){for(const pd of B.opP.slice()){DM.k=dmKey(pd.u);const own=pd.u,age=t-pd.t0,pot=spot(own.k),R=pot>=7?60:40,mul=pot>=5?2:1.5;let gone=age>=pd.life||pd.hp<=0;
    if(!gone)for(const h of B.them){if(h.dead||h.husk)continue;if(Math.abs(h.x-pd.x)>R)continue;const l=pd.hitT.get(h)||0;if(t-l<1.5)continue;pd.hitT.set(h,t);const d=mul*own.atk;hit(h,d,own,{noKb:1,quiet:1});const c=M2C('op');c.stings++;c.dmg+=d;m2Fx({k:'sting',x:h.x,dur:.35});if(pd.fruit){pd.hp-=.1;if(pd.hp<=0){gone=true;break}}}
    if(gone){B.opP.splice(B.opP.indexOf(pd),1);opBoom(pd)}}}
  // 4) kelp forests
  if(B.gkF){for(const q of B.us){q.kelpC=0;q.kelpR=0}
-  for(const F of B.gkF.slice()){const u=F.u,alive=!u.dead&&!u.away&&B.us.includes(u),pot=spot(u.k),mx=gkLen(u),st=gkStep(u);
+  for(const F of B.gkF.slice()){DM.k=dmKey(F.u);const u=F.u,alive=!u.dead&&!u.away&&B.us.includes(u),pot=spot(u.k),mx=gkLen(u),st=gkStep(u);
    F.T+=dt;if(F.T>=st){F.T=0;F.L=alive?Math.min(mx,F.L+40):Math.max(0,F.L-40)}
    if(alive&&pot>=7){F.cT+=dt;if(F.cat>0){F.cat-=dt}else if(F.cT>=40){F.cT=0;F.cat=20;float(u.x,GY-190,'Kelp cathedral','#5ac8a0')}}
    if(!alive&&F.L<=0){B.gkF.splice(B.gkF.indexOf(F),1);continue}

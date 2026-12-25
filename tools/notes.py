@@ -40,7 +40,7 @@ NOTES = [
  ("function mk0(u,k,side,x){", "mk0: makes a live unit (plant when side = 0, human when side = 1) from its definition; mk() wraps it to add Ancient-form bonuses."),
  ("function hit(o,d,src,opt={}){", "hit(target, damage, source, options): the central damage function (shields, deflects, immunity, knockback, deaths)."),
  ("function abilities(u,dt){", "abilities(unit, dt): each tick, runs the unit's special effects from its fx table (auras, heals, summons...)."),
- ("function strike(u,dir,inR,best", "strike: one attack of a unit: damage, area, projectile and on-hit effects."),
+ ("function strike0(u,dir,inR,best", "strike: one attack of a unit: damage, area, projectile and on-hit effects."),
  ("function upd(dt){", "upd(dt): ONE simulation step of the battle (dt in seconds, at most 0.05). frame() calls it once per speed multiple."),
  ("function hitBase(b,d,side){", "hitBase: damage to a base tree/building."),
  ("function end(win){", "end(win): finishes the battle, pays Seeds, first-clear gifts and unlocks, records S.clr[stage] and shows the result."),

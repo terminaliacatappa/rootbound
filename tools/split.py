@@ -61,6 +61,8 @@ for n_ in NOTES:
     a, text = n_[0], n_[1]
     nth = n_[2] if len(n_) > 2 else None        # optional: use the nth match (1-based) when the line text repeats
     hits = [k for k in range(len(lines)) if lines[k].startswith(a)]
+    if not hits:                                  # the code was renamed or removed: skip the note, do not stop
+        print('warning: note skipped, no line starts with %r' % a[:60]); continue
     if nth is None and len(hits) != 1:
         sys.exit('note anchor matched %d times: %r (add a third item to pick one)' % (len(hits), a[:70]))
     if nth is not None and len(hits) < nth:

@@ -71,7 +71,7 @@ function mdTick(dt){if(!B.defs.mandrake)return;const M=SEC15.md,c=s15C('md'),pot
   if(u.ghost){u.mdT+=dt;u.s15=Object.assign(u.s15||{},{tear:Math.min(1,u.mdT/.7),shriek:u.mdT>.5?Math.min(1,(u.mdT-.5)/.9):0,frz:0,p:pot});
    if(u.mdT>=M.tearT){B.us.splice(B.us.indexOf(u),1);(B.mdA||(B.mdA=[])).push({u,t:u.mdRe,x:u.x});u.away=1;u.mdS=0;u.mdT=0}continue}
   if(u.frz){mdFrzTick(u,dt,pot);continue}
-  if(u.recT>0){u.hp=Math.min(u.max,u.hp+(u.max-u.recFrom)*dt/M.frz.rec);u.recT-=dt;if(u.recT<=0)u.hp=u.max}
+  if(u.recT>0){const b0=u.hp;u.hp=Math.min(u.max,u.hp+(u.max-u.recFrom)*dt/M.frz.rec);dmHeal(dmKey(u),u.hp-b0);u.recT-=dt;if(u.recT<=0)u.hp=u.max}
   u.s15=Object.assign(u.s15||{},{hit:u.cryT?Math.max(0,1-(B.t-u.cryT)/.5):0,p:pot,tear:0,shriek:0,frz:0,reroot:u.rrT>0?Math.min(1,1-u.rrT/.7):0,guard:u.guardT>0});if(u.rrT>0)u.rrT-=dt;if(u.guardT>0)u.guardT-=dt;
   leap15(u,dt,'md')}
  if(B.mdA&&!ANC2)for(const a of B.mdA.slice()){a.t-=dt;if(a.t<=0){B.mdA.splice(B.mdA.indexOf(a),1);const u=a.u;u.away=0;u.ghost=0;u.hp=u.max;u.x=a.x;u.rrT=.7;u.lpC=0;u.lp=null;B.us.push(u);c.reroots++;fx15({k:'mdPop',x:u.x});if(pot>=7)u.guardT=M.p7.guardT;float(u.x,GY-170,'Rooted again!','#c89ad0')}}
@@ -129,7 +129,7 @@ function skTick(dt){const def=B.defs.skyroot;if(!def)return;const K=SEC15.sk,pot
  if(B[TK('skP')]<=0){B[TK('skP')]=cfg.every;const nT=field?B.us.filter(q=>!q.dead&&(P[q.k]&&(P[q.k].tier==='secret'||P[q.k].tier==='apo'))&&q.k!=='skyroot').length:Object.keys(B.defs).filter(k=>P[k]&&P[k].tier==='secret'&&k!=='skyroot').length;skVolley(S?S.u:{x:PB},cfg.mul*m,atk,nT)}
  if(B.skq){for(const q of B.skq){if(!q.d&&B.t>=q.t){q.d=1;const fo=foes15();if(fo.length)skBolt(0,fo[Math.random()*fo.length|0],K.storm.mul,q.atk,1)}}B.skq=B.skq.filter(q=>!q.d)}}
 /* ---- shared tick and draw ---- */
-function s15Tick(dt){if(!B.us)return;mdTick(dt);dbTick(dt);tgTick(dt);skTick(dt);if(B.s15fx)B.s15fx=B.s15fx.filter(f=>B.t-f.t<(f.k==='mdCry'||f.k==='mdDef'||f.k==='mdWhip'||f.k==='mdStomp'?1.6:8))}
+function s15Tick(dt){if(!B.us)return;dmAs(ANC2?'theketapang':'mandrake',()=>mdTick(dt));dmAs(ANC2?'theketapang':'dragonblood',()=>dbTick(dt));dmAs(ANC2?'theketapang':'tallgrass',()=>tgTick(dt));dmAs(ANC2?'theketapang':'skyroot',()=>skTick(dt));if(B.s15fx)B.s15fx=B.s15fx.filter(f=>B.t-f.t<(f.k==='mdCry'||f.k==='mdDef'||f.k==='mdWhip'||f.k==='mdStomp'?1.6:8))}
 
 /* ---- Mandrake effects: drawing only, no effect on damage or timing ---- */
 const MDV=(()=>{
@@ -244,7 +244,7 @@ function umTick(dt){const def=B.defs.umibozu;if(!def)return;const M=SEC16.um,pot
  const cfg=real?M.field:M.team;B[TK('umR')]=(B[TK('umR')]===undefined?cfg.every*.5:B[TK('umR')])-dt;if(B[TK('umR')]<=0){B[TK('umR')]=cfg.every;const fo=foes15();if(fo.length){const fx0=Math.max(...fo.map(h=>h.x));const h=umVictim(fx0,cfg.range||600);if(h)umDrag(h,cfg.hit,cfg.hold)}}
  if(B.umLev&&!ANC2){for(const q of B.umLev){if(!q.done&&B.t-q.t>=M.lev.delay){q.done=1;B.shake=Math.max(B.shake||0,.5);for(const h of foes15()){if(Math.abs(h.x-q.x)>M.lev.r)continue;const dm=pd15(h,M.lev.hit);hit(h,dm,null,{noKb:1,noShield:1,quiet:1});c.dmg+=dm;stun15(h,M.lev.stun)}}}B.umLev=B.umLev.filter(q=>B.t-q.t<3)}
  if(B.umQ){for(const q of B.umQ){if(!q.d&&B.t>=q.t+q.hold){q.d=1;if(!q.h.dead){const dm=pd15(q.h,q.pct);hit(q.h,dm,null,{noKb:1,noShield:1,quiet:1});c.dmg+=dm;if(q.h.dead)umTideUp(c);umExec(c)}}}B.umQ=B.umQ.filter(q=>B.t-q.t<q.hold+.6)}}
-function s16Tick(dt){if(!B.us)return;tzTick(dt);umTick(dt)}
+function s16Tick(dt){if(!B.us)return;dmAs(ANC2?'theketapang':'tatzelwurm',()=>tzTick(dt));dmAs(ANC2?'theketapang':'umibozu',()=>umTick(dt))}
 const t0=(t,k)=>t*(2+k*.3)+k;function s16Draw(c,X,Y,sc){if(!B.tzD&&!B.umQ&&!B.umP&&!B.umLev&&!(B.s15fx&&B.s15fx.some(f=>f.k==='tzCrash')))return;s15Bake();const tt=B.t,at=(x,y,fn)=>{const m0=c.getTransform();c.save();c.translate(X(x),Y(y));c.scale(-sc,sc);let ok=1;try{fn()}catch(e){ok=0}if(ok)c.restore();else{c.setTransform(m0);c.globalAlpha=1}};
  if(B.tzD)for(const d of B.tzD){const a=tt-d.t,p=Math.min(1,a/d.dur);if(a<0||p>=1&&a>d.dur+.4)continue;at(d.x0,GY,()=>{const K=SG2.KIND.tatzelwurm;if(a<.8)K.burstFx(c,a);if(p<1)K.dive(c,tt,{p,dx:d.x0-d.tx,wild:d.wild})})}
  if(B.s15fx)for(const f of B.s15fx){const a=tt-f.t;if(f.k==='tzCrash'&&a<1)at(f.x,GY,()=>SG2.KIND.tatzelwurm.crash(c,a))}
