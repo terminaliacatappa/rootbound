@@ -21,27 +21,44 @@ function esOpen(first,force){
  const s=document.createElement('script');s.src='endscene/endscene.js';s.onload=go;s.onerror=esFail;document.head.appendChild(s)}
 /* the clear card: a picture with the player's Telegram ID and clear status, shared through the phone's Share sheet (a t.me link cannot carry a picture) */
 function esTxt(){const u=window.TG&&TG.initDataUnsafe&&TG.initDataUnsafe.user;return 'I cleared World 20 in Rootbound!'+(u&&u.id?' My Telegram ID: '+u.id:' (browser player)')}
+/* counters for the clear card, kept from Build 36.39 on: S.st={since:time it started counting, t:seconds of battle (game clock), use:{plant:times planted}} */
+function stEnd(){try{const st=S.st||(S.st={since:Date.now(),t:0,use:{}});st.t+=Math.round(B.t||0)}catch(e){}}
+function stUse(k){try{const st=S.st||(S.st={since:Date.now(),t:0,use:{}});st.use[k]=(st.use[k]||0)+1}catch(e){}}
+function esStats(){
+ const st=S.st,since=st&&st.since?new Date(st.since).toISOString().slice(0,10):'',fmt=t=>{const m=Math.round(t/60);return m<1?'under 1 min':m<60?m+' min':Math.floor(m/60)+' h '+(m%60)+' m'},nm=k=>(P[k]&&(P[k].sn||P[k].n))||k;
+ const all=CARDS.filter(k=>hasArt(k)),unl=all.filter(k=>S.inv[k]).length;
+ let rs=0;const rc={};for(const k in S.recs||{}){const r=S.recs[k];rs+=r.secs||0;for(const p of r.team||[])rc[p]=(rc[p]||0)+1}
+ const o={unl:unl,tot:all.length,wins:S.wins||0,losses:S.losses||0,time:'',fav:''};
+ const ct=st?st.t||0:0;
+ if(ct>=60&&ct>=rs)o.time='Time in battle '+fmt(ct)+' (counted since '+since+')';else if(rs>=60)o.time='Time in battle: at least '+fmt(rs)+' (saved Auto runs)';
+ let uk=null,un=0,ut=0;if(st&&st.use)for(const k in st.use){ut+=st.use[k];if(st.use[k]>un){un=st.use[k];uk=k}}
+ if(ut>=30&&uk&&P[uk])o.fav='Most used plant: '+nm(uk)+' ('+un+' planted since '+since+')';
+ else{let ek=null,en=0;for(const k in rc)if(rc[k]>en&&P[k]){en=rc[k];ek=k}if(ek)o.fav='Most used plant: '+nm(ek)+' (estimate, saved Auto runs)'}
+ return o}
 function esCard(){
- if(ES.snap&&!ES.img){const im=new Image();im.onload=()=>{ES.img=im;esCard()};im.onerror=()=>{ES.snap=null;esCard()};im.src=ES.snap;return}
- const u=window.TG&&TG.initDataUnsafe&&TG.initDataUnsafe.user,id=u?u.id:null,nm=u?[u.first_name,u.last_name].filter(Boolean).join(' '):'',now=new Date();
+ if(!ES.img){const im=new Image();im.onload=()=>{ES.img=im;esCard()};im.onerror=()=>{ES.img=null;ES.snap=null;ES.bgFail=1;esCard()};if(!ES.bgFail){im.src=ES.snap||'endscene/card-bg.jpg';return}}
+ const u=window.TG&&TG.initDataUnsafe&&TG.initDataUnsafe.user,id=u?u.id:null,nm=u?[u.first_name,u.last_name].filter(Boolean).join(' '):'',now=new Date(),ST=esStats();
  const worlds=WORLDEND.filter(i=>S.clr[i]).length,stages=Object.keys(S.clr).filter(k=>S.clr[k]).length,hard=Object.keys(S.hclr||{}).length;
  const W=1080,H=1920,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
  if(ES.img)x.drawImage(ES.img,0,0,W,H);else{const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#10221a');g.addColorStop(1,'#2d5a2a');x.fillStyle=g;x.fillRect(0,0,W,H)}
  let g=x.createLinearGradient(0,0,0,300);g.addColorStop(0,'rgba(0,0,0,.55)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,W,300);
- g=x.createLinearGradient(0,H-620,0,H);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.55,'rgba(0,0,0,.6)');g.addColorStop(1,'rgba(0,0,0,.75)');x.fillStyle=g;x.fillRect(0,H-620,W,620);
- x.textAlign='center';x.textBaseline='middle';x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=14;x.fillStyle='#fff8ea';
- x.font='700 64px Fredoka,system-ui,sans-serif';x.fillText('Rootbound',W/2,110);
- x.font='700 108px Fredoka,system-ui,sans-serif';x.fillText('World 20 cleared!',W/2,H-440);
- x.font='600 56px Fredoka,system-ui,sans-serif';x.fillText((nm?nm+'  ·  ':'')+(id?'Telegram ID '+id:'Browser player'),W/2,H-325);
- x.fillStyle='#e8dcc0';x.font='500 42px Fredoka,system-ui,sans-serif';x.fillText(worlds+' of 20 worlds  ·  '+stages+' of 160 stages  ·  '+hard+' Hard',W/2,H-240);
- x.fillText(now.toISOString().slice(0,10),W/2,H-175);
- x.fillStyle='#fff8ea';x.font='600 46px Fredoka,system-ui,sans-serif';x.fillText('Thanks for playing! -tcatappa',W/2,H-90);
+ g=x.createLinearGradient(0,H-780,0,H);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.5,'rgba(0,0,0,.62)');g.addColorStop(1,'rgba(0,0,0,.78)');x.fillStyle=g;x.fillRect(0,H-780,W,780);
+ x.textAlign='center';x.textBaseline='middle';x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=14;
+ const line=(t,y,px,wt,col)=>{if(!t)return;x.fillStyle=col;let f=px;x.font=wt+' '+f+'px Fredoka,system-ui,sans-serif';while(x.measureText(t).width>W-110&&f>20){f-=2;x.font=wt+' '+f+'px Fredoka,system-ui,sans-serif'}x.fillText(t,W/2,y)};
+ line('Rootbound',110,64,700,'#fff8ea');
+ line('World 20 cleared!',H-640,104,700,'#fff8ea');
+ line((nm?nm+'  ·  ':'')+(id?'Telegram ID '+id:'Browser player'),H-540,54,600,'#fff8ea');
+ line(worlds+' of 20 worlds  ·  '+stages+' of 160 stages  ·  '+hard+' Hard',H-455,40,500,'#e8dcc0');
+ line('Plants unlocked '+ST.unl+' of '+ST.tot+'  ·  Wins '+ST.wins+'  ·  Losses '+ST.losses,H-390,40,500,'#e8dcc0');
+ line(ST.time,H-325,38,500,'#e8dcc0');
+ line(ST.fav,H-260,38,500,'#e8dcc0');
+ line(now.toISOString().slice(0,10),H-175,36,500,'#cdbf9f');
+ line('Thanks for playing! -tcatappa',H-90,46,600,'#fff8ea');
  const url=cv.toDataURL('image/jpeg',.9),txt=esTxt(),chat='https://t.me/tcatappa?text='+encodeURIComponent(txt);
- const back=()=>esTut(3);
  modal(`<div class="etW"><img class="etPic" src="${url}" alt="Clear card" style="max-height:330px;object-fit:contain"><p class="etLn">This is exactly what gets sent. If sharing does not open, press and hold the picture to save it, then open the chat.</p></div>`,[
   ['Share the card','alt',()=>{cv.toBlob(async b=>{const f=new File([b],'rootbound-clear.jpg',{type:'image/jpeg'});try{if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],text:txt});else{const p=document.querySelector('.etLn');if(p)p.textContent='Sharing a picture is not available here. Press and hold the picture to save it, then tap Open chat.'}}catch(e){}},'image/jpeg',.9)}],
   ['Open chat with message','alt',()=>esLink(chat)],
-  ['Back','ghost',back]])}
+  ['Back','ghost',()=>{$('#modal').classList.remove('on');if(ES.ct)esTut(3)}]])}
 /* the endgame tutorial: four short pages, each with a picture from the game, a badge for when it opens and reward chips; the detail is in a fold-out */
 function esTut(i){
  if(!document.getElementById('esTutCss')){const st=document.createElement('style');st.id='esTutCss';st.textContent='.etW{display:flex;flex-direction:column;gap:7px;text-align:center}.etW h2{margin:0;font-size:26px}.etBd{align-self:center;font-size:12px;font-weight:700;border-radius:12px;padding:2px 12px}.etOk{background:#cfe9c0;color:#26561a}.etWarn{background:#f6e2a8;color:#6a4a00}.etPic{width:100%;border-radius:10px;display:block}.etLn{margin:0;font-size:14px;line-height:1.25}.etBest{background:#f6c445;color:#3a2a00;border-radius:10px;padding:6px 10px;font-weight:700;font-size:15px;line-height:1.25}.etCh{display:flex;flex-wrap:wrap;gap:5px;justify-content:center}.etCh span{background:#efe3c8;border-radius:12px;padding:3px 9px;font-size:13px;font-weight:600}.etW details{text-align:left;font-size:13px}.etW summary{cursor:pointer;font-weight:700;text-align:center}.etW details p{margin:6px 0 0;line-height:1.3}.etDots{font-size:11px;letter-spacing:3px;opacity:.55}.etDm{display:inline-block;background:#2f6fd0;color:#fff;border-radius:10px;padding:8px 16px;font-weight:700;text-decoration:none}';document.head.appendChild(st)}
@@ -59,6 +76,6 @@ function esTut(i){
  else body=`<div class="etW"><span class="etBd ${p.bd[0]==='ok'?'etOk':'etWarn'}">${p.bd[1]}</span><h2>${p.h}</h2><img class="etPic" src="endscene/tut-${p.pic}.webp" alt=""><p class="etLn">${p.ln}</p><div class="etBest">${p.best}</div><div class="etCh">${p.ch.map(x=>'<span>'+x+'</span>').join('')}</div><details><summary>How it works</summary><p>${p.more}</p></details><div class="etDots">${dots}</div></div>`;
  if(i<pages.length-1)btns.push(['Next','alt',()=>esTut(i+1)]);else btns.push([ccOpen()?'Open Canopy Climb':'Done','alt',()=>{if(ccOpen())ccScreen()}]);
  if(i>0)btns.push(['Back','ghost',()=>esTut(i-1)]);else btns.push(['Skip','ghost',()=>{}]);if(p.end)btns.push([ES.from==='settings'?'Done':'Main menu','ghost',()=>{}]);
- modal(body,btns);{const ec=document.getElementById('etCard');if(ec)ec.onclick=e=>{e.preventDefault();$('#modal').classList.remove('on');esCard()}}}
+ modal(body,btns);{const ec=document.getElementById('etCard');if(ec)ec.onclick=e=>{e.preventDefault();$('#modal').classList.remove('on');ES.ct=1;esCard()}}}
 if(/#endscene\b/.test(location.hash))setTimeout(()=>esOpen(0,true),1500);
 if(/#endtut\b/.test(location.hash))setTimeout(()=>esTut(0),1500);
