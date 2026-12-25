@@ -26,7 +26,7 @@ function modTick(dt){
   if(!f&&B.fsT>=(B.fsN?30:18)){B.fsT=0;B.fsN=1;const x0=EB+260+Math.random()*(PB-EB-1100);B.fs={x0,x1:x0+560,x:x0,w:200,t:3,go:0};float(x0+280,GY-200,'Fire sweep! Monsoon puts it out','#e8602a');play('alarm',500)}
   else if(f){if(!f.go){f.t-=dt;if(B.rainT>0){B.fs=null;float(f.x0+280,GY-170,'Washed out!','#7fd6ff');return}if(f.t<=0){f.go=1;fireEvent('sweep');play('boom',200)}}
    else{const nx=f.x+dt*380;for(const u of B.us)if(!u.dead&&!u.def.comp&&!u['fs'+B.fsN]&&u.x>=f.x-f.w/2&&u.x<=nx+f.w/2){u['fs'+B.fsN]=1;u.fl=.12;igniteP(u,'sweep')}
-    for(const h of B.them)if(!h.dead&&!h['fs'+B.fsN]&&h.x>=f.x-f.w/2&&h.x<=nx+f.w/2){h['fs'+B.fsN]=1;hit(h,h.max*(h.def.final?.02:h.def.boss?.04:.1),null,{noKb:1,noFx:1,quiet:1})}
+    for(const h of B.them)if(!h.dead&&!h['fs'+B.fsN]&&h.x>=f.x-f.w/2&&h.x<=nx+f.w/2){h['fs'+B.fsN]=1;hit(h,hmx(h)*(h.def.final?.02:h.def.boss?.04:.1),null,{noKb:1,noFx:1,quiet:1})}
     f.x=nx;if(f.x>=f.x1+f.w/2)B.fs=null}}}
  if(B.mods.tide){B.tdT=(B.tdT||0)+dt;
   if(!(B.tideT>0)&&B.tdT>=(B.tdN?30:20)){B.tdT=0;B.tdN=1;B.tideT=8;B.water=Math.min(maxW(),B.water+40);float((EB+PB)/2,GY-200,'High tide! Shore plants hit harder','#3d8fd0');play('rain')}

@@ -19,10 +19,10 @@ SECINFO.tidewalker={"pas": "Rising tide: every 20 s a wave rolls down the lane. 
 function twC(){return B.tw||(B.tw={waves:0,hurtHits:0,hurtDmg:0,healed:0,cooled:0,surges:0,water:0})}
 function hrC(){return B.hr||(B.hr={spears:0,hits:0,dmg:0,burns:0,reflect:0,volleys:0})}
 function twWave(x,o){(B.tws||(B.tws=[])).push(Object.assign({x,band:SEC13.tw.band,speed:SEC13.tw.speed,hit:new Set(),life:0},o));twC().waves++}
-function twHurtPct(h,pct,boss,min,cap){const f=h.def.final?.5:h.def.boss?boss/pct:1;let d=h.max*pct/100*(h.def.final?.5:h.def.boss?boss/pct:1);if(!h.def.boss&&!h.def.final){d=Math.max(min||0,d);if(cap)d=Math.min(cap,d)}return d}
+function twHurtPct(h,pct,boss,min,cap){const f=h.def.final?.5:h.def.boss?boss/pct:1;let d=hmx(h)*pct/100*(h.def.final?.5:h.def.boss?boss/pct:1);if(!h.def.boss&&!h.def.final){d=Math.max(min||0,d);if(cap)d=Math.min(cap,d)}return d}
 function twPass(w,dt){return dmAs(w.owner?dmKey(w.owner):dmHost('tidewalker'),()=>twPass0(w,dt))}
 function twPass0(w,dt){const x0=w.x;w.x-=w.speed*dt;w.life+=dt;const c=twC();
- for(const h of B.them){if(h.dead||h.husk||w.hit.has(h))continue;if(h.x<=x0+w.band&&h.x>=w.x){w.hit.add(h);const d=Math.min(h.max*SEC13.tw.cap/100,twHurtPct(h,w.hurt,w.boss,w.min,w.capAtk&&w.atk?w.capAtk*w.atk:0));hit(h,d,null,{noKb:1,noShield:1,quiet:1});c.hurtHits++;c.hurtDmg+=d}}
+ for(const h of B.them){if(h.dead||h.husk||w.hit.has(h))continue;if(h.x<=x0+w.band&&h.x>=w.x){w.hit.add(h);const d=Math.min(hmx(h)*SEC13.tw.cap/100,twHurtPct(h,w.hurt,w.boss,w.min,w.capAtk&&w.atk?w.capAtk*w.atk:0));hit(h,d,null,{noKb:1,noShield:1,quiet:1});c.hurtHits++;c.hurtDmg+=d}}
  for(const q of B.us){if(q.dead||q.husk||q.owner||q.def.comp||q===w.owner||w.healed.has(q))continue;if(q.x<=x0+w.band&&q.x>=w.x){w.healed.add(q);if(q.burn>0)c.cooled++;const a=q.max*w.heal/100;c.healed+=a;healFx(q,a)}}}
 function twSrc(){const r=B.us.find(u=>!u.dead&&u.k==='tidewalker');if(r)return{u:r,x:r.x,real:1};const k=B.defs.tidewalker&&B.us.find(u=>!u.dead&&u.k==='theketapang');if(k)return{u:k,x:k.x,real:0};return null}
 function twTick(dt){if(!B.us)return;const T=SEC13.tw,real=B.us.find(u=>!u.dead&&u.k==='tidewalker'),def=B.defs.tidewalker;
@@ -39,7 +39,7 @@ function twTick(dt){if(!B.us)return;const T=SEC13.tw,real=B.us.find(u=>!u.dead&&
  if(B.tws){for(const w of B.tws)twPass(w,dt);B.tws=B.tws.filter(w=>w.x>EB-w.band&&w.life<60)}}
 function twDraw(c,X,Y,sc){if(!B.tws)return;sgBake();for(const w of B.tws){const xa=X(w.x+w.band);c.save();c.translate(xa,Y(GY));c.scale(-sc,sc);c.globalAlpha=w.surge?1:.85;TWK.band(c,B.t,w.band,(w.life*.9)%1,'heal');TWK.band(c,B.t,w.band,(w.life*.9+.5)%1,'hurt');c.restore();
   if(w.big||w.surge){c.save();c.translate(xa,Y(GY));c.scale(-sc,sc);TWK.wave(c,B.t,1,Math.min(1,w.life*2));c.restore()}}}
-function hrBurn(h,dur){if(h.dead||h.husk)return;if(h.fh&&!h.fhT)return;const R=SEC13.hr;h.fh=1;h.fhK=DM.k||'hollowredwood';h.fhT=Math.max(h.fhT||0,B.t+dur+(ancK('hollowredwood')?2:0));h.fhD=Math.max(h.fhD||0,R.burnD[0]+h.max*((h.def.boss||h.def.final)?R.burnBossD:R.burnD[1]));hrC().burns++}
+function hrBurn(h,dur){if(h.dead||h.husk)return;if(h.fh&&!h.fhT)return;const R=SEC13.hr;h.fh=1;h.fhK=DM.k||'hollowredwood';h.fhT=Math.max(h.fhT||0,B.t+dur+(ancK('hollowredwood')?2:0));h.fhD=Math.max(h.fhD||0,R.burnD[0]+hmx(h)*((h.def.boss||h.def.final)?R.burnBossD:R.burnD[1]));hrC().burns++}
 function hrSrc(){const r=B.us.find(u=>!u.dead&&u.k==='hollowredwood');if(r)return{u:r,x:r.x,real:1};const k=B.defs.hollowredwood&&B.us.find(u=>!u.dead&&u.k==='theketapang');if(k)return{u:k,x:k.x,real:0};return null}
 function hrSpear(...a){return dmAs('hollowredwood',()=>hrSpear0(...a))}
 function hrSpear0(x0,x1,mulAtk,atk,burn){const lo=Math.min(x0,x1)-10,hi=Math.max(x0,x1)+50,c=hrC();c.spears++;(B.hrs||(B.hrs=[])).push({x0,x1,t:B.t});let n=0;for(const h of B.them){if(h.dead||h.husk||h.x<lo||h.x>hi)continue;const d=mulAtk*atk;hit(h,d,null,{noKb:1,noShield:1,quiet:1});c.hits++;c.dmg+=d;if(burn)hrBurn(h,burn);n++}return n}
@@ -50,8 +50,8 @@ function hrTick(dt){const R=SEC13.hr,def=B.defs.hollowredwood;if(!def||!B.us)ret
  if(B.hrs)B.hrs=B.hrs.filter(s=>B.t-s.t<.9)}
 function hrBack(o,d,src){return dmAs(ANC2?'theketapang':'hollowredwood',()=>hrBack0(o,d,src))}
 function hrBack0(o,d,src){const R=SEC13.hr,S=hrSrc(),c=hrC();
- if(S){const F=R.field,m=AAm('hollowredwood');if(Math.abs(o.x-S.x)>F.r||(B.hrG||0)>B.t)return;B.hrG=B.t+F.gap;const cap=src.max*((src.def.boss||src.def.final)?F.capBoss:F.cap)/100;const dm=Math.min(cap,d*F.mul*m);c.spears++;(B.hrs||(B.hrs=[])).push({x0:S.x,x1:src.x,t:B.t});hit(src,dm,null,{noKb:1,noShield:1,quiet:1});c.hits++;c.dmg+=dm;c.reflect+=dm;hrBurn(src,R.burn)}
- else{const Tm=R.team;if((o.hrT||0)>B.t)return;o.hrT=B.t+Tm.gap;const pc=((src.def.boss||src.def.final)?Tm.boss:Tm.pct)*SSm('hollowredwood')/100,dm=d*pc;hit(src,dm,null,{noKb:1,noShield:1,quiet:1});c.reflect+=dm;(B.hrs||(B.hrs=[])).push({x0:o.x,x1:src.x,t:B.t,spl:1})}}
+ if(S){const F=R.field,m=AAm('hollowredwood');if(Math.abs(o.x-S.x)>F.r||(B.hrG||0)>B.t)return;B.hrG=B.t+F.gap;const cap=hmx(src)*((src.def.boss||src.def.final)?F.capBoss:F.cap)/100;const dm=Math.min(cap,d*F.mul*m);c.spears++;(B.hrs||(B.hrs=[])).push({x0:S.x,x1:src.x,t:B.t});hit(src,dm,null,{noKb:1,noShield:1,quiet:1});c.hits++;c.dmg+=dm;c.reflect+=dm;hrBurn(src,R.burn)}
+ else{const Tm=R.team;if((o.hrT||0)>B.t)return;o.hrT=B.t+Tm.gap;const pc=((src.def.boss||src.def.final)?Tm.boss:Tm.pct)*SSm('hollowredwood')/100,dm=d*pc/(src.def.cxA||1);hit(src,dm,null,{noKb:1,noShield:1,quiet:1});c.reflect+=dm;(B.hrs||(B.hrs=[])).push({x0:o.x,x1:src.x,t:B.t,spl:1})}}
 function hrDraw(c,X,Y,sc){if(!B.hrs)return;sgBake();for(const s of B.hrs){const age=B.t-s.t;if(age<0||age>.9)continue;
   if(s.spl){const f=Math.min(1,age/.3);if(f>=1)continue;const x=s.x0+(s.x1-s.x0)*f;c.save();c.translate(X(x),Y(GY-60));c.scale(-sc,sc);HRK.splinter(c,B.t,0,0,0);c.restore();continue}
   const f=Math.min(1,age/.25),x=s.x0+(s.x1-90-s.x0)*f;c.save();if(f<1){c.translate(X(x),Y(GY-70));c.scale(-sc,sc);HRK.spear(c,B.t,0,0)}else{c.translate(X(s.x1),Y(GY));c.scale(-sc,sc);if(age-.25<.6)HRK.hit(c,age-.25)}c.restore()}}
