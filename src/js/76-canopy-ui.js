@@ -18,7 +18,7 @@ function ccSync(){if(ccSync.busy||!/^https?:/.test(location.protocol))return;ccS
 let CCRW=null;const rw=()=>(typeof STAGE!=='undefined'&&STAGE&&STAGE.cc&&CCRW)?CCRW():Math.random();
 function ccMods(f,seed){let prev=[],out=[];for(let g=10;g<=f;g++){const n=g<40?1:2,r=ccRng(seed*131+g*977),m=[];const pool=CCMODS.filter(x=>!prev.includes(x));while(m.length<n&&pool.length){m.push(pool.splice(Math.floor(r()*pool.length),1)[0])}prev=m;out=m}return f<10?[]:out}
 function ccStage(f,seed){const L=Math.ceil(f/10),i=(f-1)%10+1,w=(L-1)%20+1,gi=i===10?w*8-1:(w-1)*8+((i-1)%8),src=STAGES[gi],st=JSON.parse(JSON.stringify(src)),Mf=STAGES[159].m0||STAGES[159].m,Bf=STAGES[159].base0||STAGES[159].base,ex=Math.min(4,Math.floor(f/25));
- delete st.hpK;st.cc=1;st.hid=1;st.f=f;st.n='Floor '+f;st.seeds=0;st.mods=ccMods(f,seed).map(m=>m==='surge'&&f<50?'surge:3':m);st.m=+(f<=43?Mf*(.35+.015*f):Mf*Math.pow(1.025,f-43)).toFixed(2);st.base=Math.round(Bf*(.10+.004*f));
+ delete st.hpK;st.cc=1;st.hid=1;st.f=f;st.n='Floor '+f;st.seeds=0;st.mods=ccMods(f,seed).map(m=>m==='surge'&&f<50?'surge:3':m);st.m=+(f<=43?Mf*(.35+.015*f):Mf*Math.pow(1.025,Math.min(f,100)-43)*Math.pow(1.08,Math.max(0,f-100))).toFixed(2);st.base=Math.round(Bf*(.10+.004*f)*Math.pow(1.05,Math.max(0,f-100)));
  if(i!==10)delete st.final;for(const x of st.w){if(x.n)x.n+=ex;if(x.max)x.max+=ex}st.layer=L;st.wn=w;return st}
 function ccOffer(f,seed,rr){const r=ccRng(seed*57+f*13+(rr||0)*7),have=Object.fromEntries((ccS().run.bless||[]).map(b=>[b.id,b.n])),out=[];
  const rar=()=>{const x=r();if(f<=25)return x<.8?0:1;if(f<=55)return x<.5?0:x<.9?1:2;return x<.3?0:x<.75?1:2};
@@ -54,7 +54,12 @@ function ccGo(){const R=ccS().run;CCRW=ccRng(R.seed*31+R.f*7+1);if(R.live===R.f)
 function ccReward(f){const c=ccS(),R=c.run,g=(f%10===0),first=g&&f>c.ck,dm=R.daily?2:1;const sd=Math.min(300,60+2*f),dw=2+(g?20:0),hw=(1+(first?10:0))*dm;
  S.seeds+=sd;wst().dew+=dw;c.hw+=hw;R.got.seeds+=sd;R.got.dew+=dw;R.got.hw+=hw;R.fl++;fnEv('win');fnEv('floor');fnEv('floorTo',f);if(g)c.ck=Math.max(c.ck,f);c.best=Math.max(c.best,f);if(R.daily)c.daily.best=Math.max(c.daily.best,f);
  const ms=[];const M=(fl,txt,fn)=>{if(c.best>=fl&&!c.ms[fl]){c.ms[fl]=1;fn();ms.push(txt)}};
- M(10,'Floor 10 reward: 5,000 Seeds',()=>{S.seeds+=5000;R.got.seeds+=5000});M(25,'Floor 25 reward: 30 Heartwood',()=>{c.hw+=30;R.got.hw+=30});M(50,'Floor 50 reward: 100 Heartwood',()=>{c.hw+=100;R.got.hw+=100});M(100,'Floor 100 reward: 300 Heartwood and the title Emergent',()=>{c.hw+=300;R.got.hw+=300;c.title=1});
+ M(10,'Floor 10 reward: 5,000 Seeds',()=>{S.seeds+=5000;R.got.seeds+=5000});M(25,'Floor 25 reward: 30 Heartwood',()=>{c.hw+=30;R.got.hw+=30});M(50,'Floor 50 reward: 100 Heartwood',()=>{c.hw+=100;R.got.hw+=100});M(100,'Floor 100 reward: 300 Heartwood, 30,000 Seeds and the title Emergent',()=>{c.hw+=300;R.got.hw+=300;c.title=1;S.seeds+=30000;R.got.seeds+=30000});
+ /* Build 36.51: extra Seeds so floors 1 to 100 add up to about 100,000 Seeds (1,000 pulls). Separate flags s25.. so players who passed these floors earlier are paid once on their next win. */
+ const SB=(fl,n)=>{const k='s'+fl;if(c.best>=fl&&!c.ms[k]){c.ms[k]=1;S.seeds+=n;R.got.seeds+=n;ms.push('Floor '+fl+' reward: '+n.toLocaleString('en-US')+' Seeds')}};
+ SB(25,10000);SB(50,20000);SB(75,20000);
+ for(let fl=125;fl<=c.best;fl+=25){const k='s'+fl;if(!c.ms[k]){c.ms[k]=1;S.seeds+=10000;c.hw+=100;R.got.seeds+=10000;R.got.hw+=100;ms.push('Floor '+fl+' reward: 10,000 Seeds and 100 Heartwood')}}
+
  return{sd,dw,hw,ms}}
 function ccEnd(win){const c=ccS(),R=c.run;if(!R)return;R.live=0;R.ab=0;MUS.want(null);const f=R.f;
  if(win){play('win');const secs=B.t||0,n=ccSkipN(secs),r=ccReward(f),ofs=[];for(let k=1;k<=n;k++){const q=ccReward(f+k);r.sd+=q.sd;r.dw+=q.dw;r.hw+=q.hw;r.ms.push(...q.ms)}for(let g=f;g<=f+n;g++)if(g%5===0)ofs.push(g);R.f=f+n+1;const need=ofs.length>0;R.pend=need?{of:ofs[0],rr:0}:null;R.pq=ofs.slice(1);save();const tm=ccTm(secs),sk=n?`Cleared in ${tm}: ${n} floors skipped (${f+1} to ${f+n}).`:'';
