@@ -18,7 +18,7 @@ const clampCam=x=>Math.max(0,Math.min(W-vw,x));
 const maxW=()=>700+250*B.can,rate=()=>(22+11*B.can)*(B.rainT>0?2:1)*(B.defs&&B.defs.oasis?(fOn('oasis')?1+.25*AAm('oasis'):1+.08*SSm('oasis')):1)*(B.mods&&B.mods.drought?1-(B.mods.drought>1?B.mods.drought:25)/100:1),canCost=()=>80*(B.can+1);
 function recTeam(r){if(!r)return null;const es=r.teamE||(r.team||[]).map(id=>P[id]&&P[id].base?{k:P[id].base,form:P[id].form}:{k:id});return es.every(e=>S.inv[e.k]&&(!e.form||e.form==='normal'||(S.inv[e.k].pot||0)>=FORM_UNLOCK[e.form]))&&es.length?es:null}
 /*§ startBattle(stageIndex, mode): entry point (mode 'auto' replays the saved winning run, 'manual' is play by hand). Ends in startBattle2, which builds B. */
-function startBattle(si,mode,skip){if(si==null)si=B&&B.si||0;if(!skip&&S.tut11!==1){preTeam(()=>startBattle(si,mode,1));return}const r=(S.recs||{})[si];
+function startBattle(si,mode,skip){if(si==null)si=B&&B.si||0;if(!skip&&!(si===0&&!S.tut11&&!S.clr[0])){preTeam(()=>startBattle(si,mode,1));return}const r=(S.recs||{})[si];
  if(mode==null&&(r||S.clr[si])&&S.tut11!==0){const rt=recTeam(r),nm=(rt||[]).map(e=>P[unitId(e)].n).join(', ');
   modal(`<h2>Play ${stLabel(si)} on Auto?</h2><p>Auto replays your saved winning run: the same team, Rain upgrades and plant timing.</p><p class="sm">${rt?'Saved team: '+nm:r?'Your saved team is no longer all available, so Auto would use your current team with simple play.':'You have no saved run for this stage yet, so Auto plays simply with your current team. Win it by hand to save a run.'}</p>`,[['Auto','',()=>startBattle(si,'auto',1)],['I\'ll play it','alt',()=>startBattle(si,'manual',1)],['Back','ghost',()=>show('home')]]);return}
  startBattle2(si,mode==='auto')}
