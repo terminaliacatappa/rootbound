@@ -1,0 +1,57 @@
+/*§§ =========================================================================
+   77. Field Notes, Grove helpers and Snapshot    (src/js/77-field-notes.js)
+   Daily and weekly botanist tasks (fn*), Grove helpers (hlp*), battle
+   and Grove snapshots (snap*). All behind the FLAGS switches and
+   currently off.
+   ========================================================================= §§*/
+/* ---------- Field Notes (flag: notes): daily and weekly botanist tasks ---------- */
+const FN_TUNE={dSeeds:400,dDew:5,wSeeds:2500,wDew:20,wHw:5};
+const FN_D=[{id:'win2',t:'Win 2 battles',ev:'win',n:2},{id:'kill100',t:'Defeat 100 humans',ev:'kill',n:100},{id:'rain3',t:'Call down Monsoon 3 times',ev:'rain',n:3},{id:'plant40',t:'Plant 40 plants in battle',ev:'plant',n:40},{id:'pull5',t:'Open 5 Seed Pods',ev:'pull',n:5},{id:'grove',t:'Visit the Grove',ev:'grove',n:1},{id:'floor1',t:'Clear a floor of Canopy Climb',ev:'floor',n:1,cc:1}];
+const FN_W=[{id:'win15',t:'Win 15 battles',ev:'win',n:15},{id:'kill1500',t:'Defeat 1,500 humans',ev:'kill',n:1500},{id:'plant300',t:'Plant 300 plants in battle',ev:'plant',n:300},{id:'pull40',t:'Open 40 Seed Pods',ev:'pull',n:40},{id:'floor10',t:'Clear 10 Canopy Climb floors',ev:'floor',n:10,cc:1},{id:'reach20',t:'Reach Canopy Climb floor 20',ev:'floorTo',n:20,cc:1}];
+function fnKeys(){const d=new Date(),dk=d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate(),m=new Date(d);m.setDate(d.getDate()-((d.getDay()+6)%7));return{d:dk,w:m.getFullYear()*10000+(m.getMonth()+1)*100+m.getDate()}}
+function fnS(){const k=fnKeys(),f=S.fn||(S.fn={});if(f.d!==k.d){f.d=k.d;f.p={};f.c={}}if(f.w!==k.w){f.w=k.w;f.wp={};f.wc={}}return f}
+function fnPick(pool,seed){const r=ccRng(seed),a=pool.filter(t=>!t.cc||ccOpen()),o=[];while(o.length<3&&a.length)o.push(a.splice(Math.floor(r()*a.length),1)[0]);return o}
+function fnEv(ev,n){if(!FLAGS.notes)return;try{const f=fnS();n=n==null?1:n;if(ev==='floorTo'){f.wp.floorTo=Math.max(f.wp.floorTo||0,n);return}f.p[ev]=(f.p[ev]||0)+n;f.wp[ev]=(f.wp[ev]||0)+n}catch(e){}}
+function fnCount(){const f=fnS();let c=0;for(const t of fnPick(FN_D,f.d))if((f.p[t.ev]||0)>=t.n&&!f.c[t.id])c++;for(const t of fnPick(FN_W,f.w+7))if((f.wp[t.ev]||0)>=t.n&&!f.wc[t.id])c++;return c}
+function fnHome(){const b=$('#goFN');if(!b)return;b.style.display=FLAGS.notes?'':'none';const n=fnCount();b.textContent=n?'Field Notes ('+n+')':'Field Notes'}
+function fnScreen(){const f=fnS(),row=(t,have,done,key,wk)=>{const ok=have>=t.n;return `<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;margin:6px 0;text-align:left"><span>${t.t}<br><small class="sm">${Math.min(have,t.n).toLocaleString()} / ${t.n.toLocaleString()}</small></span>${done?'<b style="color:#3f9a3f">Done</b>':ok?`<button class="btn small alt" data-fn="${wk?'w':'d'}${t.id}">Claim</button>`:''}</div>`};
+ const D=fnPick(FN_D,f.d),W=fnPick(FN_W,f.w+7);
+ modal(`<h2>Field Notes</h2><h3 class="wh">Today</h3>${D.map(t=>row(t,f.p[t.ev]||0,f.c[t.id],t.id,0)).join('')}<p class="sm">Each pays ${FN_TUNE.dSeeds} Seeds and ${FN_TUNE.dDew} Dewdrops. New notes tomorrow.</p><h3 class="wh">This week</h3>${W.map(t=>row(t,f.wp[t.ev]||0,f.wc[t.id],t.id,1)).join('')}<p class="sm">Each pays ${FN_TUNE.wSeeds.toLocaleString()} Seeds, ${FN_TUNE.wDew} Dewdrops${ccOpen()?' and '+FN_TUNE.wHw+' Heartwood':''}. New notes on Monday.</p>`,[['Close','ghost',()=>fnHome()]]);
+ $('#mbox').querySelectorAll('[data-fn]').forEach(b=>b.onclick=()=>{const k=b.dataset.fn,wk=k[0]==='w',id=k.slice(1),t=(wk?FN_W:FN_D).find(x=>x.id===id),tab=wk?f.wc:f.c;if(tab[id])return;if((wk?f.wp:f.p)[t.ev]<t.n)return;tab[id]=1;S.seeds+=wk?FN_TUNE.wSeeds:FN_TUNE.dSeeds;wst().dew+=wk?FN_TUNE.wDew:FN_TUNE.dDew;if(wk&&ccOpen())ccS().hw+=FN_TUNE.wHw;save();play('confirm');$('#modal').classList.remove('on');fnScreen()})}
+/* ---------- Grove helpers in battle (flag: helpers): once per battle, call a visitor from an active habitat ---------- */
+const HLP_T={C:1,U:1.25,R:1.5,L:2};
+function hlpList(){if(!FLAGS.helpers)return[];try{const g=gst(),cls=gClusters(),out=[];for(const h of gHabFull(cls)){const gr=h.gr,cur=g.vis[gr.id],pool=(cur&&cur.l.length?cur.l.map(id=>VIS[id]).filter(v=>v&&!v.wx):[]).concat(VBYG[gr.id]||[]);const v=pool[0];if(v)out.push({gr,v})}return out}catch(e){return[]}}
+const HLP_E={f:['Swoop','stings the nearest humans'],g:['Charge','pushes humans back'],c:['Tangle','stuns nearby humans for a moment'],w:['Spray','heals your plants'],a:['Dew drift','gives water']};
+function hlpOpen(){if(!B||B.over||B.hu||!B.hl||!B.hl.length)return;B.paused=1;
+ modal('<h2>Call a Grove helper</h2><p class="sm">Once per battle. A visitor from one of your Grove habitats lends a hand. You never need it to win.</p>',B.hl.map(o=>[o.v.n+' ('+o.gr.n+'): '+HLP_E[o.v.mv][0],'alt',()=>{B.paused=0;last=performance.now();hlpGo(o)}]).concat([['Not now','ghost',()=>{B.paused=0;last=performance.now()}]]))}
+function hlpGo(o){{const hb=$('#helpB');if(hb)hb.style.display='none'}const v=o.v,m=HLP_T[v.t]||1,al=B.them.filter(h=>!h.dead);B.hu=1;B.hp_={v,t:0,x:PB-200};const mv=HLP_E[v.mv]?v.mv:'f';play('confirm');
+ float(PB-260,GY-210,v.n+' helps! '+HLP_E[mv][0],'#2e7a32');
+ if(mv==='f'){al.sort((a,b)=>b.x-a.x).slice(0,6).forEach(h=>{hit(h,h.max*(h.def.boss?.02:.08)*m,null,{quiet:1,noKb:1,noFx:1})})}
+ else if(mv==='g'){for(const h of al)push(h,160*m*(h.big?.4:1))}
+ else if(mv==='c'){for(const h of al)if(h.x>PB-420)h.stun=Math.max(h.stun||0,(h.def.boss?1:2.5)*m)}
+ else if(mv==='w'){for(const q of B.us)if(!q.dead)healFx(q,q.max*.15*m)}
+ else B.water=Math.min(maxW(),B.water+150*m)}
+function hlpDraw(c,X,Y,sc){const h=B.hp_;if(!h)return;h.t+=1/60;if(h.t>2.2){B.hp_=null;return}const v=h.v,k=Math.min(1,h.t/.4)*Math.min(1,(2.2-h.t)/.4),x=h.x-h.t*140;c.save();c.translate(X(x),Y(GY+4));c.scale(-sc*v.sz*3.2*k,sc*v.sz*3.2*k);paper(c,sc*v.sz*3.2*DPR);try{critter(c,v,((h.t*6)|0)%4)}catch(e){}c.restore()}
+/* ---------- Snapshot mode (flag: snap): save a framed paper picture of the battle or the Grove ---------- */
+const SNAP_ICO='<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.5-2.5h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.6" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
+function snapTake(src,label,after){const w=src.width,h=src.height,pad=Math.round(Math.max(w,h)*.04),cap=Math.round(pad*2.4),o=document.createElement('canvas');o.width=w+pad*2;o.height=h+pad*2+cap;const c=o.getContext('2d');
+ c.fillStyle='#f4ead0';c.fillRect(0,0,o.width,o.height);c.save();c.shadowColor='rgba(60,40,10,.4)';c.shadowBlur=pad*.45;c.shadowOffsetY=pad*.15;c.fillStyle='#fff';c.fillRect(pad,pad,w,h);c.restore();c.drawImage(src,pad,pad);c.strokeStyle='#cdb98a';c.lineWidth=Math.max(2,pad*.09);c.strokeRect(pad,pad,w,h);
+ for(const [x,y,a,col] of [[pad*.55,pad*.6,.6,'#6aa84a'],[o.width-pad*.55,pad*.6,2.5,'#8ab04a'],[pad*.55,pad+h+pad*.5,-.6,'#d9a21f'],[o.width-pad*.55,pad+h+pad*.5,3.7,'#c8559a']]){leaf(c,x,y,pad*.9,pad*.32,a,col)}
+ c.fillStyle='#4a3a1e';c.textAlign='center';c.font='700 '+Math.round(cap*.46)+'px Fredoka,sans-serif';c.fillText('Rootbound · '+label,o.width/2,pad*2+h+cap*.45);c.font='600 '+Math.round(cap*.3)+'px Fredoka,sans-serif';c.fillStyle='#8a7a5a';c.fillText(new Date().toLocaleDateString(),o.width/2,pad*2+h+cap*.82);
+ o.toBlob(b=>{if(!b){after&&after();return}const url=URL.createObjectURL(b),file=new File([b],'rootbound.png',{type:'image/png'}),can=navigator.canShare&&navigator.canShare({files:[file]});
+  const btns=[['Save picture','alt',()=>{const a=document.createElement('a');a.href=url;a.download='rootbound.png';document.body.append(a);a.click();a.remove();after&&after()}]];if(can)btns.push(['Share','',()=>{navigator.share({files:[file]}).catch(()=>{});after&&after()}]);btns.push(['Close','ghost',()=>{after&&after()}]);
+  modal(`<h2>Snapshot</h2><img alt="Your snapshot" src="${url}" style="max-width:100%;max-height:52vh;border-radius:6px;box-shadow:var(--sh)"><p class="sm">If Save does nothing in your app, press and hold the picture.</p>`,btns)},'image/png')}
+function snapBattle(){if(!B||B.over||!FLAGS.snap)return;const was=B.paused;B.paused=1;requestAnimationFrame(()=>{render();snapTake(cv,(STAGE.cc?'Canopy Climb floor '+STAGE.f:'World '+(STAGE.world||1)),()=>{B.paused=was;last=performance.now()})})}
+function snapGrove(){if(!FLAGS.snap)return;snapTake(gcv,'My Grove',()=>{})}
+function snapInit(){if(!FLAGS.snap)return;const h=$('#hud');if(h&&!$('#snapB')){const b=document.createElement('button');b.id='snapB';b.setAttribute('aria-label','Snapshot');b.innerHTML=SNAP_ICO;b.onclick=snapBattle;h.append(b)}
+ const g=$('#gwrap');if(g&&!$('#gSnap')){const b=document.createElement('button');b.className='gfab';b.id='gSnap';b.setAttribute('aria-label','Snapshot');b.style.cssText='left:10px;top:60px';b.innerHTML=SNAP_ICO;b.onclick=snapGrove;g.append(b)}}
+function hlpInit(){if(!FLAGS.helpers)return;const h=$('#hud');if(h&&!$('#helpB')){const b=document.createElement('button');b.id='helpB';b.textContent='Helper';b.style.display='none';b.onclick=hlpOpen;h.append(b)}}
+
+pull=(function(o){return function(n,sap){const a=S.seeds+S.sap;const r=o.apply(this,arguments);if(S.seeds+S.sap<a)fnEv('pull',n||1);return r}})(pull);
+groveStart=(function(o){return function(){fnEv('grove');return o.apply(this,arguments)}})(groveStart);
+$('#goFN').onclick=()=>fnScreen();snapInit();hlpInit();
+
+/* welcome screen: first tap starts audio (click/touchend count as gestures on iOS) */
+try{if(S.snd){const st=document.createElement('style');st.textContent=`#wbOv{position:fixed;inset:0;z-index:100000;display:flex;background:rgba(58,42,15,.32);transition:opacity .35s;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}#wbOv.out{opacity:0;pointer-events:none}#wbOv .homeUI{pointer-events:none}#wbOv .btn{font-size:24px;padding:16px 40px}body:has(#wbOv:not(.out)) #home .homeUI,body:has(#wbOv:not(.out)) #modal,body:has(#wbOv:not(.out)) #coach{visibility:hidden}`;document.head.appendChild(st);const ret=(S.wins||S.cleared||0)>0,o=document.createElement('div');o.id='wbOv';o.innerHTML='<div class="homeUI"><h1>Rootbound</h1><p>The plants are pushing back.</p><div class="row"><button class="btn" type="button">'+(ret?'Welcome back':'Start')+'</button></div></div>';document.body.appendChild(o);let tries=0;const wake=()=>{try{EGG.need()}catch(e){}try{MUS.apply()}catch(e){}try{if(EGG.on&&EGG.pend)EGG.play()}catch(e){}},ok=()=>{try{return !!MUS.cur()||(EGG.on&&!!EGG.src)||(window.AGM&&AGM.on&&!!AGM.src)}catch(e){return true}},retry=()=>{wake();if(ok()||++tries>=5||!S.snd||S.mus===0){document.removeEventListener('click',retry,true);document.removeEventListener('touchend',retry,true)}};let done=0;const go=e=>{if(done)return;done=1;wake();o.classList.add('out');setTimeout(()=>o.remove(),450);setTimeout(()=>{if(!ok()){document.addEventListener('click',retry,true);document.addEventListener('touchend',retry,true)}},600)};o.addEventListener('click',go);o.addEventListener('touchend',go)}}catch(e){console.log('welcome',e)}
+/* Rootbound: The Regent (World 21 secret), layered concept art. Generated by concatenation: h20.js (RHP helpers) + lib.js (R21 painting helpers) + tendril.js (TD, strand ropes) + regent2.js (RG2, the figure). No faces, no text. Not in the game. */
+/* shared paper cut-out helpers for the World 15-20 secret concepts */

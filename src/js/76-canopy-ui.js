@@ -1,0 +1,82 @@
+/*§§ =========================================================================
+   76. Canopy Climb: screens and rules    (src/js/76-canopy-ui.js)
+   ccOpen/ccHome (entry), daily floors (ccDay/ccStage), reward, sharing,
+   ccTick and the battle hooks.
+   ========================================================================= §§*/
+/*§ Canopy Climb (endless daily mode): ccOpen = unlocked? ccBegin starts a run; floors come from ccStage. */
+function ccOpen(){return FLAGS.canopy&&(!!S.clr[159]||(S.cc&&S.cc.best>0))}
+function ccHome(){const b=$('#goCC');if(b)b.style.display=ccOpen()?'':'none'}
+function ccRng(seed){let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+/* The day changes at 00:00 Singapore time (UTC+8) for everyone. Time comes from the host's Date header when online (offset kept in the save);
+   offline it is the phone clock plus that offset, and the day can never go back. A run keeps the date it started on, also past midnight. */
+function ccDay(ms){const d=new Date(ms+8*3600000);return d.getUTCFullYear()*10000+(d.getUTCMonth()+1)*100+d.getUTCDate()}
+function ccToday(){const c=ccS();let t=Date.now()+(c.off||0);if(t<(c.seen||0))t=c.seen;c.seen=t;return ccDay(t)}
+function ccSync(){if(ccSync.busy||!/^https?:/.test(location.protocol))return;ccSync.busy=1;const t0=Date.now();
+ try{fetch(location.pathname||'/',{method:'HEAD',cache:'no-store'}).then(r=>{ccSync.busy=0;const sv=Date.parse(r.headers.get('date')||'');if(!sv)return;const c=ccS(),t1=Date.now();c.off=sv+(t1-t0)/2-t1;c.seen=sv+(t1-t0)/2;
+  const day=ccDay(c.seen);if(c.run&&c.run.daily&&c.run.seed>day){c.run.daily=false;c.run.early=1;c.daily.d='';c.daily.ran=0}save()}).catch(()=>{ccSync.busy=0})}catch(e){ccSync.busy=0}}
+/* seeded randomness for twists inside a Climb floor (surge picks, tribe, clear-cut, fireworks) so a date gives the same floor */
+let CCRW=null;const rw=()=>(typeof STAGE!=='undefined'&&STAGE&&STAGE.cc&&CCRW)?CCRW():Math.random();
+function ccMods(f,seed){let prev=[],out=[];for(let g=10;g<=f;g++){const n=g<40?1:2,r=ccRng(seed*131+g*977),m=[];const pool=CCMODS.filter(x=>!prev.includes(x));while(m.length<n&&pool.length){m.push(pool.splice(Math.floor(r()*pool.length),1)[0])}prev=m;out=m}return f<10?[]:out}
+function ccStage(f,seed){const L=Math.ceil(f/10),i=(f-1)%10+1,w=(L-1)%20+1,gi=i===10?w*8-1:(w-1)*8+((i-1)%8),src=STAGES[gi],st=JSON.parse(JSON.stringify(src)),Mf=STAGES[159].m0||STAGES[159].m,Bf=STAGES[159].base0||STAGES[159].base,ex=Math.min(4,Math.floor(f/25));
+ delete st.hpK;st.cc=1;st.hid=1;st.f=f;st.n='Floor '+f;st.seeds=0;st.mods=ccMods(f,seed).map(m=>m==='surge'&&f<50?'surge:3':m);st.m=+(f<=43?Mf*(.35+.015*f):Mf*Math.pow(1.025,f-43)).toFixed(2);st.base=Math.round(Bf*(.10+.004*f));
+ if(i!==10)delete st.final;for(const x of st.w){if(x.n)x.n+=ex;if(x.max)x.max+=ex}st.layer=L;st.wn=w;return st}
+function ccOffer(f,seed,rr){const r=ccRng(seed*57+f*13+(rr||0)*7),have=Object.fromEntries((ccS().run.bless||[]).map(b=>[b.id,b.n])),out=[];
+ const rar=()=>{const x=r();if(f<=25)return x<.8?0:1;if(f<=55)return x<.5?0:x<.9?1:2;return x<.3?0:x<.75?1:2};
+ for(let t=0;t<3;t++){let ra=rar(),pool=[];for(;ra>=0&&!pool.length;ra--)pool=CCBL.filter(b=>b.r===ra&&(have[b.id]||0)<3&&!out.includes(b));if(!pool.length)pool=CCBL.filter(b=>(have[b.id]||0)<3&&!out.includes(b));if(pool.length)out.push(pool[Math.floor(r()*pool.length)])}return out}
+const ccLabel=f=>{const L=Math.ceil(f/10),i=(f-1)%10+1;return `Floor ${f}, Layer ${L}: ${CCWN[(L-1)%20+1]}`};
+function ccShare(){const c=ccS(),R=c.run||c.last;return `Rootbound ${R&&R.daily?'Daily '+(''+R.seed).replace(/^(\d{4})(\d\d)(\d\d)$/,'$1-$2-$3'):'Canopy Climb'}: floor ${R?R.f:c.best}`}
+function ccCopy(t){try{navigator.clipboard.writeText(t);float((EB+PB)/2,GY-200,'Copied','#fff')}catch(e){}}
+function ccScreen(){ccSync();const c=ccS(),R=c.run,today=ccToday(),dOk=c.daily.d!==today||!c.daily.ran,ck=[];for(let g=10;g<=c.ck;g+=10)ck.push(g);
+ const btns=[];
+ if(R)btns.push(['Continue run (floor '+R.f+')','',()=>ccIntro()]);
+ btns.push(['Start run (floor 1)','alt',()=>ccBegin(0,false)]);
+ if(dOk)btns.push(['Daily Climb (double Heartwood)','alt',()=>ccBegin(0,true)]);
+ if(ck.length)btns.push(['Start at a checkpoint','ghost',()=>ccCk()]);
+ if(S.tr||Object.keys(S.hclr||{}).length)btns.push(['Tree Rings and Heartwood shop','alt',()=>ringScreen()]);btns.push(['Back','ghost',()=>{}]);
+ modal(`<h2>Canopy Climb</h2><p>Climb floor after floor with three Branches. Win a floor to keep going, lose one and a Branch falls. Every 5 floors you pick a blessing.</p><p><b>Best floor ${c.best}</b> · Checkpoint ${c.ck||'none'} · Heartwood ${c.hw}${c.title?' · Title: Emergent':''}</p>${R?`<p class="sm">A run is saved at floor ${R.f} with ${R.br} Branch${R.br===1?'':'es'}.</p>`:''}<p class="sm">Daily Climb today: ${c.daily.d===today&&c.daily.ran?'best floor '+c.daily.best+' (done)':'not played yet'}.</p>`,btns)}
+function ccCk(){const c=ccS(),btns=[];for(let g=10;g<=c.ck&&btns.length<12;g+=10)btns.push(['Floor '+(g+1),'alt',(x=>()=>ccBegin(x,false))(g)]);btns.push(['Back','ghost',()=>ccScreen()]);modal(`<h2>Checkpoints</h2><p>Start a new run just after a Guardian floor. You pick the blessings you would have had, then climb with 3 Branches.</p>`,btns)}
+function ccBegin(ckF,daily){const c=ccS(),seed=daily?ccToday():Math.floor(Math.random()*1e9);
+ const go=(xb)=>{if(xb)c.hw-=10;c.run={f:ckF+1,br:3+(xb?1:0),bless:[],seed,daily:!!daily,ck:ckF,got:{seeds:0,dew:0,hw:0},fl:0};c.runs++;if(daily){if(c.daily.d!==seed)c.daily.best=0;c.daily.d=seed;c.daily.ran=1}save();ccMissed(ckF/5,1)};
+ if(c.hw>=10)modal(`<h2>Extra Branch?</h2><p>Spend 10 Heartwood to start with 4 Branches instead of 3. You have ${c.hw}.</p>`,[['Buy extra Branch','alt',()=>go(1)],['No, start now','',()=>go(0)]]);else go(0)}
+function ccMissed(n,k){if(k>n){ccIntro();return}ccDraft(k*5,()=>ccMissed(n,k+1))}
+function ccDraft(of,cb,rr){const c=ccS(),R=c.run,offer=ccOffer(of,R.seed,rr||0);if(!offer.length){R.pend=null;cb();return}R.pend={of,rr:rr||0};save();
+ const btns=offer.map(b=>['Take '+b.n,'alt',()=>{const e=R.bless.find(x=>x.id===b.id);if(e)e.n++;else R.bless.push({id:b.id,n:1});R.pend=null;save();cb()}]);
+ if(!rr&&c.hw>=5)btns.push(['Reroll (5 Heartwood)','ghost',()=>{c.hw-=5;save();ccDraft(of,cb,1)}]);
+ modal(`<h2>Pick a blessing</h2><p class="sm">Offer for floor ${of}. Blessings last for the whole run and can be taken up to 3 times.</p>${offer.map(b=>{const n=(R.bless.find(x=>x.id===b.id)||{}).n||0;return `<div style="border:2px solid ${CCRC[b.r]};border-radius:10px;padding:6px 10px;margin:6px 0;text-align:left"><b>${b.n}</b> <small style="color:${CCRC[b.r]}">${CCRN[b.r]}${n?' · you have '+n:''}</small><br><span class="sm">${b.t}</span></div>`}).join('')}`,btns)}
+function ccIntro(){const c=ccS(),R=c.run;if(!R){ccScreen();return}if(R.pend){ccDraft(R.pend.of,()=>ccIntro(),R.pend.rr);return}const f=R.f,i=(f-1)%10+1,st=ccStage(f,R.seed),type=i===10?'Guardian floor: a final boss waits here, and clearing it saves a checkpoint.':i===5?'A mini boss floor.':'A normal floor.';
+ modal(`<h2>${ccLabel(f)}</h2><p>${type}</p><p>${st.mods.length?'Twists: '+st.mods.map(m=>modInfo(m).n).join(', '):'No twists on this floor.'}</p><p class="sm">Branches ${R.br} · Blessings ${R.bless.reduce((a,b)=>a+b.n,0)}${R.daily?' · Daily Climb':''}</p>`,[['Go','',()=>ccGo()],['Save and leave','ghost',()=>{save();show('home')}],['Retire','ghost',()=>ccRetire()]])}
+function ccGo(){const R=ccS().run;CCRW=ccRng(R.seed*31+R.f*7+1);if(R.live===R.f){R.ab=(R.ab||0)+1;if(R.ab>=2){R.br--;if(R.br<=0){R.live=0;save();ccFinish('The last Branch fell.');return}if(typeof B!=='undefined'&&B&&B.fx)float((EB+PB)/2,GY-200,'Left mid-floor: a Branch falls','#e04040');save();}}else R.ab=0;R.live=R.f;STAGES[CCI]=ccStage(R.f,R.seed);save();startBattle2(CCI,false)}
+function ccReward(f){const c=ccS(),R=c.run,g=(f%10===0),first=g&&f>c.ck,dm=R.daily?2:1;const sd=Math.min(300,60+2*f),dw=2+(g?20:0),hw=(1+(first?10:0))*dm;
+ S.seeds+=sd;wst().dew+=dw;c.hw+=hw;R.got.seeds+=sd;R.got.dew+=dw;R.got.hw+=hw;R.fl++;fnEv('win');fnEv('floor');fnEv('floorTo',f);if(g)c.ck=Math.max(c.ck,f);c.best=Math.max(c.best,f);if(R.daily)c.daily.best=Math.max(c.daily.best,f);
+ const ms=[];const M=(fl,txt,fn)=>{if(c.best>=fl&&!c.ms[fl]){c.ms[fl]=1;fn();ms.push(txt)}};
+ M(10,'Floor 10 reward: 5,000 Seeds',()=>{S.seeds+=5000;R.got.seeds+=5000});M(25,'Floor 25 reward: 30 Heartwood',()=>{c.hw+=30;R.got.hw+=30});M(50,'Floor 50 reward: 100 Heartwood',()=>{c.hw+=100;R.got.hw+=100});M(100,'Floor 100 reward: 300 Heartwood and the title Emergent',()=>{c.hw+=300;R.got.hw+=300;c.title=1});
+ return{sd,dw,hw,ms}}
+function ccEnd(win){const c=ccS(),R=c.run;if(!R)return;R.live=0;R.ab=0;MUS.want(null);const f=R.f;
+ if(win){play('win');const r=ccReward(f);R.f=f+1;save();const need=f%5===0;if(need)R.pend={of:f,rr:0};save();
+  setTimeout(()=>modal(`<h2>Floor ${f} cleared!</h2><p>+${r.sd} Seeds, +${r.dw} Dewdrops, +${r.hw} Heartwood${f%10===0?' (Guardian floor, checkpoint saved)':''}</p>${r.ms.map(m=>`<p><b>${m}</b></p>`).join('')}<p class="sm">Branches left: ${R.br} · Run total: ${R.got.seeds} Seeds, ${R.got.dew} Dewdrops, ${R.got.hw} Heartwood</p>`,[['Next floor','',()=>need?ccDraft(f,()=>ccIntro()):ccIntro()],['Save and leave','ghost',()=>show('home')],['Retire','ghost',()=>ccRetire()]]),700)}
+ else{play('lose');R.br--;save();setTimeout(()=>{if(R.br>0)modal(`<h2>Floor ${f} lost</h2><p>A Branch falls. You have ${R.br} left. Try the same floor again with the same blessings.</p>`,[['Retry floor '+f,'',()=>ccIntro()],['Save and leave','ghost',()=>show('home')],['Retire','ghost',()=>ccRetire()]]);else ccFinish('The last Branch fell.')},700)}}
+function ccRetire(){ccFinish('You retired from the climb.')}
+function ccFinish(why){const c=ccS(),R=c.run;c.run=null;const reached=R?Math.max(0,R.f-1):0;c.last=Object.assign({},R,{f:reached});save();
+ modal(`<h2>Run over</h2><p>${why}</p><p><b>Floors cleared this run: ${R.fl}</b> · Reached floor ${reached}</p><p>Earned ${R.got.seeds} Seeds, ${R.got.dew} Dewdrops and ${R.got.hw} Heartwood.</p><p class="sm">Blessings: ${R.bless.length?R.bless.map(b=>ccBl(b.id).n+(b.n>1?' x'+b.n:'')).join(', '):'none'}.</p>`,[['Copy result to share','alt',()=>{ccCopy(ccShare());ccFinish2()}],['Done','',()=>show('home')]])}
+function ccFinish2(){modal('<h2>Copied</h2><p class="sm">The short result is on your clipboard.</p>',[['Done','',()=>show('home')]])}
+/* ---- battle side ---- */
+function ccSetup(){const R=ccS().run,bl={};for(const b of R.bless)bl[b.id]=b.n;B.bl=bl;B.ccm=1;
+ for(const k in B.defs){const d=B.defs[k],t=d.tier;let hp=1+.08*(bl.roots||0),at=1+.08*(bl.sap||0);
+  if(t==='rare'){hp+=.2*(bl.rarep||0);at+=.2*(bl.rarep||0)}if(t==='epic'){hp+=.15*(bl.epicp||0);at+=.15*(bl.epicp||0);if(bl.epicp&&d.fx){d.fx=Object.assign({},d.fx);for(const x in d.fx){const o=d.fx[x];if(o&&typeof o==='object'&&o.amt)d.fx[x]=Object.assign({},o,{amt:o.amt*(1+.15*bl.epicp)})}}}
+  if(t==='mythic'){hp+=.1*(bl.mythp||0);at+=.1*(bl.mythp||0);if(bl.mythp){const m=Math.pow(.9,bl.mythp);d.fx=Object.assign({},d.fx);for(const x in d.fx){const o=d.fx[x];if(o&&typeof o==='object'&&o.every)d.fx[x]=Object.assign({},o,{every:o.every*m})}if(d.maxP&&d.maxP.every)d.maxP=Object.assign({},d.maxP,{every:d.maxP.every*m})}}
+  d.hp=Math.round(d.hp*hp);d.atk=Math.round(d.atk*at);if(bl.quick)d.cd=d.cd*Math.pow(.92,bl.quick)}
+ B.water=100*(bl.seed||0);B.rmem=1+.1*(bl.rmem||0);B.mulch=bl.mulch?1+.15*bl.mulch:0;B.windf=2*(bl.wind||0);
+ if(STAGE.final&&B.hdefs[STAGE.final])B.hdefs[STAGE.final].hp=Math.round(B.hdefs[STAGE.final].hp*1.5)}
+function ccPay(u){if(B.bl&&B.bl.mast&&(B.mastU||0)<B.bl.mast){B.mastU=(B.mastU||0)+1;float(PB-80,GY-150,'Mast year: free!','#8a4fc4');return 0}return u.cost}
+function ccDeployed(q){if(B.bl.late&&B.t>60){q.atk*=1+.2*B.bl.late;float(q.x,GY-80,'Late bloom!','#8a4fc4')}}
+function ccTick(dt){const bl=B.bl;B.cct2=(B.cct2||0)+dt;
+ if(bl.pollen){B.pT=(B.pT||0)+dt;if(B.pT>=20){B.pT=0;const al=B.them.filter(h=>!h.dead);for(let i=0;i<3&&al.length;i++){const h=al.splice(Math.floor(Math.random()*al.length),1)[0];hit(h,h.max*.04*bl.pollen,null,{quiet:1,noKb:1,noFx:1});float(h.x,GY-(h.def.hb||54)-12,'Bees!','#e8b830')}}}
+ if(bl.ever&&B.pb.hp<B.pb.max&&B.pb.hp>0&&!B.them.some(h=>!h.dead&&h.x>PB-320))B.pb.hp=Math.min(B.pb.max,B.pb.hp+B.pb.max*.01*bl.ever*dt);
+ if(bl.overg&&B.cct2-(B.ogT||0)>=.5){B.ogT=B.cct2;for(const u of B.us){if(u.dead||u.def.comp||u.def.summonOnly)continue;const near=B.us.some(q=>q!==u&&!q.dead&&(q.fx.healAura||q.fx.bananaHeal)&&Math.abs(q.x-u.x)<110),m=1+.1*bl.overg;if(near&&!u.og){u.og=1;u.atk*=m}else if(!near&&u.og){u.og=0;u.atk/=m}}}}
+function ccDying(o){const bl=B.bl;if(bl.second&&(B.swU||0)<bl.second&&!o.def.comp&&!o.def.summonOnly&&!o.def.final){B.swU=(B.swU||0)+1;o.hp=Math.round(o.max*.5);o.healT=.6;float(o.x,GY-(o.def.hb||54)-14,'Second wind!','#5ee07a');return true}return false}
+function ccDied(o){const bl=B.bl;if(o.def.comp||o.def.summonOnly)return;
+ if(bl.leaves)for(const q of B.us)if(q!==o&&!q.dead&&Math.abs(q.x-o.x)<200)healFx(q,q.max*.1*bl.leaves);
+ if(bl.hseed&&Math.random()<.15*bl.hseed&&P.bambooShoot){const q=mk(P.bambooShoot,'bambooShoot',0,o.x);q.owner=o;B.us.push(q);float(o.x,GY-60,'A sapling grows','#3f9a3f')}}
+function ccBase(b,d){const bl=B.bl;if(bl.ring&&!B.ringD&&b===B.pb&&b.hp-d<=b.max*.5){B.ringD=1;for(const h of B.them)if(!h.dead)hit(h,h.max*.1*bl.ring,null,{quiet:1,noKb:1,noFx:1});float((EB+PB)/2,GY-200,'Ring burst!','#8a4fc4');B.shake=.3;for(let i=0;i<3;i++)B.fx.push({ring:1,x:PB-60,y:GY-6,vx:0,vy:0,life:.8,r:100+i*80,col:'138,79,196'})}}
+
+$('#goCC').onclick=()=>ccScreen();

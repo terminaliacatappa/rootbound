@@ -1,0 +1,64 @@
+/*§§ =========================================================================
+   75. End scene (after World 20)    (src/js/75-end-scene.js)
+   Decides when the scene plays (first clear of 20-8, or Settings) and
+   what follows; the scene itself is drawn by endscene/endscene.js,
+   loaded on demand.
+   ========================================================================= §§*/
+/* ===== End scene (Build 36.7) =====
+   endscene/endscene.js (loaded on demand) draws the scene; this part decides when it plays and what follows.
+   Plays once after the first normal clear of stage 20-8 (S.clr[159]) and from Settings > Help > End scene after that.
+   The X appears after 10 s and leads to the endgame tutorial. #endscene / #endtut in the address open them directly (private review). */
+const ES={on:false,h:null};
+function esLink(u){try{if(window.TG&&TG.openTelegramLink)return TG.openTelegramLink(u)}catch(e){}window.open(u,'_blank')}
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[data-tg]');if(a){e.preventDefault();esLink(a.href)}});
+function esFail(){ES.on=false;ES.h=null;try{show('home')}catch(e){}}
+function esOpen(first,force){
+ if(ES.on||!(S.clr[159]||force))return;ES.on=true;
+ let sec=document.getElementById('endscene');if(!sec){sec=document.createElement('section');sec.id='endscene';sec.className='screen';document.getElementById('grove').after(sec)}
+ const go=()=>{if(!ES.on)return;try{ascFree()}catch(e){}show('endscene');MUS.want(null);
+  ES.h=RBEndScene.open({root:sec,base:'endscene/',q:Math.min(3,GQ()),vol:S.vMus,muted:!S.snd||S.mus===0,music:'ketapang-overture.mp3',openLink:esLink,onFail:esFail,onExit:sn=>{ES.on=false;ES.h=null;ES.snap=sn||null;ES.img=null;S.endSeen=1;save();show('home');ES.from='scene';setTimeout(()=>esTut(0),450)}})};
+ if(window.RBEndScene)return go();
+ const s=document.createElement('script');s.src='endscene/endscene.js';s.onload=go;s.onerror=esFail;document.head.appendChild(s)}
+/* the clear card: a picture with the player's Telegram ID and clear status, shared through the phone's Share sheet (a t.me link cannot carry a picture) */
+function esTxt(){const u=window.TG&&TG.initDataUnsafe&&TG.initDataUnsafe.user;return 'I cleared World 20 in Rootbound!'+(u&&u.id?' My Telegram ID: '+u.id:' (browser player)')}
+function esCard(){
+ if(ES.snap&&!ES.img){const im=new Image();im.onload=()=>{ES.img=im;esCard()};im.onerror=()=>{ES.snap=null;esCard()};im.src=ES.snap;return}
+ const u=window.TG&&TG.initDataUnsafe&&TG.initDataUnsafe.user,id=u?u.id:null,nm=u?[u.first_name,u.last_name].filter(Boolean).join(' '):'',now=new Date();
+ const worlds=WORLDEND.filter(i=>S.clr[i]).length,stages=Object.keys(S.clr).filter(k=>S.clr[k]).length,hard=Object.keys(S.hclr||{}).length;
+ const W=1080,H=1920,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+ if(ES.img)x.drawImage(ES.img,0,0,W,H);else{const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#10221a');g.addColorStop(1,'#2d5a2a');x.fillStyle=g;x.fillRect(0,0,W,H)}
+ let g=x.createLinearGradient(0,0,0,300);g.addColorStop(0,'rgba(0,0,0,.55)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,W,300);
+ g=x.createLinearGradient(0,H-620,0,H);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.55,'rgba(0,0,0,.6)');g.addColorStop(1,'rgba(0,0,0,.75)');x.fillStyle=g;x.fillRect(0,H-620,W,620);
+ x.textAlign='center';x.textBaseline='middle';x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=14;x.fillStyle='#fff8ea';
+ x.font='700 64px Fredoka,system-ui,sans-serif';x.fillText('Rootbound',W/2,110);
+ x.font='700 108px Fredoka,system-ui,sans-serif';x.fillText('World 20 cleared!',W/2,H-440);
+ x.font='600 56px Fredoka,system-ui,sans-serif';x.fillText((nm?nm+'  ·  ':'')+(id?'Telegram ID '+id:'Browser player'),W/2,H-325);
+ x.fillStyle='#e8dcc0';x.font='500 42px Fredoka,system-ui,sans-serif';x.fillText(worlds+' of 20 worlds  ·  '+stages+' of 160 stages  ·  '+hard+' Hard',W/2,H-240);
+ x.fillText(now.toISOString().slice(0,10),W/2,H-175);
+ x.fillStyle='#fff8ea';x.font='600 46px Fredoka,system-ui,sans-serif';x.fillText('Thanks for playing! -tcatappa',W/2,H-90);
+ const url=cv.toDataURL('image/jpeg',.9),txt=esTxt(),chat='https://t.me/tcatappa?text='+encodeURIComponent(txt);
+ const back=()=>esTut(3);
+ modal(`<div class="etW"><img class="etPic" src="${url}" alt="Clear card" style="max-height:330px;object-fit:contain"><p class="etLn">This is exactly what gets sent. If sharing does not open, press and hold the picture to save it, then open the chat.</p></div>`,[
+  ['Share the card','alt',()=>{cv.toBlob(async b=>{const f=new File([b],'rootbound-clear.jpg',{type:'image/jpeg'});try{if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],text:txt});else{const p=document.querySelector('.etLn');if(p)p.textContent='Sharing a picture is not available here. Press and hold the picture to save it, then tap Open chat.'}}catch(e){}},'image/jpeg',.9)}],
+  ['Open chat with message','alt',()=>esLink(chat)],
+  ['Back','ghost',back]])}
+/* the endgame tutorial: four short pages, each with a picture from the game, a badge for when it opens and reward chips; the detail is in a fold-out */
+function esTut(i){
+ if(!document.getElementById('esTutCss')){const st=document.createElement('style');st.id='esTutCss';st.textContent='.etW{display:flex;flex-direction:column;gap:7px;text-align:center}.etW h2{margin:0;font-size:26px}.etBd{align-self:center;font-size:12px;font-weight:700;border-radius:12px;padding:2px 12px}.etOk{background:#cfe9c0;color:#26561a}.etWarn{background:#f6e2a8;color:#6a4a00}.etPic{width:100%;border-radius:10px;display:block}.etLn{margin:0;font-size:14px;line-height:1.25}.etBest{background:#f6c445;color:#3a2a00;border-radius:10px;padding:6px 10px;font-weight:700;font-size:15px;line-height:1.25}.etCh{display:flex;flex-wrap:wrap;gap:5px;justify-content:center}.etCh span{background:#efe3c8;border-radius:12px;padding:3px 9px;font-size:13px;font-weight:600}.etW details{text-align:left;font-size:13px}.etW summary{cursor:pointer;font-weight:700;text-align:center}.etW details p{margin:6px 0 0;line-height:1.3}.etDots{font-size:11px;letter-spacing:3px;opacity:.55}.etDm{display:inline-block;background:#2f6fd0;color:#fff;border-radius:10px;padding:8px 16px;font-weight:700;text-decoration:none}';document.head.appendChild(st)}
+ const rings=RINGS.map((r,n)=>`${n+1}. <b>${r[0]}</b>`).join(', ');
+ const pages=[
+ {h:'Canopy Climb',bd:['ok','Open now'],pic:1,ln:'Climb floor after floor with 3 Branches. Win to go up. Lose one and a Branch falls.',best:'🏅 Floor 100: 300 🪵 Heartwood and the title Emergent',ch:['🌱 up to 300 a floor','💧 2 a floor','🪵 1 a floor','📅 Daily: double 🪵','🏁 Floor 10: 5,000 🌱'],
+  more:'The button is on the main menu. Every 5 floors you pick 1 of 3 blessings that last the whole run. Every 10th floor is a Guardian floor with a final boss: it saves a checkpoint, pays 20 Dewdrops and, the first time, 10 Heartwood. Seeds per floor are 60 plus 2 per floor. Floor 25 pays 30 Heartwood and floor 50 pays 100. The Daily Climb is the same climb for everyone, and a new day starts at 00:00 Singapore time.'},
+ {h:'Tree Rings',bd:['warn','Opens after your first Hard world clear'],pic:2,ln:'Replay a world\'s Hard last stage with new enemy rules, five rings deep.',best:'🪵 Ring 5 first clear: 50 Heartwood',ch:['🪵 Ring N: 10 x N','📆 Ring Trial: 30 🪵 + 5 💧','💧 First Hard clear: 8+'],
+  more:'Turn on Hard mode at the top of the stage list and clear stage 8 of any world. That world\'s Tree Rings open, and a Tree Rings button shows on the Canopy Climb screen. Each ring stacks new rules on the one before: '+rings+'. A star challenge pays 50% more Heartwood. The Ring Trial picks one world and ring a week from worlds where you cleared Ring 1, and resets Monday 00:00 Singapore time.'},
+ {h:'Ancient forms',bd:['warn','Opens after your first Hard world clear'],pic:3,ln:'Spend Heartwood on an aged look for a Mythic or a secret plant you have taken to potential 7.',best:'🪵 '+ANCP+' Heartwood for a Mythic, 250 for a secret, 300 for The Ketapang',ch:['💚 Healers clear poison','🛡️ Tanks block a hit','🌿 Other Mythics: new look','🌲 Secrets: new shape and a boost','🌳 Ketapang: stacks secrets'],
+  more:'The Heartwood shop is on the Tree Rings screen. Wear an Ancient form or take it off whenever you like. The Ketapang\'s passives add to the real secrets already in your team or on the field.'},
+ {end:1}];
+ const p=pages[i],btns=[],dots=pages.map((_,n)=>n===i?'●':'○').join(' ');let body;
+ if(p.end){body=`<div class="etW"><h2>Thank you for playing!</h2><p class="etLn">The plants made it home, and so did you.</p><p class="etLn">You cleared World 20! Send @tcatappa a DM on Telegram to share your clear status!</p><p style="margin:4px 0"><a class="etDm" href="javascript:void(0)" id="etCard">Make my clear card</a> <a class="etDm" style="background:#6a8ab8" href="https://t.me/tcatappa?text=${encodeURIComponent(esTxt())}" data-tg="1">Open chat</a></p><div class="etDots">${dots}</div></div>`}
+ else body=`<div class="etW"><span class="etBd ${p.bd[0]==='ok'?'etOk':'etWarn'}">${p.bd[1]}</span><h2>${p.h}</h2><img class="etPic" src="endscene/tut-${p.pic}.webp" alt=""><p class="etLn">${p.ln}</p><div class="etBest">${p.best}</div><div class="etCh">${p.ch.map(x=>'<span>'+x+'</span>').join('')}</div><details><summary>How it works</summary><p>${p.more}</p></details><div class="etDots">${dots}</div></div>`;
+ if(i<pages.length-1)btns.push(['Next','alt',()=>esTut(i+1)]);else btns.push([ccOpen()?'Open Canopy Climb':'Done','alt',()=>{if(ccOpen())ccScreen()}]);
+ if(i>0)btns.push(['Back','ghost',()=>esTut(i-1)]);else btns.push(['Skip','ghost',()=>{}]);if(p.end)btns.push([ES.from==='settings'?'Done':'Main menu','ghost',()=>{}]);
+ modal(body,btns);{const ec=document.getElementById('etCard');if(ec)ec.onclick=e=>{e.preventDefault();$('#modal').classList.remove('on');esCard()}}}
+if(/#endscene\b/.test(location.hash))setTimeout(()=>esOpen(0,true),1500);
+if(/#endtut\b/.test(location.hash))setTimeout(()=>esTut(0),1500);
