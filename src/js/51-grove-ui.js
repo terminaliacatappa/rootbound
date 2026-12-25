@@ -41,8 +41,10 @@ function gActiveSheet(){const g=gst(),acts=G.acts.filter(a=>a.v);const by=GROUPS
  by.map(([gr,l])=>`<h3 class="gh3" style="color:${gr.col}">${gr.n}</h3><div class="bgrid">${l.map(a=>{const v=a.v;return `<button data-av="${G.acts.indexOf(a)}">${g.nw.includes(v.base||v.id)?'<i class="gdot">New</i>':''}<img alt="" src="${gVPic(v,1)}"><b>${v.n}</b><small class="gsci">${gSci(v.sci)}</small><small style="color:${TIERG[v.t].col}">${TIERG[v.t].n}${v.wx?' · rain':''}</small></button>`}).join('')}</div>`).join(''),
  b=>{gTabsBind(b,gGroupFns);b.querySelectorAll('[data-av]').forEach(el=>el.onclick=()=>{const a=G.acts[+el.dataset.av];gSheetClose();if(a)gFocus(a)})})}
 function gFocusV(vid){const a=G.acts.find(x=>x.v&&(x.v.base||x.v.id)===vid);if(a)gFocus(a);else gActiveSheet()}
+/* the zoom of a jump to a visitor snaps to a few steps, so the plant pictures made for one jump serve the next */
+function gSnapStep(z){const lo=Math.max(G.minS,1.2),hi=Math.min(G.maxS,4);let r=lo;while(r*1.25<=z*1.1&&r*1.25<=hi)r*=1.25;return gclamp(r,lo,hi)}
 function gFocus(a){const g=gst(),v=a.v,i=g.nw.indexOf(v.base||v.id);if(i>=0){g.nw.splice(i,1);save();gBang()}
- G.fol={a,until:G.t+10,ts:gclamp(105/Math.max(4,v.sz*(GXH.a?1.82:1)),Math.max(G.minS,1.2),Math.min(G.maxS,4))};G.glow={a,until:G.t+10};G.ld=1}
+ G.fol={a,until:G.t+10,ts:gSnapStep(gclamp(105/Math.max(4,v.sz*(GXH.a?1.82:1)),Math.max(G.minS,1.2),Math.min(G.maxS,4)))};G.glow={a,until:G.t+10};G.ld=1;G.burst=1}
 /* the visitor you jumped to: dim the scene around it, paint it last (over plants and mist) and larger when it is small, ring it and name it */
 function gFocusMark(c){const f=G.fol,gw=G.glow,fp=G.fp;const a=f&&G.acts.includes(f.a)?f.a:(gw&&gw.a&&G.t<gw.until&&G.acts.includes(gw.a)?gw.a:null);if(!a||!a.v)return;const un=(f&&f.a===a?f.until:gw.until),fa=Math.min(1,(un-G.t)/1.2,(G.t-un+10)*2.5);if(fa<=0)return;
  const ls=.95,X0=gX(a.x),Y0=gY(a.y+(a.yo||0)),L0=a.v.sz*G.s*ls*(a.gxd||1),k=gclamp(78/Math.max(L0,1),1,3);G.fk=k;const L=L0*k,r=Math.max(36,L*.7),cy=Y0-Math.max(L,2)*.45,X=X0;if(X<-r||X>G.cw+r||cy<-r||cy>G.ch+r)return;

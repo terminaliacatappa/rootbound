@@ -33,7 +33,7 @@ const GBB={};function gbb(dk){if(GBB[dk])return GBB[dk];const W0=500,H0=430,OX=2
 const GSP=new Map(),GSB={};let GSPpx=0;G.mkPx=0;
 const GFL=['#ff8ac0','#fff4f0','#ffd84a','#e84a5a','#b07ae0','#ff9a4a'],GFR=['#e8402a','#f0a020','#7a3a8a','#e8d040','#c86a2a'];
 function gSprite(dk,mat,ov,ppu,k,cv){const dk2=cv?dk+'#'+cv:dk,key=dk2+'|'+mat+'|'+ov+'|'+ppu;let sp=GSP.get(key);if(sp){GSP.delete(key);GSP.set(key,sp);return sp}if(G.mkn>0&&performance.now()>G.mkEnd){G.gap=1;return null}G.mkn++; /* builds are limited by time, not count: a fixed few per redraw left hundreds of plants painted by hand every redraw after a zoom */
- const bb=gbb(dk),ms=1,pad=3,w=Math.ceil((bb.x1-bb.x0)*ms*ppu)+pad*2,h=Math.ceil((bb.y1-bb.y0)*ms*ppu)+pad*2;if(G.mkn>1&&G.mkPx+w*h>2e6){G.mkn--;G.gap=1;return null} /* also limited by picture size: a few big ones in one redraw made it crawl */G.mkPx+=w*h;const cv0=document.createElement('canvas');cv0.width=Math.max(1,w);cv0.height=Math.max(1,h);const g=cv0.getContext('2d');
+ const bb=gbb(dk),ms=1,pad=3,w=Math.ceil((bb.x1-bb.x0)*ms*ppu)+pad*2,h=Math.ceil((bb.y1-bb.y0)*ms*ppu)+pad*2;if(G.mkn>1&&G.mkPx+w*h>G.mkMax){G.mkn--;G.gap=1;return null} /* also limited by picture size: a few big ones in one redraw made it crawl */G.mkPx+=w*h;const cv0=document.createElement('canvas');cv0.width=Math.max(1,w);cv0.height=Math.max(1,h);const g=cv0.getContext('2d');
  const ox=pad-bb.x0*ms*ppu,oy=pad-bb.y0*ms*ppu;g.translate(ox,oy);g.scale(ppu*ms,ppu*ms);gPaint(g,dk,ov,k,ppu*ms);if(cv&&GCV[cv]){g.setTransform(1,0,0,1,0,0);wCultPx(cv0,GCV[cv])}
  sp={cv:cv0,ox,oy,ppu};GSP.set(key,sp);GSB[dk2+'|'+mat+'|'+ov]=sp;GSPpx+=cv0.width*cv0.height;
  while(GSPpx>24e6&&GSP.size>1){const [k0,s0]=GSP.entries().next().value;GSP.delete(k0);GSPpx-=s0.cv.width*s0.cv.height;if(GSB[k0.split('|').slice(0,3).join('|')]===s0)delete GSB[k0.split('|').slice(0,3).join('|')]}return sp}
@@ -111,8 +111,18 @@ function gFossil2(c,cx,yb,s,z=1){if(gY(yb-640*z)>G.ch)return;const F=gFossilSpri
  c.fillStyle='#fffbea';for(const [x,y] of[[-.7,-.5],[.62,-.2],[-.5,-.9],[.2,-.2],[.7,-.65],[-.25,.0]]){const px=x*pw,py=y*ph,r=7;if(lowY(py-r))continue;c.beginPath();c.moveTo(px,py-r);c.lineTo(px+r*.3,py-r*.3);c.lineTo(px+r,py);c.lineTo(px+r*.3,py+r*.3);c.lineTo(px,py+r);c.lineTo(px-r*.3,py+r*.3);c.lineTo(px-r,py);c.lineTo(px-r*.3,py-r*.3);c.closePath();c.fill()}
  c.restore()}
 
+/* habitat ground is painted once for a stretch three screens wide and copied while the camera stays inside it (dragging used to repaint it on every move) */
+function gHabCached(c,cls){if(GXH.a||G.pm){gHabGround(c,cls);return}const L=gHabFull(cls);if(!L.length)return;
+ const s=G.s,dpr=G.dpr,vw=G.cw/s,top=GLANE[0].y-140,bot=GLANE[2].y+80,tw=vw*3*s,th=(bot-top)*s;
+ if(tw*th*dpr*dpr>8e6){gHabGround(c,cls);return}
+ const sig=[s,dpr,G.cw,G.ch,gst().bg,L.map(h=>h.gr.id+':'+h.a+':'+h.b).join(',')].join('|');let T=G.habT;
+ if(!T||T.sig!==sig||G.camX<T.x0||G.camX+vw>T.x1){if(!T)T=G.habT={cv:document.createElement('canvas')};const x0=G.camX-vw,sv=[G.camX,G.camY,G.cw,G.ch];
+  T.cv.width=Math.ceil(tw*dpr);T.cv.height=Math.ceil(th*dpr);const tc=T.cv.getContext('2d');tc.setTransform(dpr,0,0,dpr,0,0);
+  G.camX=x0;G.camY=top;G.cw=tw;G.ch=th;G.habR=null;try{gHabGround(tc,cls)}finally{G.camX=sv[0];G.camY=sv[1];G.cw=sv[2];G.ch=sv[3];G.habR=null}
+  T.sig=sig;T.x0=x0;T.x1=x0+vw*3;T.ox=x0;T.top=top}
+ c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(T.cv,Math.round((T.ox-G.camX)*s*dpr),Math.round((T.top-G.camY)*s*dpr));c.restore()}
 function gLayer(){G.hfM=null;G.hfOn=1;try{gLayer0()}finally{G.hfOn=0;G.hfM=null}}
-function gLayer0(){G.mkn=0;G.mkPx=0;G.mkEnd=performance.now()+9;G.gap=0;const c=G.lay.getContext('2d'),g=gst(),{cw,ch,s,dpr}=G,Wd=GWID();c.setTransform(dpr,0,0,dpr,0,0);const oy=-G.camY*s,vw=cw/s,bgc=Wd>vw?G.camX/(Wd-vw)*Math.max(0,W-vw):0;
+function gLayer0(){G.mkn=0;G.mkPx=0;G.mkMax=2e6;G.mkEnd=performance.now()+9;G.gap=0;const c=G.lay.getContext('2d'),g=gst(),{cw,ch,s,dpr}=G,Wd=GWID();c.setTransform(dpr,0,0,dpr,0,0);const oy=-G.camY*s,vw=cw/s,bgc=Wd>vw?G.camX/(Wd-vw)*Math.max(0,W-vw):0;
  G.swS={};
  /* sky, ground, soil, rock and habitat ground never change between two redraws that only move a swaying secret or a roamer: that part is kept in G.back and copied */
  const bkKey=[G.camX,G.camY,s,cw,ch,dpr,g.bg].join(),canBk=!G.pm&&!GXH.a,reuse=G.dyn&&canBk&&G.back&&G.bkKey===bkKey;
@@ -134,7 +144,7 @@ function gLayer0(){G.mkn=0;G.mkPx=0;G.mkEnd=performance.now()+9;G.gap=0;const c=
  for(const xe of[0,Wd])for(let i=-3;i<=3;i++){const px=gX(xe+i*9*(xe?1:-1));rr(c,px-1.5*s,gY(GY+40)-34*s,3*s,34*s,1.5*s,'#8a6a42')}
  gFossil2(c,Wd/2,FOSYB,s,FOSZ); // deep underground, only seen zoomed out
  // habitat ground for finished groups, then the group ground glow
- const cls=G.cls||gClusters();gHabGround(c,cls);for(const gr of GROUPS){const cl=cls[gr.id];if(!cl.slots)continue;const cx=gX(cl.cx),rx=((cl.x1-cl.x0)/2+90)*s,cy=gY(GY+16);const gg=c.createRadialGradient(cx,cy,0,cx,cy,rx);const a=(.12+.07*cl.slots).toFixed(2);
+ const cls=G.cls||gClusters();gHabCached(c,cls);for(const gr of GROUPS){const cl=cls[gr.id];if(!cl.slots)continue;const cx=gX(cl.cx),rx=((cl.x1-cl.x0)/2+90)*s,cy=gY(GY+16);const gg=c.createRadialGradient(cx,cy,0,cx,cy,rx);const a=(.12+.07*cl.slots).toFixed(2);
   gg.addColorStop(0,gr.col+Math.round(a*255).toString(16).padStart(2,'0'));gg.addColorStop(1,gr.col+'00');c.save();c.translate(cx,cy);c.scale(1,.22);c.translate(-cx,-cy);c.fillStyle=gg;c.fillRect(cx-rx,cy-rx,rx*2,rx*2);c.restore()}
  }
  const pm=G.pm,flatF=[],items=[];g.ft.forEach((f,i)=>{if(pm&&pm.fi===i)return;const F=GFEAT[f[0]];if(!F)return;if(!F.h)flatF.push(f);else items.push({h:F.h*GLANE[f[2]].s,f})});
@@ -146,7 +156,7 @@ function gLayer0(){G.mkn=0;G.mkPx=0;G.mkEnd=performance.now()+9;G.gap=0;const c=
  const by=GLANE[0].y,fy=GLANE[2].y;for(const a of G.acts)if(a.res)items.push({h:400*(1-gclamp((a.y-by)/(fy-by),0,1))-.5,a});
  /* taller things are always drawn first, so they stand behind shorter ones; secrets slot in by how far forward they walk */
  items.sort((p,q)=>q.h-p.h||(p.k&&q.k?g.pl[p.k][0]-g.pl[q.k][0]||g.pl[p.k][1]-g.pl[q.k][1]:0));
- G.mkn=0;G.mkPx=0;G.mkEnd=performance.now()+12;G.resOn=0;G.itm=[];G.itk={};
+ G.mkn=0;G.mkPx=0;G.mkMax=2e6;G.mkEnd=performance.now()+12;if(G.burst){G.burst=0;G.mkEnd+=500;G.mkMax=16e6} /* after a jump to a visitor: make all the new pictures in one go instead of dragging it over many redraws */G.resOn=0;G.itm=[];G.itk={};
  /* things that stand still are painted once into "slabs" (one per stretch between two moving things) and copied on the redraws that only move a roamer or a swaying secret */
  const geos=items.map(it=>{try{return gItemGeo(it)}catch(e){return null}}),inView=ge=>!ge||(ge.b[2]>-40&&ge.b[0]<cw+40&&ge.b[3]>-40&&ge.b[1]<ch+40),dynOf=items.map((it,i)=>inView(geos[i])&&gItemDyn(it)),nDyn=dynOf.reduce((n,x)=>n+(x?1:0),0),sig=dynOf.map(x=>x?1:0).join(''),SL=canBk&&nDyn<=7&&items.length>nDyn,comp=SL&&reuse&&G.slabOK&&G.slabSig===sig&&G.slabKey===bkKey;
  G.slabs=G.slabs||[];let ru=-1,inRun=0,sc=null;const blit=cv=>{c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(cv,0,0);c.restore()},closeRun=()=>{if(sc){blit(sc.cv);sc=null}};
