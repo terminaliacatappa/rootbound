@@ -45,6 +45,8 @@ lines = lines[:-1]
 starts = []
 for a, b, slug, title, desc in SECTIONS:
     hits = [k for k in range(len(lines) - 1) if lines[k].startswith(a) and lines[k + 1].startswith(b)]
+    if len(hits) != 1:      # the line after the anchor may have changed: fall back to the first line alone
+        hits = [k for k in range(len(lines)) if lines[k].startswith(a)]
     if len(hits) != 1:
         sys.exit('anchor for %s matched %d times: %r' % (slug, len(hits), a[:60]))
     starts.append(hits[0])
