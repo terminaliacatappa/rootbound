@@ -6,7 +6,7 @@
    ========================================================================= §§*/
 /* ---------- the Grove: view ---------- */
 const gcv=$('#gcv'),gx=gcv.getContext('2d');
-const G={wob:new Map(),wcd:new Map(),on:0,raf:0,cw:1,ch:1,dpr:1,s:1.2,camX:0,camY:0,lay:null,ld:1,acts:[],t:0,last:0,acc:0,pm:null,badges:[],chk:0,mk:6,cls:null};
+const G={swS:{},ld2:0,dyn:0,wob:new Map(),wcd:new Map(),on:0,raf:0,cw:1,ch:1,dpr:1,s:1.2,camX:0,camY:0,lay:null,ld:1,acts:[],t:0,last:0,acc:0,pm:null,badges:[],chk:0,mk:6,cls:null};
 const gclamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function gFit(){G.dpr=Math.min(GQ()===0?1:2,devicePixelRatio||1);G.cw=Math.max(1,gcv.clientWidth);G.ch=Math.max(1,gcv.clientHeight);gcv.width=G.cw*G.dpr|0;gcv.height=G.ch*G.dpr|0;
  if(!G.lay)G.lay=document.createElement('canvas');G.lay.width=gcv.width;G.lay.height=gcv.height;G.minS=Math.min(G.cw/GWID(),G.ch/(GBOT+300));G.maxS=12;gZoom(G.s);G.ld=1}
@@ -30,17 +30,17 @@ const GBB={};function gbb(dk){if(GBB[dk])return GBB[dk];const W0=500,H0=430,OX=2
   if(x1>x0){r={x0:(x0-OX)*Q-8,y0:(y0-OY)*Q-8,x1:(x1-OX)*Q+8,y1:(y1-OY)*Q+8,h:(OY-y0)*Q,pts:[]};const hh=y1-y0,cand=[];for(let y=y0;y<y0+hh*.72;y+=3)for(let x=x0;x<=x1;x+=3)if(d[(y*W0+x)*4+3]>200&&d[((y+2)*W0+x)*4+3]>200)cand.push([(x-OX)*Q,(y-OY)*Q]);
    for(let i=0;i<18&&cand.length;i++){const j=Math.floor(hsh(i*7.3+dk.length)*cand.length);r.pts.push(cand.splice(j,1)[0])}}}catch(e){}
  return GBB[dk]=r}
-const GSP=new Map(),GSB={};let GSPpx=0;
+const GSP=new Map(),GSB={};let GSPpx=0;G.mkPx=0;
 const GFL=['#ff8ac0','#fff4f0','#ffd84a','#e84a5a','#b07ae0','#ff9a4a'],GFR=['#e8402a','#f0a020','#7a3a8a','#e8d040','#c86a2a'];
 function gSprite(dk,mat,ov,ppu,k,cv){const dk2=cv?dk+'#'+cv:dk,key=dk2+'|'+mat+'|'+ov+'|'+ppu;let sp=GSP.get(key);if(sp){GSP.delete(key);GSP.set(key,sp);return sp}if(G.mkn>0&&performance.now()>G.mkEnd){G.gap=1;return null}G.mkn++; /* builds are limited by time, not count: a fixed few per redraw left hundreds of plants painted by hand every redraw after a zoom */
- const bb=gbb(dk),ms=1,pad=3,w=Math.ceil((bb.x1-bb.x0)*ms*ppu)+pad*2,h=Math.ceil((bb.y1-bb.y0)*ms*ppu)+pad*2;const cv0=document.createElement('canvas');cv0.width=Math.max(1,w);cv0.height=Math.max(1,h);const g=cv0.getContext('2d');
+ const bb=gbb(dk),ms=1,pad=3,w=Math.ceil((bb.x1-bb.x0)*ms*ppu)+pad*2,h=Math.ceil((bb.y1-bb.y0)*ms*ppu)+pad*2;if(G.mkn>1&&G.mkPx+w*h>2e6){G.mkn--;G.gap=1;return null} /* also limited by picture size: a few big ones in one redraw made it crawl */G.mkPx+=w*h;const cv0=document.createElement('canvas');cv0.width=Math.max(1,w);cv0.height=Math.max(1,h);const g=cv0.getContext('2d');
  const ox=pad-bb.x0*ms*ppu,oy=pad-bb.y0*ms*ppu;g.translate(ox,oy);g.scale(ppu*ms,ppu*ms);gPaint(g,dk,ov,k,ppu*ms);if(cv&&GCV[cv]){g.setTransform(1,0,0,1,0,0);wCultPx(cv0,GCV[cv])}
  sp={cv:cv0,ox,oy,ppu};GSP.set(key,sp);GSB[dk2+'|'+mat+'|'+ov]=sp;GSPpx+=cv0.width*cv0.height;
- while(GSPpx>16e6&&GSP.size>1){const [k0,s0]=GSP.entries().next().value;GSP.delete(k0);GSPpx-=s0.cv.width*s0.cv.height;if(GSB[k0.split('|').slice(0,3).join('|')]===s0)delete GSB[k0.split('|').slice(0,3).join('|')]}return sp}
+ while(GSPpx>24e6&&GSP.size>1){const [k0,s0]=GSP.entries().next().value;GSP.delete(k0);GSPpx-=s0.cv.width*s0.cv.height;if(GSB[k0.split('|').slice(0,3).join('|')]===s0)delete GSB[k0.split('|').slice(0,3).join('|')]}return sp}
 function gPaint(g,dk,ov,k,px){paper(g,px);try{DRAW[dk](g,1,0,0,0,{})}catch(e){}flat(g);const bb=gbb(dk);
  if(ov){const hs=hsh(k.length*3.1+k.charCodeAt(0));for(let i=0;i<bb.pts.length;i++){const [x,y]=bb.pts[i];if(ov===2){const col=GFL[Math.floor(hs*GFL.length)];for(let p=0;p<5;p++)ell(g,x+Math.cos(p*1.256)*2.6,y+Math.sin(p*1.256)*2.6,2.2,2.2,col);ell(g,x,y,1.6,1.6,'#ffd447')}else{const col=GFR[Math.floor(hs*GFR.length)];ell(g,x,y,3.6,3.6,col);ell(g,x-1.1,y-1.2,1.1,1.1,'rgba(255,255,255,.55)')}}}}
-const GPPU=[.06,.12,.25,.5,1,1.5,2,3];
-function gPPU(want,dk){const bb=gbb(dk),a=(bb.x1-bb.x0)*(bb.y1-bb.y0)*1.33;let p=GPPU.find(q=>q>=want*.95)||3;while(p>.06&&a*p*p>3e6)p=GPPU[GPPU.indexOf(p)-1]||.06;return p}
+const GPPU=[.06,.12,.25,.5,1,1.5,2,3,4,6,8,12,16,24];
+function gPPU(want,dk){const bb=gbb(dk),a=(bb.x1-bb.x0)*(bb.y1-bb.y0)*1.33;let p=GPPU.find(q=>q>=want*.95)||24;while(p>.06&&a*p*p>(p>3?7e5:3e6))p=GPPU[GPPU.indexOf(p)-1]||.06;return p} /* pictures finer than 3 px per unit are only kept when small: a big one costs more to paint once than the hand painting it replaces */
 /* ---------- plant sizes in the Grove ----------
    Tall trees stand taller, by their real height (in metres, compressed so herbs stay visible); Ketapang, Neko-sugi and secrets keep their size.
    Every plant has 3 growth sizes: Young, Mature, then full size from Flowering on. */
@@ -52,8 +52,8 @@ function gSc(k,st){const b=P[k].scale||1;if(k==='ketapang'||k==='catsugi'||P[k].
 function gPH(k,st,fm){const dk=gDK(k,st,fm),bb=gbb(dk);return -bb.y0*gSc(k,st)*GLANE[gst().pl[k]?gst().pl[k][0]:gLaneOf(k)].s}
 function gDrawPlant(c,k,x,lane,st,al,wk,fm,cv){const L=GLANE[lane],dk=gDK(k,st,fm),ov=gOV(k,st,fm),sc=gSc(k,st)*L.s,mat=st?1:0,ms=1,bb=gbb(dk),X=gX(x),Y=gY(L.y),u=G.s*sc;
  if(X+bb.x1*ms*u<-30||X+bb.x0*ms*u>G.cw+30||Y+bb.y0*ms*u>G.ch+30||Y<-30)return;
- const gxp=GXH.a?(GXH.a.secret?GXH.a.secret(k,dk,u,bb,G.t):null)||GXH.a.plant(k,u,bb,dk,cv):null,big=!cv&&u*G.dpr>3.3,sp=big||gxp?null:gSprite(dk,mat,ov,gPPU(u*G.dpr,dk),k,cv)||GSB[(cv?dk+'#'+cv:dk)+'|'+mat+'|'+ov];c.globalAlpha=al||1;const wb=wk&&G.wob.get(wk);let sk=0;if(wb){const t=wb.dur-wb.t;sk=wb.amp*wb.dir*Math.exp(-3.2*t/wb.dur)*Math.cos(2*Math.PI*wb.f*t)}else if(P[k].tier==='secret'&&k!=='catsugi')sk=Math.sin(G.t*.8+k.length*1.7)*.014;if(sk){c.save();c.translate(X,Y);c.transform(1,0,-sk,1,0,0);c.translate(-X,-Y)}
- if(gxp)gxp(c,X,Y);else if(sp){const f=u/sp.ppu;c.drawImage(sp.cv,X-sp.ox*f,Y-sp.oy*f,sp.cv.width*f,sp.cv.height*f)}else if(!big&&!gxp&&G.gap){/* picture not ready yet: it appears on the next redraw */}else{c.save();if(k==='oasis'&&lane===2){c.beginPath();c.rect(-1e4,-1e4,2e4,1e4+gY(GLANE[2].y+22));c.clip()} /* its sand disc must not hang over the soil edge */c.translate(X,Y);c.scale(u*ms,u*ms);gPaint(c,dk,ov,k,u*G.dpr);c.restore();flat(c)}if(sk)c.restore();c.globalAlpha=1}
+ const gxp=GXH.a?(GXH.a.secret?GXH.a.secret(k,dk,u,bb,G.t):null)||GXH.a.plant(k,u,bb,dk,cv):null,want=u*G.dpr,ppu=gxp?0:gPPU(want,dk),big=!cv&&want>3.3&&ppu<want*.95,sp=big||gxp?null:gSprite(dk,mat,ov,ppu,k,cv)||GSB[(cv?dk+'#'+cv:dk)+'|'+mat+'|'+ov];c.globalAlpha=al||1;const wb=wk&&G.wob.get(wk);let sk=0;if(wb){const t=wb.dur-wb.t;sk=wb.amp*wb.dir*Math.exp(-3.2*t/wb.dur)*Math.cos(2*Math.PI*wb.f*t)}else if(P[k].tier==='secret'&&k!=='catsugi'&&!big){/* zoomed in so far that it is painted by hand: it holds still, so it does not force a costly redraw several times a second */sk=Math.sin(G.t*.8+k.length*1.7)*.014;G.swS[k]=[sk,-bb.y0*u]}if(sk){c.save();c.translate(X,Y);c.transform(1,0,-sk,1,0,0);c.translate(-X,-Y)}
+ if(gxp)gxp(c,X,Y);else if(sp){const f=u/sp.ppu;c.drawImage(sp.cv,X-sp.ox*f,Y-sp.oy*f,sp.cv.width*f,sp.cv.height*f)}else if(!big&&!gxp&&G.gap&&want<=3.3){/* picture not ready yet: it appears on the next redraw */}else{c.save();if(k==='oasis'&&lane===2){c.beginPath();c.rect(-1e4,-1e4,2e4,1e4+gY(GLANE[2].y+22));c.clip()} /* its sand disc must not hang over the soil edge */c.translate(X,Y);c.scale(u*ms,u*ms);gPaint(c,dk,ov,k,u*G.dpr);c.restore();flat(c)}if(sk)c.restore();c.globalAlpha=1}
 const GFDRAW={
  pond(c){ell(c,0,2,46,9,'#5a8ab0');ell(c,0,1,40,6.5,'#7ab0d0');ell(c,-12,0,8,2,'#b8e0f0');ell(c,18,0,7,3,'#4a9a3a');ell(c,22,-1,2,2,'#ff8ac0')},
  stream(c){c.beginPath();c.moveTo(-72,2);c.bezierCurveTo(-40,-6,-20,10,0,2);c.bezierCurveTo(20,-6,45,10,72,1);c.lineTo(72,7);c.bezierCurveTo(45,14,20,2,0,8);c.bezierCurveTo(-20,14,-40,2,-72,8);c.closePath();c.fillStyle='#6aa0c8';c.fill();ell(c,-30,3,10,1.5,'#c8e8f8');ell(c,30,4,8,1.5,'#c8e8f8');for(const x of[-60,-8,52])ell(c,x,-1,5,3.5,'#9a9a90')},
@@ -100,18 +100,23 @@ function gFossil2(c,cx,yb,s,z=1){if(gY(yb-640*z)>G.ch)return;const F=gFossilSpri
  c.save();c.clip();c.fillStyle='#8d806c';c.fillRect(-pw,-ph*.25,pw*2,ph);
  c.strokeStyle='rgba(80,66,48,.4)';c.lineWidth=2;for(let i=0;i<9;i++){const yy=-ph*1.0+i*ph*.13;c.beginPath();c.moveTo(-pw,yy);for(let x=-pw;x<=pw;x+=30)c.lineTo(x,yy+Math.sin(x*.02+i)*5+rnd(x+i)*3);c.stroke()}
  c.restore();
- // the stone tree (sits upright, base on yBase)
- paper(c,u);c.drawImage(F.cv,-F.OX,-F.OY);flat(c);
+ // the stone tree (sits upright, base on yBase); everything below the panel's rim is under the screen (the camera stops at the subsoil), so it is skipped
+ const lowY=wy=>gY(yb+wy*z)>G.ch+8,treeLow=lowY(-(F.OY-F.y0));
+ if(!treeLow){paper(c,u);c.drawImage(F.cv,-F.OX,-F.OY);flat(c)}
  // inscription, carved into the rock below the roots
- c.textAlign='center';c.textBaseline='middle';c.font='700 34px Georgia,serif';const tx=0,ty=44;try{c.letterSpacing='5px'}catch(e){}c.fillStyle='rgba(255,246,220,.55)';c.fillText('tcatappa',tx+1.5,ty+2);c.fillStyle='#4a3e2c';c.fillText('tcatappa',tx,ty);try{c.letterSpacing='0px'}catch(e){}
+ if(!lowY(20)){c.textAlign='center';c.textBaseline='middle';c.font='700 34px Georgia,serif';const tx=0,ty=44;try{c.letterSpacing='5px'}catch(e){}c.fillStyle='rgba(255,246,220,.55)';c.fillText('tcatappa',tx+1.5,ty+2);c.fillStyle='#4a3e2c';c.fillText('tcatappa',tx,ty);try{c.letterSpacing='0px'}catch(e){}}
  // cracks, pebbles, quartz glints
  c.strokeStyle='rgba(45,36,24,.6)';c.lineWidth=2.4;c.lineCap='round';
- for(const [x,y,l] of[[-.45,-.62,70],[.38,-.35,60],[-.3,-.1,50],[.5,-.8,55]]){let px=x*pw*2,py=y*ph;c.beginPath();c.moveTo(px,py);for(let i=0;i<4;i++){px+=(rnd(i+x*9)-.5)*26;py+=l*.28;c.lineTo(px,py)}c.stroke()}
- c.fillStyle='#fffbea';for(const [x,y] of[[-.7,-.5],[.62,-.2],[-.5,-.9],[.2,-.2],[.7,-.65],[-.25,.0]]){const px=x*pw,py=y*ph,r=7;c.beginPath();c.moveTo(px,py-r);c.lineTo(px+r*.3,py-r*.3);c.lineTo(px+r,py);c.lineTo(px+r*.3,py+r*.3);c.lineTo(px,py+r);c.lineTo(px-r*.3,py+r*.3);c.lineTo(px-r,py);c.lineTo(px-r*.3,py-r*.3);c.closePath();c.fill()}
+ for(const [x,y,l] of[[-.45,-.62,70],[.38,-.35,60],[-.3,-.1,50],[.5,-.8,55]]){let px=x*pw*2,py=y*ph;if(lowY(py-10))continue;c.beginPath();c.moveTo(px,py);for(let i=0;i<4;i++){px+=(rnd(i+x*9)-.5)*26;py+=l*.28;c.lineTo(px,py)}c.stroke()}
+ c.fillStyle='#fffbea';for(const [x,y] of[[-.7,-.5],[.62,-.2],[-.5,-.9],[.2,-.2],[.7,-.65],[-.25,.0]]){const px=x*pw,py=y*ph,r=7;if(lowY(py-r))continue;c.beginPath();c.moveTo(px,py-r);c.lineTo(px+r*.3,py-r*.3);c.lineTo(px+r,py);c.lineTo(px+r*.3,py+r*.3);c.lineTo(px,py+r);c.lineTo(px-r*.3,py+r*.3);c.lineTo(px-r,py);c.lineTo(px-r*.3,py-r*.3);c.closePath();c.fill()}
  c.restore()}
 
 function gLayer(){G.hfM=null;G.hfOn=1;try{gLayer0()}finally{G.hfOn=0;G.hfM=null}}
-function gLayer0(){G.mkn=0;G.mkEnd=performance.now()+9;G.gap=0;const c=G.lay.getContext('2d'),g=gst(),{cw,ch,s,dpr}=G,Wd=GWID();c.setTransform(dpr,0,0,dpr,0,0);const oy=-G.camY*s,vw=cw/s,bgc=Wd>vw?G.camX/(Wd-vw)*Math.max(0,W-vw):0;
+function gLayer0(){G.mkn=0;G.mkPx=0;G.mkEnd=performance.now()+9;G.gap=0;const c=G.lay.getContext('2d'),g=gst(),{cw,ch,s,dpr}=G,Wd=GWID();c.setTransform(dpr,0,0,dpr,0,0);const oy=-G.camY*s,vw=cw/s,bgc=Wd>vw?G.camX/(Wd-vw)*Math.max(0,W-vw):0;
+ G.swS={};
+ /* sky, ground, soil, rock and habitat ground never change between two redraws that only move a swaying secret or a roamer: that part is kept in G.back and copied */
+ const bkKey=[G.camX,G.camY,s,cw,ch,dpr,g.bg].join(),canBk=!G.pm&&!GXH.a,reuse=G.dyn&&canBk&&G.back&&G.bkKey===bkKey;
+ if(reuse){c.setTransform(1,0,0,1,0,0);c.drawImage(G.back,0,0);c.setTransform(dpr,0,0,dpr,0,0)}else{
  let pg=false;c.save();try{if(GXH.a&&GXH.a.bg&&GXH.a.bg(g.bg,c,bgc,s,cw,ch,oy))pg=!!(GXH.a.gnd&&GXH.a.gnd(g.bg,c,s,cw,ch,gX(0),gY(206)));else drawBg(c,bgc,s,cw,ch,oy-GBGDROP*.5*s,0,s*dpr,g.bg>1?g.bg:undefined)}catch(e){c.fillStyle='#cde8f0';c.fillRect(0,0,cw,ch)}c.restore();flat(c);
  const pal=GGROUND[g.bg]||GGROUND[1],x0=gX(0),x1=gX(Wd);
  if(!pg)for(let i=0;i<3;i++){const y=GLANE[i].y-14+(i?4:0);c.beginPath();c.moveTo(gX(-300),ch+10);for(let x=-300;x<=Wd+300;x+=30)c.lineTo(gX(x),gY(y+Math.sin(x*.04+i)*2.2));c.lineTo(gX(Wd+300),ch+10);c.closePath();c.fillStyle=shade(i===0?pal[1]:pal[0],i===0?0:-.04*i);c.fill();
@@ -131,15 +136,23 @@ function gLayer0(){G.mkn=0;G.mkEnd=performance.now()+9;G.gap=0;const c=G.lay.get
  // habitat ground for finished groups, then the group ground glow
  const cls=G.cls||gClusters();gHabGround(c,cls);for(const gr of GROUPS){const cl=cls[gr.id];if(!cl.slots)continue;const cx=gX(cl.cx),rx=((cl.x1-cl.x0)/2+90)*s,cy=gY(GY+16);const gg=c.createRadialGradient(cx,cy,0,cx,cy,rx);const a=(.12+.07*cl.slots).toFixed(2);
   gg.addColorStop(0,gr.col+Math.round(a*255).toString(16).padStart(2,'0'));gg.addColorStop(1,gr.col+'00');c.save();c.translate(cx,cy);c.scale(1,.22);c.translate(-cx,-cy);c.fillStyle=gg;c.fillRect(cx-rx,cy-rx,rx*2,rx*2);c.restore()}
+ }
  const pm=G.pm,flatF=[],items=[];g.ft.forEach((f,i)=>{if(pm&&pm.fi===i)return;const F=GFEAT[f[0]];if(!F)return;if(!F.h)flatF.push(f);else items.push({h:F.h*GLANE[f[2]].s,f})});
- flatF.sort((a,b)=>a[2]-b[2]||a[1]-b[1]);for(const f of flatF)gDrawFeat(c,f[0],f[1],f[2]);
- {const flatO=[];wst().or.forEach((o,i)=>{if(pm&&pm.oi===i)return;const O=GORN[o[0]];if(!O)return;if(!O.h)flatO.push(o);else items.push({h:O.h*GLANE[o[2]].s,o})});flatO.sort((a,b)=>a[2]-b[2]||a[1]-b[1]);for(const o of flatO)gDrawOrn(c,o[0],o[1],o[2])}
+ flatF.sort((a,b)=>a[2]-b[2]||a[1]-b[1]);if(!reuse)for(const f of flatF)gDrawFeat(c,f[0],f[1],f[2]);
+ {const flatO=[];wst().or.forEach((o,i)=>{if(pm&&pm.oi===i)return;const O=GORN[o[0]];if(!O)return;if(!O.h)flatO.push(o);else items.push({h:O.h*GLANE[o[2]].s,o})});flatO.sort((a,b)=>a[2]-b[2]||a[1]-b[1]);if(!reuse)for(const o of flatO)gDrawOrn(c,o[0],o[1],o[2])}
+ if(canBk&&!reuse){if(!G.back)G.back=document.createElement('canvas');if(G.back.width!==G.lay.width||G.back.height!==G.lay.height){G.back.width=G.lay.width;G.back.height=G.lay.height}const bc=G.back.getContext('2d');bc.setTransform(1,0,0,1,0,0);bc.globalCompositeOperation='copy';bc.drawImage(G.lay,0,0);bc.globalCompositeOperation='source-over';G.bkKey=bkKey}
  for(const k in g.pl){if(pm&&pm.k===k&&!pm.dup)continue;if(!P[k])continue;items.push({h:gPH(k,gVis(k),gFm(k)),k})}
  g.dp.forEach((d,i)=>{if(pm&&pm.di===i)return;if(!P[d[0]])return;items.push({h:gPH(d[0],dVis(d),dFm(d)),d,di:i})});
  const by=GLANE[0].y,fy=GLANE[2].y;for(const a of G.acts)if(a.res)items.push({h:400*(1-gclamp((a.y-by)/(fy-by),0,1))-.5,a});
  /* taller things are always drawn first, so they stand behind shorter ones; secrets slot in by how far forward they walk */
  items.sort((p,q)=>q.h-p.h||(p.k&&q.k?g.pl[p.k][0]-g.pl[q.k][0]||g.pl[p.k][1]-g.pl[q.k][1]:0));
- G.mkn=0;G.mkEnd=performance.now()+12;G.resOn=0;G.itm=[];G.itk={};for(const it of items){gItemDraw(c,it);let ge=null;try{ge=gItemGeo(it)}catch(e){}if(ge){ge.it=it;if(it.k)G.itk[it.k]=G.itm.length;G.itm.push(ge)}}}
+ G.mkn=0;G.mkPx=0;G.mkEnd=performance.now()+12;G.resOn=0;G.itm=[];G.itk={};
+ /* things that stand still are painted once into "slabs" (one per stretch between two moving things) and copied on the redraws that only move a roamer or a swaying secret */
+ const geos=items.map(it=>{try{return gItemGeo(it)}catch(e){return null}}),inView=ge=>!ge||(ge.b[2]>-40&&ge.b[0]<cw+40&&ge.b[3]>-40&&ge.b[1]<ch+40),dynOf=items.map((it,i)=>inView(geos[i])&&gItemDyn(it)),nDyn=dynOf.reduce((n,x)=>n+(x?1:0),0),sig=dynOf.map(x=>x?1:0).join(''),SL=canBk&&nDyn<=7&&items.length>nDyn,comp=SL&&reuse&&G.slabOK&&G.slabSig===sig&&G.slabKey===bkKey;
+ G.slabs=G.slabs||[];let ru=-1,inRun=0,sc=null;const blit=cv=>{c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(cv,0,0);c.restore()},closeRun=()=>{if(sc){blit(sc.cv);sc=null}};
+ items.forEach((it,i)=>{if(SL&&!dynOf[i]){if(comp){if(!inRun){inRun=1;blit(G.slabs[++ru])}}else{if(!sc){ru++;let cv=G.slabs[ru];if(!cv)cv=G.slabs[ru]=document.createElement('canvas');if(cv.width!==G.lay.width||cv.height!==G.lay.height){cv.width=G.lay.width;cv.height=G.lay.height}const sx=cv.getContext('2d');sx.setTransform(1,0,0,1,0,0);sx.clearRect(0,0,cv.width,cv.height);sx.setTransform(dpr,0,0,dpr,0,0);sc={cv,c:sx}}gItemDraw(sc.c,it)}}else{if(SL){if(comp)inRun=0;else closeRun()}gItemDraw(c,it)}
+  const ge=geos[i];if(ge){ge.it=it;if(it.k)G.itk[it.k]=G.itm.length;G.itm.push(ge)}});
+ closeRun();if(!comp){G.slabOK=SL&&!G.gap;G.slabSig=sig;G.slabKey=bkKey}}
 function gDrawRes(c,a){const by=GLANE[0].y,fy=GLANE[2].y,ls=.9+.1*gclamp((a.y-by)/(fy-by),0,1),k=a.res,sc=ls*(P[k].scale||1)*G.s,X=gX(a.x),Y=gY(a.y);if(X<-260*sc||X>G.cw+260*sc||Y<-20||Y-360*sc>G.ch)return;G.resOn=1;
  const ps=gResPose(a);const gxr=GXH.a&&GXH.a.res?GXH.a.res(k,a,ps,sc,gbb(k)):null;if(gxr){gxr(c,X,Y);return}c.save();c.translate(X,Y);c.scale(sc*(a.dir<0?-1:1),sc);paper(c,sc*G.dpr);try{DRAW[k](c,a.t,ps.w,ps.at,0,ps.o)}catch(e){}c.restore();flat(c)}
 /* visitor pictures */
@@ -208,6 +221,8 @@ function gOccl(a,box){const I=G.itm;if(!I||!I.length)return null;const ti=a.tk!=
  for(let j=0;j<I.length;j++){if(j===ti)continue;const it=I[j],near=ti>=0?(j>ti||it.y>ty+.5):it.y>a.gy+.5;if(!near)continue;const b=it.b;if(b[2]<box[0]||b[0]>box[2]||b[3]<box[1]||b[1]>box[3])continue;(pick=pick||[]).push(it.it)}
  return pick}
 function gItemDraw(c,it){const g=gst();if(it.d){gDrawPlant(c,it.d[0],it.d[2],it.d[1],dVis(it.d),0,'d'+it.di,dFm(it.d),it.d[6])}else if(it.k){const [ln,x]=g.pl[it.k];gDrawPlant(c,it.k,x,ln,gVis(it.k),0,'p'+it.k,gFm(it.k),wst().cvs[it.k])}else if(it.f)gDrawFeat(c,it.f[0],it.f[1],it.f[2]);else if(it.o)gDrawOrn(c,it.o[0],it.o[1],it.o[2]);else gDrawRes(c,it.a)}
+/* does this item change between redraws? roaming secrets, tapped (wobbling) plants, and secrets that sway (not the ones zoomed in so far that they are painted by hand and hold still) */
+function gItemDyn(it){if(it.a)return 1;if(it.d)return G.wob.has('d'+it.di)?1:0;const k=it.k;if(G.wob.has('p'+k))return 1;if(P[k].tier==='secret'&&k!=='catsugi'){const g=gst();if(wst().cvs[k])return 1;const st=gVis(k),dk=gDK(k,st,gFm(k)),want=G.s*gSc(k,st)*GLANE[g.pl[k][0]].s*G.dpr;return want>3.3&&gPPU(want,dk)<want*.95?0:1}return 0}
 function gItemGeo(it){const g=gst(),P0=12;
  if(it.d||it.k){const d=it.d,k=d?d[0]:it.k,ln=d?d[1]:g.pl[k][0],x=d?d[2]:g.pl[k][1],st=d?dVis(d):gVis(k),fm=d?dFm(d):gFm(k),L=GLANE[ln],bb=gbb(gDK(k,st,fm)),u=G.s*gSc(k,st)*L.s,X=gX(x),Y=gY(L.y);return{y:L.y,b:[X+bb.x0*u-P0,Y+bb.y0*u-P0,X+bb.x1*u+P0,Y+(bb.y1||4)*u+P0]}}
  if(it.f||it.o){const F=it.f?GFEAT[it.f[0]]:GORN[it.o[0]],q=it.f||it.o,L=GLANE[q[2]],u=G.s*L.s,X=gX(q[1]),Y=gY(L.y),w=Math.max(F.bw||0,90)*u;return{y:L.y,b:[X-w,Y-((F.h||0)+20)*u,X+w,Y+P0]}}
@@ -234,9 +249,10 @@ function gGhost(c){const pm=G.pm;if(!pm)return;const lane=pm.lane;if(pm.o)gDrawO
  const X=gX(pm.x),Y=gY(GLANE[lane].y);c.strokeStyle='rgba(255,255,255,.9)';c.lineWidth=2;c.setLineDash([5,4]);c.beginPath();c.moveTo(X,Y+6);c.lineTo(X,Y-12);c.stroke();c.setLineDash([]);
  ell(c,X-16,Y+8,6,6,'rgba(255,255,255,.85)');ell(c,X+16,Y+8,6,6,'rgba(255,255,255,.85)');c.fillStyle='#2d2a22';c.font='bold 10px sans-serif';c.textAlign='center';c.fillText('‹',X-16,Y+11.5);c.fillText('›',X+16,Y+11.5);
  if(!pm.f&&!pm.dup){const cl2=gClusters({k:pm.k,x:pm.x});for(const gr of gGroupsOf(pm.k)){const cl=cl2[gr.id];if(!cl.mem.includes(pm.k))continue;const xa=gX(cl.x0-50),xb=gX(cl.x1+50);c.fillStyle=gr.col+'2e';c.fillRect(xa,gY(GY-30),xb-xa,gY(GY+50)-gY(GY-30));c.strokeStyle=gr.col;c.lineWidth=2;c.strokeRect(xa,gY(GY-30),xb-xa,gY(GY+50)-gY(GY-30))}}}
-function gFrame(ts){if(!G.on)return;G.raf=requestAnimationFrame(gFrame);if(gcv.clientWidth&&(Math.abs(gcv.clientWidth-G.cw)>.5||Math.abs(gcv.clientHeight-G.ch)>.5||Math.min(GQ()===0?1:2,devicePixelRatio||1)!==G.dpr)){gFit();G.ld=1}const raw=G.last?(ts-G.last)/1000:0;G.last=ts;G.acc+=Math.min(.1,raw);if(G.acc<1/30&&!G.ld&&!G.pmd)return;const dt=G.acc;G.acc=0;G.fdt=(G.fdt||.017)*.8+dt*.2;G.t+=dt;G.mk=6;if(G.swX&&G.swX.length&&G.t-(G.swT||0)>Math.max(.1,Math.min(.8,G.fdt*4))&&G.swX.some(x=>x>G.camX-160&&x<G.camX+G.cw/G.s+160)){G.swT=G.t;G.ld=1}
+function gFrame(ts){if(!G.on)return;G.raf=requestAnimationFrame(gFrame);if(gcv.clientWidth&&(Math.abs(gcv.clientWidth-G.cw)>.5||Math.abs(gcv.clientHeight-G.ch)>.5||Math.min(GQ()===0?1:2,devicePixelRatio||1)!==G.dpr)){gFit();G.ld=1}const raw=G.last?(ts-G.last)/1000:0;G.last=ts;G.acc+=Math.min(.1,raw);if(G.acc<1/30&&!G.ld&&!G.ld2&&!G.pmd)return;const dt=G.acc;G.acc=0;G.fdt=(G.fdt||.017)*.8+dt*.2;G.t+=dt;G.mk=6;if(G.swX&&G.swX.length&&G.t-(G.swT||0)>Math.max(.1,Math.min(.8,G.fdt*4))){for(const k in G.swS){const e=G.swS[k];if(Math.abs(Math.sin(G.t*.8+k.length*1.7)*.014-e[0])*e[1]>1.2){G.swT=G.t;G.ld2=1;break}}}
+ if(G.gapOn&&G.t-(G.rbT||0)>=Math.max(.04,Math.min(.4,G.fdt*2)))G.ld2=1; /* pictures still being made: another pass, but not back to back, so the screen keeps moving */
  if((G.chk+=dt)>15){G.chk=0;gCheck()}gStep(dt);gFollow(dt);if(G.glow&&G.t>G.glow.until)G.glow=null;if(!G.pm)gBrush(dt);if(G.edge&&G.pm){G.camX+=G.edge*dt*220/G.s;gCamClamp();G.pm.x=gclamp(G.pm.x+G.edge*dt*220/G.s,20,GWID()-20);G.ld=1;gPMInfo()}
- G.wobOn=0;if(G.wob.size){for(const [key,w] of G.wob){w.t-=dt;if(w.t<=0)G.wob.delete(key)}G.wobOn=1}if(G.ld||((G.resOn||G.wobOn)&&G.t-(G.rbT||0)>=Math.max(.1,Math.min(.8,G.fdt*4-.07)))){G.ld=0;G.rbT=G.t;G.cls=gClusters();gLayer();if(G.gap)G.ld=1;G.lbx=G.camX;G.lby=G.camY;G.lbs=G.s}G.pmd=0;const c=gx;c.setTransform(1,0,0,1,0,0);c.drawImage(G.lay,0,0);c.setTransform(G.dpr,0,0,G.dpr,0,0);gDrawActs(c);gAmb(c);gWxDraw(c);gGhost(c);gFocusMark(c);gBadges(c)}
+ G.wobOn=0;if(G.wob.size){for(const [key,w] of G.wob){w.t-=dt;if(w.t<=0)G.wob.delete(key)}G.wobOn=1}if(G.ld||G.ld2||((G.resOn||G.wobOn)&&G.t-(G.rbT||0)>=Math.max(.1,Math.min(.8,G.fdt*4-.07)))){G.dyn=!G.ld;G.ld=0;G.ld2=0;G.rbT=G.t;if(!G.dyn||!G.cls)G.cls=gClusters();gLayer();G.dyn=0;G.gapOn=G.gap?1:0;G.lbx=G.camX;G.lby=G.camY;G.lbs=G.s}G.pmd=0;const c=gx;c.setTransform(1,0,0,1,0,0);c.drawImage(G.lay,0,0);c.setTransform(G.dpr,0,0,G.dpr,0,0);gDrawActs(c);gAmb(c);gWxDraw(c);gGhost(c);gFocusMark(c);gBadges(c)}
 /* touch: drag to look around, pinch or slider to zoom, tap a plant, group badge or visitor */
 const gpts=new Map();let gdrag=null,gpinch=null;
 gcv.addEventListener('pointerdown',e=>{try{gcv.setPointerCapture(e.pointerId)}catch(_){}const r=gcv.getBoundingClientRect();gpts.set(e.pointerId,[e.clientX-r.left,e.clientY-r.top]);
