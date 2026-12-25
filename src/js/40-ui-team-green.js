@@ -5,6 +5,11 @@
    ========================================================================= §§*/
 function stats(u){return `${u.cost?`<span class="c">${u.cost} water</span>`:''}<span>HP ${u.hp}</span><span>Attack ${u.atk}${u.area?' (area)':''}</span><span>Reach ${u.rng}</span><span>Speed ${u.spd}</span>`}
 $('#goTeam').onclick=()=>{buildTeam();show('team')};$('#teamBack').onclick=()=>show('home');
+/*§ preTeam(go): team screen shown before a battle; Next runs go(), Back returns home. Only 'Next stage' skips it. */
+let PRE=null;
+function preTeam(go){PRE={go};buildTeam();show('team');$('#teamTitle').textContent='Pick your team';$('#teamNext').style.display=''}
+function preEnd(){PRE=null;const t=$('#teamTitle'),n=$('#teamNext');if(t)t.textContent='Your team';if(n)n.style.display='none'}
+$('#teamNext').onclick=()=>{if(!PRE)return;if(!S.team.length){buildTeam('Pick at least one plant first.');return}const g=PRE.go;preEnd();g()};
 function buildTeam(msg){$('#teamHint').textContent=msg||`${S.team.length} of ${TEAMMAX} picked. Tap a plant to add or remove it. Hold a plant to see everything it does. One version of each Mythic.${wbuffN()?` World bonus: +${Math.round((wbuff()-1)*100)}% HP and Attack.`:''}`;
  $('#teamBar').innerHTML=[...Array(TEAMMAX)].map((_,i)=>{const e=S.team[i];if(!e)return'<div class="e"></div>';const id=unitId(e),T=TIERS[P[id].tier];return`<div style="--tc:${T.c};--tb:${T.l}"><img alt="${P[id].n}" src="${portrait(id)}">${(pt=>`<span class="tpot${pt>=7?' mx':''}" aria-label="Potential ${pt} of 7">${pt>=7?'MAX':'P'+pt}</span>`)((S.inv[e.k]||{}).pot||0)}<button data-rm="${i}" aria-label="Remove ${P[id].n}">✕</button></div>`}).join('');
  $('#teamBar').querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{if(S.team.length>1){S.team.splice(+b.dataset.rm,1);save();buildTeam()}else buildTeam('Keep at least one plant in your team.')});
