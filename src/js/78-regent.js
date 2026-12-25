@@ -424,7 +424,7 @@ window.rgInit=function(){
 function rgWake(by){const R=B.rg;if(!R||R.awake)return false;R.awake=1;R.by=by;R.rise=Math.max(R.rise,.01);R.tSlam=4;R.tPalm=2.4;R.flash=1;R.arms.L.cur='cup';R.arms.R.cur='claw';
  if(!R.bitten)R.biteAt=Math.min(R.biteAt,B.t+NUM.bite);B.shake=.35;
  const v=R.v;if(v)B.fx.push({ring:1,x:wx(v,0,0),y:GY-6,vx:0,vy:0,life:1,r:200,col:'150,255,150'});
- float(PB-300,GY-210,by==='ket'?'The god returns. Its regent rises.':'The Regent wakes!','#8affb0');play('rgW');return true}
+ play('rgW');return true}
 function wx(v){return B.cam+(cw-v.sx)/v.sc}
 function rgSleep(msg){const R=B.rg;if(!R||!R.awake)return;R.awake=0;R.regDeployed=0;R.wound=0;R.stat.sleeps++;for(const q of R.hands)rgKillHand(q);R.hands=[];R.sl=null;R.pm=null;R.arms.L.cur='cup';R.arms.R.cur='claw';
  play('rgSk',200);float(PB-300,GY-200,msg||'The Regent sinks back into the water','#9fb8a8');if(R.by==='ket'||(B.us&&B.us.some(q=>q.k==='theketapang'&&!q.dead)))R.nap=NUM.nap;if(R.inTeam)R.tHusk=NUM.huskT}
