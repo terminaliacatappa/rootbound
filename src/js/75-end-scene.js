@@ -28,7 +28,7 @@ function esStats(){
  const st=S.st,since=st&&st.since?new Date(st.since).toISOString().slice(0,10):'',fmt=t=>{const m=Math.round(t/60);return m<1?'under 1 min':m<60?m+' min':Math.floor(m/60)+' h '+(m%60)+' m'},nm=k=>(P[k]&&(P[k].sn||P[k].n))||k;
  const all=CARDS.filter(k=>hasArt(k)),unl=all.filter(k=>S.inv[k]).length;
  let rs=0;const rc={};for(const k in S.recs||{}){const r=S.recs[k];rs+=r.secs||0;for(const p of r.team||[])rc[p]=(rc[p]||0)+1}
- const o={unl:unl,tot:all.length,wins:S.wins||0,losses:S.losses||0,time:'',fav:''};
+ const o={unl:unl,tot:all.length,wins:S.wins||0,losses:S.losses||0,time:'',fav:'',climb:S.cc&&S.cc.best>0?'Canopy Climb: highest floor '+S.cc.best:''};
  const ct=st?st.t||0:0;
  if(ct>=60)o.time='Time in battle '+fmt(ct)+' (real time, counted since '+since+')';else if(rs>=60)o.time='Not counted before '+(since||'this update')+'. Saved Auto runs: '+fmt(rs)+' of game time';
  let uk=null,un=0,ut=0;if(st&&st.use)for(const k in st.use){ut+=st.use[k];if(st.use[k]>un){un=st.use[k];uk=k}}
@@ -48,11 +48,12 @@ function esCard(){
  line('Rootbound',110,64,700,'#fff8ea');
  line('World 20 cleared!',H-640,104,700,'#fff8ea');
  line((nm?nm+'  ·  ':'')+(id?'Telegram ID '+id:'Browser player'),H-540,54,600,'#fff8ea');
- line(worlds+' of 20 worlds  ·  '+stages+' of 160 stages  ·  '+hard+' Hard',H-455,40,500,'#e8dcc0');
- line('Plants unlocked '+ST.unl+' of '+ST.tot+'  ·  Wins '+ST.wins+'  ·  Losses '+ST.losses,H-390,40,500,'#e8dcc0');
- line(ST.time,H-325,38,500,'#e8dcc0');
- line(ST.fav,H-260,38,500,'#e8dcc0');
- line(now.toISOString().slice(0,10),H-175,36,500,'#cdbf9f');
+ line(worlds+' of 20 worlds  ·  '+stages+' of 160 stages  ·  '+hard+' Hard',H-470,40,500,'#e8dcc0');
+ line('Plants unlocked '+ST.unl+' of '+ST.tot+'  ·  Wins '+ST.wins+'  ·  Losses '+ST.losses,H-410,40,500,'#e8dcc0');
+ line(ST.climb,H-350,38,500,'#e8dcc0');
+ line(ST.time,H-290,38,500,'#e8dcc0');
+ line(ST.fav,H-230,38,500,'#e8dcc0');
+ line(now.toISOString().slice(0,10),H-165,36,500,'#cdbf9f');
  line('Thanks for playing! -tcatappa',H-90,46,600,'#fff8ea');
  const url=cv.toDataURL('image/jpeg',.9),txt=esTxt(),chat='https://t.me/tcatappa?text='+encodeURIComponent(txt);
  const say=t=>{const e=document.querySelector('.etLn');if(e)e.textContent=t};
