@@ -168,6 +168,8 @@ function bossAct(h,list){const c=e15C(),fin=h.def.final;const g=h.sg;
 const bhit=(q,pct,h)=>e15Plant(q,pct,h);
 const humans=()=>B.them.filter(x=>!x.dead&&!x.husk);
 function spawnH(k,x,n){for(let i=0;i<n;i++){if(!B.hdefs[k])return;B.them.push(mk(B.hdefs[k],k,1,Math.min(PB-40,x+i*26)))}}
+/* Final-boss area attacks (Chairman, Rocket Ark) also reach the plant base tree when it is inside the blast: pct of the base's max HP, at most once per 2 s per boss. */
+function bossBase(h,x0,x1,pct){if(!h.def.final||h.dead||B.pb.hp<=0)return;const bx=PB-30;if(bx<x0||bx>x1||B.t-(h.bbT===undefined?-9:h.bbT)<2)return;h.bbT=B.t;hitBase(B.pb,B.pb.max*pct/100,1);float(bx,GY-150,'The base tree is hit!','#ff6a4a');B.shake=Math.max(B.shake||0,.3)}
 function zone(x,r,pct,h,ignite){for(const q of s2P())if(Math.abs(q.x-x)<=r){bhit(q,pct,h);if(ignite)igniteP(q,'e')}}
 /* ---- W16 ---- */
 function wallAdd(h,x,hpf,warn,life){(B.walls||(B.walls=[])).push({x,hp:h.max*hpf,max:h.max*hpf,t:B.t,warn,life,up:0});fxA(x,warn+life,(c,a)=>{E16.drip(c,B.t,Math.min(1,a/warn));if(a>=warn)E16.wall(c,Math.min(1,(a-warn)/.4),Math.max(0,B.walls.find(w=>w.x===x)?.hp/(B.walls.find(w=>w.x===x)?.max||1)||0))})}
@@ -221,8 +223,8 @@ SP.exec={id:'call',every:20,first:5,wind:1,cond:()=>({}),fire:(h,d)=>{s2n('calls
 function slips(h,n){s2n('slips');for(let i=0;i<n;i++)(B.s2s||(B.s2s=[])).push({x:h.x-10-i*14,t:B.t+i*.25,h,done:0,age:0})}
 BSP.vicepres=[{id:'slips',every:13,first:5,wind:1,cond:h=>s2P().length?{}:null,fire:(h,d)=>slips(h,3)}];
 BSP.chairmanX=[{id:'memo',every:14,first:5,wind:1,cond:h=>s2P().length?{}:null,fire:(h,d)=>slips(h,3)},
- {id:'ballc',every:9,first:3,wind:.8,cond:h=>s2P().length?{}:null,fire:(h,d)=>{const x0=h.x;fxA(x0,.8,(c,a)=>E20.ball(c,B.t,Math.min(1,a/.8),120));(B.s2q||(B.s2q=[])).push({t:B.t+.4,fn:()=>{for(const q of s2P())if(q.x>x0&&q.x<x0+300)areaHit(q,8,h)}})}},
- {id:'pent',every:16,first:6,wind:2,ph:f=>f<.6,cond:h=>s2front()?{x:s2front().x+60}:null,tele:(h,d)=>fxA(d.x,2,(c,a)=>E20.penthouseShadow(c,Math.min(1,a/2))),fire:(h,d)=>{s2n('penthouse');fxA(d.x,1,(c,a)=>E20.penthouse(c,B.t,a));zone(d.x,100,25,h)}},
+ {id:'ballc',every:9,first:3,wind:.8,cond:h=>s2P().length?{}:null,fire:(h,d)=>{const x0=h.x;fxA(x0,.8,(c,a)=>E20.ball(c,B.t,Math.min(1,a/.8),120));(B.s2q||(B.s2q=[])).push({t:B.t+.4,fn:()=>{for(const q of s2P())if(q.x>x0&&q.x<x0+300)areaHit(q,8,h);bossBase(h,x0,x0+300,3)}})}},
+ {id:'pent',every:16,first:6,wind:2,ph:f=>f<.6,cond:h=>s2front()?{x:s2front().x+60}:null,tele:(h,d)=>fxA(d.x,2,(c,a)=>E20.penthouseShadow(c,Math.min(1,a/2))),fire:(h,d)=>{s2n('penthouse');fxA(d.x,1,(c,a)=>E20.penthouse(c,B.t,a));zone(d.x,100,25,h);bossBase(h,d.x-100,d.x+100,5)}},
  {id:'allhands',every:999,first:1,wind:1,ph:f=>f<.3,cond:()=>({}),fire:(h,d)=>{s2n('allhands');fxA(h.x,2,(c,a)=>E20.horde(c,B.t,a/2));for(const k of['wreckop','demolition','intern','exec'])spawnH(k,h.x-20,1)}}];
 
 /* ---- W21 (Last Shade) ---- */
@@ -232,9 +234,9 @@ SP.cutter={id:'saw',every:11,first:8,wind:.9,cond:h=>{const f=s2front();return f
 BSP.rebforeman=[{id:'fist',every:9,first:4,wind:1,cond:h=>s2front()?{x:s2front().x}:null,tele:(h,d)=>fxA(h.x+90,1,(c,a)=>E21.ring(c,140,Math.min(1,a/1))),fire:(h,d)=>{const x=h.x+90;h.sg.s='impact';h.sg.dur=.6;fxA(x,.6,(c,a)=>E21.foremanShock?0:EK.shock(c,a/.6,200));zone(x,140,14,h);s2n('fists')}},
  {id:'call',every:26,first:12,wind:1,cond:()=>({}),fire:(h,d)=>{s2n('calls');spawnH('holdout',h.x,3)}}];
 BSP.arkX=[
- {id:'wash',every:10,first:4,wind:1.1,cond:h=>s2P().length?{}:null,tele:(h,d)=>fxA(h.x+200,1.1,(c,a)=>E21.ring(c,200,Math.min(1,a/1.1))),atk:1.2,fire:(h,d)=>{s2n('washes');h.sg.s='blast';h.sg.dur=1.2;const x0=h.x;for(const q of s2P())if(q.x>x0&&q.x<x0+430){bhit(q,8,h);igniteP(q,'e')}}},
+ {id:'wash',every:10,first:4,wind:1.1,cond:h=>s2P().length?{}:null,tele:(h,d)=>fxA(h.x+200,1.1,(c,a)=>E21.ring(c,200,Math.min(1,a/1.1))),atk:1.2,fire:(h,d)=>{s2n('washes');h.sg.s='blast';h.sg.dur=1.2;const x0=h.x;for(const q of s2P())if(q.x>x0&&q.x<x0+430){bhit(q,8,h);igniteP(q,'e')}bossBase(h,x0,x0+430,4)}},
  {id:'hatch',every:16,first:9,wind:1.3,cond:h=>s2P().length?{}:null,atk:1.4,fire:(h,d)=>{s2n('crates');h.sg.s='hatch';h.sg.dur=1.4;const ps=s2P().slice().sort(()=>Math.random()-.5).slice(0,3);for(const q of ps){const x=q.x;(B.s2q||(B.s2q=[])).push({t:B.t+.9,fn:()=>{if(h.dead)return;fxA(x,.5,(c,a)=>E21.shockLite?0:EK.shock(c,a/.5,120));zone(x,100,10,h)}})}spawnH('holdout',h.x-40,2)}},
- {id:'launch',every:32,first:18,wind:2.4,cond:h=>s2P().length?{}:null,tele:(h,d)=>fxA(h.x+250,2.4,(c,a)=>E21.ring(c,330,Math.min(1,a/2.4))),atk:2.2,fire:(h,d)=>{s2n('launches');h.sg.s='launch';h.sg.dur=2.2;const x0=h.x;for(const q of s2P())if(q.x>x0&&q.x<x0+560){bhit(q,13,h);igniteP(q,'e')}B.shake=.5;(B.s2q||(B.s2q=[])).push({t:B.t+2.2,fn:()=>{if(h.dead)return;h.hp=Math.max(h.max*.02,h.hp-h.max*.025);h.sg={s:'hurt',k:0,t0:B.t,dur:1.6,x0:h.x};fxA(h.x,1.6,(c,a)=>EK.shock(c,Math.max(0,(a-1.3)/.3),260))}})}}];
+ {id:'launch',every:32,first:18,wind:2.4,cond:h=>s2P().length?{}:null,tele:(h,d)=>fxA(h.x+250,2.4,(c,a)=>E21.ring(c,330,Math.min(1,a/2.4))),atk:2.2,fire:(h,d)=>{s2n('launches');h.sg.s='launch';h.sg.dur=2.2;const x0=h.x;for(const q of s2P())if(q.x>x0&&q.x<x0+560){bhit(q,13,h);igniteP(q,'e')}bossBase(h,x0,x0+560,6);B.shake=.5;(B.s2q||(B.s2q=[])).push({t:B.t+2.2,fn:()=>{if(h.dead)return;h.hp=Math.max(h.max*.02,h.hp-h.max*.025);h.sg={s:'hurt',k:0,t0:B.t,dur:1.6,x0:h.x};fxA(h.x,1.6,(c,a)=>EK.shock(c,Math.max(0,(a-1.3)/.3),260))}})}}];
 }
 /* ---- shared tick ---- */
 function s2Tick(dt){if(!B||!B.them||!B.us)return;SGDT=dt;
