@@ -21,8 +21,8 @@ function esOpen(first,force){
  const s=document.createElement('script');s.src='endscene/endscene.js';s.onload=go;s.onerror=esFail;document.head.appendChild(s)}
 /* the clear card: a picture with the player's Telegram ID and clear status, shared through the phone's Share sheet (a t.me link cannot carry a picture) */
 function esTxt(){const u=window.TG&&TG.initDataUnsafe&&TG.initDataUnsafe.user;return 'I cleared World 20 in Rootbound!'+(u&&u.id?' My Telegram ID: '+u.id:' (browser player)')}
-/* counters for the clear card, kept from Build 36.39 on: S.st={since:time it started counting, t:seconds of battle (game clock), use:{plant:times planted}} */
-function stEnd(){try{const st=S.st||(S.st={since:Date.now(),t:0,use:{}});st.t+=Math.round(B.t||0)}catch(e){}}
+/* counters for the clear card, kept from Build 36.39 on: S.st={since:time it started counting, t:real seconds with a battle running (not paused, not in the background), use:{plant:times planted}} */
+function stTick(d){try{const st=S.st||(S.st={since:Date.now(),t:0,use:{}});st.t+=d}catch(e){}}
 function stUse(k){try{const st=S.st||(S.st={since:Date.now(),t:0,use:{}});st.use[k]=(st.use[k]||0)+1}catch(e){}}
 function esStats(){
  const st=S.st,since=st&&st.since?new Date(st.since).toISOString().slice(0,10):'',fmt=t=>{const m=Math.round(t/60);return m<1?'under 1 min':m<60?m+' min':Math.floor(m/60)+' h '+(m%60)+' m'},nm=k=>(P[k]&&(P[k].sn||P[k].n))||k;
@@ -30,7 +30,7 @@ function esStats(){
  let rs=0;const rc={};for(const k in S.recs||{}){const r=S.recs[k];rs+=r.secs||0;for(const p of r.team||[])rc[p]=(rc[p]||0)+1}
  const o={unl:unl,tot:all.length,wins:S.wins||0,losses:S.losses||0,time:'',fav:''};
  const ct=st?st.t||0:0;
- if(ct>=60&&ct>=rs)o.time='Time in battle '+fmt(ct)+' (counted since '+since+')';else if(rs>=60)o.time='Time in battle: at least '+fmt(rs)+' (saved Auto runs)';
+ if(ct>=60)o.time='Time in battle '+fmt(ct)+' (real time, counted since '+since+')';else if(rs>=60)o.time='Not counted before '+(since||'this update')+'. Saved Auto runs: '+fmt(rs)+' of game time';
  let uk=null,un=0,ut=0;if(st&&st.use)for(const k in st.use){ut+=st.use[k];if(st.use[k]>un){un=st.use[k];uk=k}}
  if(ut>=30&&uk&&P[uk])o.fav='Most used plant: '+nm(uk)+' ('+un+' planted since '+since+')';
  else{let ek=null,en=0;for(const k in rc)if(rc[k]>en&&P[k]){en=rc[k];ek=k}if(ek)o.fav='Most used plant: '+nm(ek)+' (estimate, saved Auto runs)'}
