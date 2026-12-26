@@ -546,6 +546,3 @@ POT_SEC.regent=["+25% HP and Attack. Children and the slam grow with it. Every p
 SECINFO.regent={"pas":"It is already on screen: in your team, or whenever The Ketapang is in your team and you own it, it stands behind the battlefield from the first second, dormant. It cannot be targeted, and a Huskling drops from its branches every 10 s.","awk":"Deploying it wakes it. A hand slams the biggest crowd every 12 s, and an open palm brings a brood every 15 s: five Husklings, two Redwings and a Shadewalker. With potential the slam comes sooner and hits harder, and the children hit harder. After a minute awake it devours the moon, and the pieces rain across the whole field.","own":"It never dies. Humans can wound its hands while they are on the lane; enough damage sends it back to sleep until you deploy it again. The children grow: a Huskling that lives 15 s becomes a Shadewalker, and after 30 s more the oldest Shadewalker becomes the Firstborn, one at a time Up to 30 children can stand at once. Deploying The Ketapang wakes it fully, and with both deployed the broods come twice as fast.","ex":"Flooding the lane with growing children while a god smashes the crowd.","wk":"Costs 1200 water. Its hands can be wounded while they are on the lane."};
 }
 
-
-/*§ App start: everything above has run; show the home screen. */
-show('home');
