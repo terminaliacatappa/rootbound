@@ -464,7 +464,7 @@ function dailyGift(){if(dailyGift.ran)return;dailyGift.ran=1;dailyGift.at=Date.n
 
 /* Build 36.63: Loop Auto. After World 21 is cleared, a Loop button replays the same normal stage on Auto again and again (no team screen, no result card) so players can farm Seeds. A big Stop button ends it. Three losses in a row also end it. Session only: a reload turns it off. */
 let LOOP=0,_lg=0,LOOPT=0,LOOPS={w:0,l:0,run:0,seeds:0};
-function loopUI(){const lb=$('#loopB'),sb=$('#loopStop');if(lb){lb.classList.toggle('on',!!LOOP);lb.textContent=LOOP?'Loop: on':'Loop'}if(sb){sb.style.display=LOOP?'':'none';sb.innerHTML='&#9632; STOP LOOP<small>'+LOOPS.w+' wins &middot; +'+LOOPS.seeds.toLocaleString()+' Seeds</small>'}}
+function loopUI(){const lb=$('#loopB'),sb=$('#loopStop');if(lb){lb.classList.toggle('on',!!LOOP);lb.textContent='Loop'}if(sb){sb.style.display=LOOP?'':'none';sb.innerHTML='&#9632; STOP LOOP<small>'+LOOPS.w+' wins &middot; +'+LOOPS.seeds.toLocaleString()+' Seeds</small>'}}
 function loopOff(){LOOP=0;clearTimeout(LOOPT);loopUI()}
 function loopToggle(){if(!B||B.over)return;if(LOOP){loopStop();return}LOOP=1;LOOPS={w:0,l:0,run:0,seeds:0};if(!B.auto)autoToggle();loopUI();float((EB+PB)/2,GY-200,'Loop on: replays this stage until you stop it','#ffd447')}
 function loopStop(){const was=LOOP;clearTimeout(LOOPT);LOOP=0;loopUI();if(B&&!B.over&&B.auto)autoToggle();else if(was&&B&&B.over)loopSummary('Loop stopped')}
