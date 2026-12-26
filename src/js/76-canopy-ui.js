@@ -40,11 +40,14 @@ function ccScreen(){ccSync();const c=ccS(),notes=[],bp=ccBackPay(null,1);if(bp.l
  if(ck.length)btns.push(['Start at a checkpoint','ghost',()=>ccCk()]);
  if(S.tr||Object.keys(S.hclr||{}).length)btns.push(['Tree Rings and Heartwood shop','alt',()=>ringScreen()]);btns.push(['Back','ghost',()=>{}]);
  modal(`<h2>Canopy Climb</h2>${notes.join('')}<p>Climb floor after floor with three Branches. Win a floor to keep going, lose one and a Branch falls. Every 5 floors you pick a blessing.</p><p><b>Best floor ${c.best}</b> · Checkpoint ${c.ck||'none'} · Heartwood ${c.hw}${c.title?' · Title: Emergent':''}</p>${R?`<p class="sm">A run is saved at floor ${R.f} with ${R.br} Branch${R.br===1?'':'es'}.</p>`:''}<p class="sm">Every floor cleared past floor 100 pays 5,000 Seeds (50 pulls).</p><p class="sm">Weekly floor 100 reward (100,000 Seeds, start from floor 1): ${c.wk===ccWeek()?'claimed, resets in '+ccWeekLeft():'open'}.</p><p class="sm">Daily Climb today: ${c.daily.d===today&&c.daily.ran?'best floor '+c.daily.best+' (done)':'not played yet'}.</p>`,btns)}
-function ccCk(){const c=ccS(),btns=[];for(let g=10;g<=Math.min(c.ck,100)&&btns.length<12;g+=10)btns.push(['Floor '+(g+1),'alt',(x=>()=>ccBegin(x,false))(g)]);btns.push(['Back','ghost',()=>ccScreen()]);modal(`<h2>Checkpoints</h2><p>Start a new run just after a Guardian floor. You pick the blessings you would have had, then climb with 3 Branches.</p>`,btns)}
+function ccCk(){const c=ccS(),btns=[];for(let g=10;g<=Math.min(c.ck,100)&&btns.length<12;g+=10)btns.push(['Floor '+(g+1),'alt',(x=>()=>ccBegin(x,false))(g)]);btns.push(['Back','ghost',()=>ccScreen()]);modal(`<h2>Checkpoints</h2><p>Start a new run just after a Guardian floor. The blessings you would have had are chosen for you, then climb with 3 Branches.</p>`,btns)}
 function ccBegin(ckF,daily){const c=ccS(),seed=daily?ccToday():Math.floor(Math.random()*1e9);
  const go=(xb)=>{if(xb)c.hw-=10;c.run={f:ckF+1,br:3+(xb?1:0),bless:[],seed,daily:!!daily,ck:ckF,got:{seeds:0,dew:0,hw:0},fl:0};c.runs++;if(daily){if(c.daily.d!==seed)c.daily.best=0;c.daily.d=seed;c.daily.ran=1}save();ccMissed(ckF/5,1)};
  if(c.hw>=10)modal(`<h2>Extra Branch?</h2><p>Spend 10 Heartwood to start with 4 Branches instead of 3. You have ${c.hw}.</p>`,[['Buy extra Branch','alt',()=>go(1)],['No, start now','',()=>go(0)]]);else go(0)}
-function ccMissed(n,k){if(k>n){ccIntro();return}ccDraft(k*5,()=>ccMissed(n,k+1))}
+function ccMissed(n,k){const R=ccS().run;if(!R||k>n){ccIntro();return}
+ for(let j=k;j<=n;j++)ccAutoBless(j*5);R.pend=null;save();
+ const rows=R.bless.slice().sort((a,b)=>ccBl(b.id).r-ccBl(a.id).r||b.n-a.n).map(x=>{const b=ccBl(x.id);return `<div class="sm" style="text-align:left"><b style="color:${CCRC[b.r]}">${b.n}</b>${x.n>1?' ×'+x.n:''} · ${b.t}</div>`}).join('');
+ modal(`<h2>Blessings chosen</h2><p class="sm">The ${n-k+1} blessings you would have picked on the way up were chosen for you.</p>${rows}`,[['Start climbing','',()=>ccIntro()]])}
 function ccDraft(of,cb,rr){const c=ccS(),R=c.run,offer=ccOffer(of,R.seed,rr||0);if(!offer.length){R.pend=null;cb();return}R.pend={of,rr:rr||0};save();
  const btns=offer.map(b=>['Take '+b.n,'alt',()=>{const e=R.bless.find(x=>x.id===b.id);if(e)e.n++;else R.bless.push({id:b.id,n:1});R.pend=null;save();cb()}]);
  if(!rr&&c.hw>=5)btns.push(['Reroll (5 Heartwood)','ghost',()=>{c.hw-=5;save();ccDraft(of,cb,1)}]);
