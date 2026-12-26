@@ -108,7 +108,7 @@ function ccAuto(dt){B.aT=(B.aT||0)-dt;if(B.pendM&&B.storm>=1){B.pendM=0;monsoon(
  if(B.storm>=1&&(nearFront>=3||near.length||boss)){monsoon();return}
  if(B.can<6&&B.water>=canCost()&&(B.can<2||!danger||B.water>maxW()*.8||B.t<30)){buyRain();return}
  if(B.us.length>=60)return;
- const ok=Object.keys(B.defs).filter(k=>{const d=B.defs[k];if(B.cds[k]>0||d.cost>maxW())return false;if(B.mods.budget&&d.cost>B.mods.budget)return false;if((d.tier==='secret'||d.tier==='apo')&&B.us.some(q=>q.k===k&&!q.dead))return false;return true});
+ const ok=Object.keys(B.defs).filter(k=>{const d=B.defs[k];if(B.cds[k]>0||d.cost>maxW())return false;if(B.mods.budget&&d.cost>B.mods.budget)return false;if((d.tier==='secret'||d.tier==='apo')&&B.us.some(q=>q.k===k&&!q.dead))return false;if(d.tier==='reg'&&B.rg&&B.rg.awake)return false;return true});
  if(!ok.length)return;
  const aff=ok.filter(k=>B.defs[k].cost<=B.water);
  const isHeal=k=>{const d=B.defs[k];return !!(d.fx&&(d.fx.healAura||d.fx.bananaHeal))||/heal/i.test(d.role||'')},isTank=k=>CCTANK.test(B.defs[k].role||'')&&!isHeal(k);

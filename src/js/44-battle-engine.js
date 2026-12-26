@@ -58,6 +58,7 @@ function autoStep(dt){if(!B.auto||B.over)return;
   if(B.storm>=1&&B.them.some(h=>!h.dead&&h.x>PB-700)){monsoon();return}
   if(B.can<4&&B.water>=canCost()+40&&B.t<70){buyRain();return}
   const ks=Object.keys(B.defs).filter(k=>!(B.cds[k]>0)&&!(B.mods.budget&&B.defs[k].cost>B.mods.budget)&&B.defs[k].cost<=maxW()&&!B.defs[k].lateT||(B.defs[k].lateT&&!(B.cds[k]>0)&&B.defs[k].cost<=maxW()));
+  for(let i=ks.length-1;i>=0;i--){const d=B.defs[ks[i]];if(d.tier==='reg'&&B.rg&&B.rg.awake||(d.tier==='secret'||d.tier==='apo')&&B.us.some(q=>q.k===ks[i]&&!q.dead))ks.splice(i,1)}
   if(!ks.length||B.us.length>=60)return;ks.sort((a,b)=>B.defs[b].cost-B.defs[a].cost);
   const rich=B.water>maxW()*.6,k=rich?ks.find(k=>B.defs[k].cost<=B.water):ks.slice().reverse().find(k=>B.defs[k].cost<=B.water);if(k)deploy(k);return}
  if(B.rT&&B.can<6&&B.can<B.rT.filter(t=>t<=B.t).length&&B.water>=canCost()&&buyRain())return;
